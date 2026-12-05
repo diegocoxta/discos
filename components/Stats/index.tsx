@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { slug } from "@/lib/utils";
+import { formatDecade, slug } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -11,7 +11,8 @@ interface StatsProps {
   artistCount: number;
   wishlistCount: number;
   since?: number;
-  topDecade?: { name: string; count: number };
+  topDecade?: { decade: number; count: number };
+  decades: { decade: number; count: number }[];
   topArtists: RankingType;
   topStyles: RankingType;
 }
@@ -35,7 +36,12 @@ export default function Stats(props: StatsProps) {
     { label: "Artistas diferentes", value: props.artistCount },
     { label: "Na lista de desejos", value: props.wishlistCount },
     ...(props.topDecade
-      ? [{ label: "Década favorita", value: props.topDecade.name }]
+      ? [
+          {
+            label: "Década favorita",
+            value: formatDecade(props.topDecade.decade),
+          },
+        ]
       : []),
     ...(props.since
       ? [{ label: "Colecionando desde", value: props.since }]
@@ -43,6 +49,7 @@ export default function Stats(props: StatsProps) {
   ];
 
   const topArtistCount = props.topArtists[0]?.count ?? 1;
+  const topDecadeCount = props.topDecade?.count ?? 1;
 
   return (
     <div className={styles.container}>
@@ -57,6 +64,53 @@ export default function Stats(props: StatsProps) {
           ))}
         </dl>
       </section>
+
+      {props.topDecade && (
+        <section className={styles.section}>
+          <h2 className={styles.heading}>Décadas</h2>
+          <div className={styles.decadeCard}>
+            <div className={styles.decadeHighlight}>
+              <span className={styles.decadeLabel}>
+                Década com mais discos
+              </span>
+              <strong className={styles.decadeName}>
+                {formatDecade(props.topDecade.decade)}
+              </strong>
+              <span className={styles.decadeShare}>
+                {props.topDecade.count}{" "}
+                {props.topDecade.count === 1 ? "disco" : "discos"} ·{" "}
+                {Math.round((props.topDecade.count / props.total) * 100)}% da
+                coleção
+              </span>
+            </div>
+            <ol className={styles.decades}>
+              {props.decades.map(({ decade, count }) => (
+                <li
+                  key={decade}
+                  className={
+                    decade === props.topDecade?.decade ? styles.top : undefined
+                  }
+                  aria-label={`${formatDecade(decade)}: ${count} ${count === 1 ? "disco" : "discos"}`}
+                >
+                  <span className={styles.columnArea} aria-hidden>
+                    <span
+                      className={styles.column}
+                      style={{ height: `${(count / topDecadeCount) * 100}%` }}
+                    >
+                      {count > 0 && (
+                        <span className={styles.decadeCount}>{count}</span>
+                      )}
+                    </span>
+                  </span>
+                  <span className={styles.decadeTick} aria-hidden>
+                    {decade}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {props.topStyles.length > 0 && (
         <section className={styles.section}>

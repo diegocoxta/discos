@@ -188,6 +188,11 @@ export function getSidebarGroups(releases: Instance[]) {
   return { artists, styles, released, years };
 }
 
+// "Anos 70" for 1970, "Anos 2010" for 2010.
+export function formatDecade(decade: number) {
+  return `Anos ${decade < 2000 ? decade % 100 : decade}`;
+}
+
 export function getCollectionStats(releases: Instance[]) {
   const artists = countBy(
     releases.flatMap((release) =>
@@ -195,13 +200,30 @@ export function getCollectionStats(releases: Instance[]) {
     ),
   );
 
-  const decades = countBy(
+  const decadeCounts = countBy(
     releases
       .filter((release) => release.basic_information.year > 0)
-      .map(
-        (release) => `${Math.floor(release.basic_information.year / 10) * 10}s`,
+      .map((release) =>
+        String(Math.floor(release.basic_information.year / 10) * 10),
       ),
   );
+  const starts = decadeCounts.map(({ name }) => Number(name));
+  const first = Math.min(...starts);
+
+  // Every decade from the oldest record to the newest, empty ones included,
+  // so the chart reads as a timeline.
+  const length = starts.length ? (Math.max(...starts) - first) / 10 + 1 : 0;
+  const decades = Array.from({ length }, (_, i) => {
+    const decade = first + i * 10;
+    const count =
+      decadeCounts.find(({ name }) => Number(name) === decade)?.count ?? 0;
+
+    return { decade, count };
+  });
+  const topDecade = decadeCounts[0] && {
+    decade: Number(decadeCounts[0].name),
+    count: decadeCounts[0].count,
+  };
 
   const styles = countBy(
     releases.flatMap((release) => release.basic_information.styles),
@@ -211,7 +233,8 @@ export function getCollectionStats(releases: Instance[]) {
     total: releases.length,
     artistCount: artists.length,
     topArtists: artists.slice(0, 10),
-    topDecade: decades[0],
+    topDecade,
+    decades,
     topStyles: styles.slice(0, 10),
   };
 }
