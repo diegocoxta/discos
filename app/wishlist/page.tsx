@@ -4,7 +4,6 @@ import Container from "@/components/Container";
 import SiteHeader from "@/components/SiteHeader";
 import Library from "@/components/Library";
 import VinylList from "@/components/VinylList";
-import Footer from "@/components/Footer";
 
 import { getWishlist } from "@/lib/discogs";
 import { sortAlphabetically } from "@/lib/utils";
@@ -31,7 +30,6 @@ export default async function WishlistPage() {
           randomHref="/wishlist/random"
         />
       </Library>
-      <Footer />
     </Container>
   );
 }

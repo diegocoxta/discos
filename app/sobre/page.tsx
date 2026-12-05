@@ -5,7 +5,6 @@ import SiteHeader from "@/components/SiteHeader";
 import Library from "@/components/Library";
 import Intro from "@/components/Intro";
 import Stats from "@/components/Stats";
-import Footer from "@/components/Footer";
 
 import {
   getCollection,
@@ -56,7 +55,6 @@ export default async function AboutPage() {
           wishlistCount={wishlist.pagination.items}
         />
       </Library>
-      <Footer />
     </Container>
   );
 }

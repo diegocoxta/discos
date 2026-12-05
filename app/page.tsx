@@ -3,7 +3,6 @@ import SiteHeader from "@/components/SiteHeader";
 import Library from "@/components/Library";
 import Filters from "@/components/Filters";
 import VinylList from "@/components/VinylList";
-import Footer from "@/components/Footer";
 
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 
@@ -35,7 +34,6 @@ export default async function RootPage() {
           lists={<Filters folders={folders.folders} current="/" />}
         />
       </Library>
-      <Footer />
     </Container>
   );
 }
