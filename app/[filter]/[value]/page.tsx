@@ -112,7 +112,9 @@ export default async function FilterPage(props: FilterPageProps) {
           : getFilterName(list[0], filter, value)
       }
       subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
-      lists={<Filters folders={folders.folders} />}
+      lists={
+        <Filters folders={folders.folders} current={`/${filter}/${value}`} />
+      }
     />
   );
 }

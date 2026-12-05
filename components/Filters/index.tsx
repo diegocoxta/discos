@@ -2,7 +2,6 @@
 
 import { useId } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { Folder } from "@/lib/types";
 
@@ -10,6 +9,10 @@ import styles from "./styles.module.css";
 
 interface FiltersProps {
   folders: Folder[];
+  // The list being shown, as a path ("/" or "/folder/ID"). It comes from the
+  // page: deriving it from usePathname left "Todos os discos" unselected in
+  // the prerendered home page.
+  current?: string;
 }
 
 function renderCounter(count: number) {
@@ -18,7 +21,6 @@ function renderCounter(count: number) {
 }
 
 export default function Filters(props: FiltersProps) {
-  const pathname = usePathname();
   const titleId = useId();
 
   const all = props.folders?.find(
@@ -48,7 +50,7 @@ export default function Filters(props: FiltersProps) {
       </h2>
       <ul className={styles.list}>
         {items.map((item) => {
-          const active = pathname === item.href;
+          const active = props.current === item.href;
 
           return (
             <li key={item.href}>

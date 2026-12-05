@@ -6,6 +6,7 @@ import styles from "./styles.module.css";
 
 interface LibraryProps {
   folders?: Folder[];
+  current?: string;
 }
 
 export default function Library(props: React.PropsWithChildren<LibraryProps>) {
@@ -15,7 +16,7 @@ export default function Library(props: React.PropsWithChildren<LibraryProps>) {
     >
       {props.folders && (
         <aside className={styles.sidebar}>
-          <Filters folders={props.folders} />
+          <Filters folders={props.folders} current={props.current} />
         </aside>
       )}
       <main className={styles.main}>{props.children}</main>

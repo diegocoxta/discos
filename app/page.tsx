@@ -27,12 +27,12 @@ export default async function RootPage() {
   return (
     <Container>
       <SiteHeader />
-      <Library folders={folders.folders}>
+      <Library folders={folders.folders} current="/">
         <VinylList
           list={listItems}
           title="Coleção"
           subtitle={`${listItems.length} ${listItems.length === 1 ? "disco" : "discos"} na estante`}
-          lists={<Filters folders={folders.folders} />}
+          lists={<Filters folders={folders.folders} current="/" />}
         />
       </Library>
       <Footer />
