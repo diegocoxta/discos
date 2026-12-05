@@ -324,11 +324,6 @@ function VinylListContent(props: ContentProps) {
                 >
                   {artist}
                 </button>
-                {isCollection && record.basic_information.year > 0 && (
-                  <span className={styles.year}>
-                    {record.basic_information.year}
-                  </span>
-                )}
               </p>
               <p className={styles.date}>
                 {isCollection ? "Adquirido em" : "Na lista desde"}{" "}

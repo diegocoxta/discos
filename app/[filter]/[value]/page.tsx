@@ -31,6 +31,10 @@ function getFilterName(record: Instance, filter: string, value: string) {
     return `Adquiridos em ${value}`;
   }
 
+  if (filter === "released") {
+    return `Lançados em ${value}`;
+  }
+
   if (filter === "artist") {
     return (
       record.basic_information.artists
@@ -80,6 +84,13 @@ export async function generateStaticParams() {
       value: slug(style),
     })),
     ...[...years].map((year) => ({ filter: "acquired", value: year })),
+    ...[
+      ...new Set(
+        collection.releases
+          .filter((release) => release.basic_information.year > 0)
+          .map((release) => String(release.basic_information.year)),
+      ),
+    ].map((year) => ({ filter: "released", value: year })),
   ];
 }
 
@@ -116,6 +127,10 @@ export default async function FilterPage(props: FilterPageProps) {
 
         if (filter === "acquired") {
           return getAcquisitionYear(release) === value;
+        }
+
+        if (filter === "released") {
+          return String(release.basic_information.year) === value;
         }
 
         return true;
