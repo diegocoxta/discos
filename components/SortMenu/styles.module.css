@@ -1,0 +1,101 @@
+.container {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--field-color);
+  color: var(--text-color);
+  cursor: pointer;
+
+  &:hover,
+  &.open {
+    background-color: var(--hover-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 12px;
+  background-color: rgb(from var(--surface-color) r g b / 88%);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 22%),
+    0 0 0 1px var(--border-color);
+  animation: appear 0.12s ease-out;
+}
+
+.label {
+  padding: 6px 10px 4px 34px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary-text-color);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background-color: var(--accent-color);
+    color: var(--on-accent-color);
+  }
+}
+
+.check {
+  display: flex;
+  width: 18px;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.divider {
+  margin: 6px 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
