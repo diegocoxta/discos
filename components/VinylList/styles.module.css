@@ -214,11 +214,6 @@
   }
 }
 
-.year {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
 .date {
   margin-top: 2px;
   font-size: var(--font-caption);

@@ -7,6 +7,7 @@ import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 import { Instance } from "@/lib/types";
 import {
   cleanName,
+  getCustomFolders,
   slug,
   sortAlphabetically,
   sortByAcquisition,
@@ -28,6 +29,10 @@ function getAcquisitionYear(record: Instance) {
 function getFilterName(record: Instance, filter: string, value: string) {
   if (filter === "acquired") {
     return `Adquiridos em ${value}`;
+  }
+
+  if (filter === "released") {
+    return `Lançados em ${value}`;
   }
 
   if (filter === "artist") {
@@ -79,6 +84,13 @@ export async function generateStaticParams() {
       value: slug(style),
     })),
     ...[...years].map((year) => ({ filter: "acquired", value: year })),
+    ...[
+      ...new Set(
+        collection.releases
+          .filter((release) => release.basic_information.year > 0)
+          .map((release) => String(release.basic_information.year)),
+      ),
+    ].map((year) => ({ filter: "released", value: year })),
   ];
 }
 
@@ -117,6 +129,10 @@ export default async function FilterPage(props: FilterPageProps) {
           return getAcquisitionYear(release) === value;
         }
 
+        if (filter === "released") {
+          return String(release.basic_information.year) === value;
+        }
+
         return true;
       },
     ),
@@ -137,7 +153,9 @@ export default async function FilterPage(props: FilterPageProps) {
       subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
       randomHref={folder ? `/random?folder=${folder.id}` : undefined}
       lists={
-        <Filters folders={folders.folders} current={`/${filter}/${value}`} />
+        getCustomFolders(folders.folders).length ? (
+          <Filters folders={folders.folders} current={`/${filter}/${value}`} />
+        ) : undefined
       }
     />
   );

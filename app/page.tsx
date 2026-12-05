@@ -6,7 +6,11 @@ import VinylList from "@/components/VinylList";
 
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 
-import { sortAlphabetically, sortByAcquisition } from "@/lib/utils";
+import {
+  getCustomFolders,
+  sortAlphabetically,
+  sortByAcquisition,
+} from "@/lib/utils";
 
 export const revalidate = 300;
 
@@ -31,7 +35,11 @@ export default async function RootPage() {
           list={listItems}
           title="Coleção"
           subtitle={`${listItems.length} ${listItems.length === 1 ? "disco" : "discos"} na estante`}
-          lists={<Filters folders={folders.folders} current="/" />}
+          lists={
+            getCustomFolders(folders.folders).length ? (
+              <Filters folders={folders.folders} current="/" />
+            ) : undefined
+          }
         />
       </Library>
     </Container>

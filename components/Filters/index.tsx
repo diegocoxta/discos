@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 import { Folder } from "@/lib/types";
-import { SidebarItem } from "@/lib/utils";
+import { getCustomFolders, SidebarItem } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -15,10 +15,12 @@ interface FiltersProps {
   // page: deriving it from usePathname left "Todos os discos" unselected in
   // the prerendered home page.
   current?: string;
-  // Artists, genres and acquisition years, shown above the lists on desktop.
+  // Artists, genres, release and acquisition years, shown below the lists
+  // on desktop.
   groups?: {
     artists: SidebarItem[];
     styles: SidebarItem[];
+    released: SidebarItem[];
     years: SidebarItem[];
   };
 }
@@ -35,21 +37,17 @@ export default function Filters(props: FiltersProps) {
     (folder) => folder.name.toLowerCase() === "all",
   );
 
-  const items = [
-    { href: "/", name: "Todos os discos", count: all?.count },
-    ...(props.folders ?? [])
-      .filter(
-        (folder) =>
-          folder.count > 0 &&
-          !["all", "uncategorized"].includes(folder.name.toLowerCase()),
-      )
-      .toSorted((a, b) => b.count - a.count)
-      .map((folder) => ({
-        href: `/folder/${folder.id}`,
-        name: folder.name,
-        count: folder.count,
-      })),
-  ];
+  const customFolders = getCustomFolders(props.folders);
+  const items = customFolders.length
+    ? [
+        { href: "/", name: "Todos os discos", count: all?.count },
+        ...customFolders.map((folder) => ({
+          href: `/folder/${folder.id}`,
+          name: folder.name,
+          count: folder.count,
+        })),
+      ]
+    : [];
 
   function renderList(list: { href: string; name: string; count?: number }[]) {
     return (
@@ -79,6 +77,8 @@ export default function Filters(props: FiltersProps) {
   }
 
   if (!props.groups) {
+    if (!items.length) return null;
+
     return (
       <nav className={styles.container} aria-labelledby={titleId}>
         <h2 id={titleId} className={styles.title}>
@@ -93,6 +93,7 @@ export default function Filters(props: FiltersProps) {
     { title: "Listas", items, open: true },
     { title: "Artistas", items: props.groups.artists },
     { title: "Gêneros", items: props.groups.styles },
+    { title: "Ano de lançamento", items: props.groups.released },
     { title: "Ano de aquisição", items: props.groups.years },
   ].filter((section) => section.items.length > 0);
 
