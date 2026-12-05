@@ -1,7 +1,7 @@
 import Container from "@/components/Container";
 import SiteHeader from "@/components/SiteHeader";
+import Library from "@/components/Library";
 import VinylList from "@/components/VinylList";
-import Filters from "@/components/Filters";
 import Footer from "@/components/Footer";
 
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
@@ -26,8 +26,13 @@ export default async function RootPage() {
   return (
     <Container>
       <SiteHeader />
-      <VinylList list={listItems} customFields={customFields.fields} />
-      <Filters folders={folders.folders} />
+      <Library folders={folders.folders}>
+        <VinylList
+          list={listItems}
+          title="Coleção"
+          subtitle={`${listItems.length} ${listItems.length === 1 ? "disco" : "discos"} na estante`}
+        />
+      </Library>
       <Footer />
     </Container>
   );

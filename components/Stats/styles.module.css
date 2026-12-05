@@ -1,63 +1,241 @@
 .container {
-  max-width: 800px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 0 30px;
 }
 
-.numbers {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  list-style: none;
-  text-align: center;
+.section {
+  margin-top: 28px;
+}
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+
+  .heading {
+    margin-bottom: 0;
+  }
+}
+
+.heading {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary-text-color);
+}
+
+.note {
+  font-size: 11px;
+  color: var(--secondary-text-color);
+}
+
+.summary,
+.card,
+.artists {
+  border-radius: 12px;
+  background-color: var(--sidebar-color);
 
   @media (width >= 768px) {
-    grid-template-columns: repeat(4, 1fr);
+    border-radius: 8px;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+  }
+}
+
+.summary {
+  display: grid;
+  padding: 0 16px;
+
+  @media (width >= 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    padding: 6px 20px;
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  align-items: center;
+  font-size: 16px;
+  border-bottom: 1px solid var(--border-color);
+
+  @media (width >= 768px) {
+    min-height: 0;
+    padding: 10px 0;
+    font-size: 13px;
   }
 
-  li {
-    padding: 20px 10px;
-    border-radius: 10px;
-    background-color: rgb(from var(--text-color) r g b / 10%);
+  dt {
+    color: var(--text-color);
+
+    @media (width >= 768px) {
+      color: var(--secondary-text-color);
+    }
   }
 
-  strong {
-    display: block;
-    font-size: 36px;
+  dd {
+    color: var(--secondary-text-color);
+
+    @media (width >= 768px) {
+      color: var(--text-color);
+      font-weight: 600;
+    }
   }
+}
+
+.card {
+  padding: 16px;
+
+  @media (width >= 768px) {
+    padding: 0;
+    border: 0;
+  }
+}
+
+.bar {
+  display: flex;
+  height: 20px;
+  border-radius: 5px;
+  overflow: hidden;
 
   span {
-    font-size: 14px;
+    flex-basis: 0;
+    border-right: 1px solid var(--background-color);
+
+    &:last-child {
+      border-right: 0;
+    }
   }
 }
 
-.rankings {
+.legend {
   display: grid;
-  gap: 40px;
-  margin-top: 50px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 14px;
+  list-style: none;
+  font-size: 14px;
 
   @media (width >= 768px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.ranking {
-  h3 {
-    margin-bottom: 12px;
-  }
-
-  ol {
-    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 12px;
   }
 
   li {
     display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    border-bottom: 1px dotted var(--text-color);
+    align-items: center;
+    gap: 7px;
+  }
+
+  a:hover {
+    color: var(--accent-text-color);
   }
 }
 
+.dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
 .count {
-  font-weight: 700;
+  margin-left: auto;
+  color: var(--secondary-text-color);
+
+  @media (width >= 768px) {
+    margin-left: 0;
+  }
+}
+
+.artists {
+  list-style: none;
+  overflow: hidden;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border-color);
+
+    @media (width >= 768px) {
+      min-height: 32px;
+      padding: 0 14px;
+      font-size: 13px;
+
+      &:nth-child(even) {
+        background-color: var(--sidebar-color);
+      }
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  a:hover {
+    color: var(--accent-text-color);
+  }
+
+  .count {
+    margin-left: 0;
+    font-weight: 600;
+    color: var(--text-color);
+  }
+}
+
+.rank {
+  flex: 0 0 18px;
+  font-size: 13px;
+  color: var(--secondary-text-color);
+}
+
+.artistInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  @media (width >= 768px) {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+
+    a {
+      flex: 0 0 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--border-color);
+
+  @media (width >= 768px) {
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--accent-color);
+  }
 }

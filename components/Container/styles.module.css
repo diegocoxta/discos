@@ -1,10 +1,6 @@
 .container {
-  max-width: 1440px;
   width: 100%;
-  margin: 0 auto;
-  padding: 50px 0;
-
-  @media (min-width: 768px) {
-    padding: 70px 0;
-  }
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }

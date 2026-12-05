@@ -26,18 +26,20 @@ export default function Intro(props: IntroProps) {
     <section className={styles.container}>
       <div className={styles.avatar}>
         <Vinyl
-          size={180}
+          size={128}
           cover={props.profile?.avatar_url || undefined}
           coverAlt={props.profile?.name}
         />
       </div>
-      <h1 className={styles.title}>Minha estante de discos</h1>
-      <p className={styles.text}>
-        {greeting ? `${greeting} ` : ""}Estes são os discos que moram na minha
-        estante
-        {props.since ? `, colecionados desde ${props.since}` : ""}, e os que
-        ainda estou caçando. São {props.total} até agora.
-      </p>
+      <div className={styles.body}>
+        <h1 className={styles.title}>Minha estante de discos</h1>
+        <p className={styles.text}>
+          {greeting ? `${greeting} ` : ""}Estes são os discos que moram na
+          minha estante
+          {props.since ? `, colecionados desde ${props.since}` : ""}, e os que
+          ainda estou caçando. São {props.total} até agora.
+        </p>
+      </div>
     </section>
   );
 }

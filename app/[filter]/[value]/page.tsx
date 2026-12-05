@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import VinylList from "@/components/VinylList";
 
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
+import { Instance } from "@/lib/types";
 import {
   cleanName,
   slug,
@@ -17,6 +18,23 @@ const FOLDER_NAMES: Record<string, string> = {
   all: "Todos os discos",
   uncategorized: "Sem categoria",
 };
+
+// Artist and style pages only have the slug, so the name comes from a record.
+function getFilterName(record: Instance, filter: string, value: string) {
+  if (filter === "artist") {
+    return (
+      record.basic_information.artists
+        .map((artist) => cleanName(artist.name))
+        .find((name) => slug(name) === slug(value)) ?? value
+    );
+  }
+
+  return (
+    record.basic_information.styles.find(
+      (style) => slug(style) === slug(value),
+    ) ?? value
+  );
+}
 
 interface FilterPageProps {
   params: {
@@ -88,14 +106,12 @@ export default async function FilterPage(props: FilterPageProps) {
   return (
     <VinylList
       list={list}
-      customFields={customFields.fields}
-      randomHref={folder ? `/random?folder=${folder.id}` : undefined}
-      heading={
-        folder && {
-          title: FOLDER_NAMES[folder.name.toLowerCase()] ?? folder.name,
-          count: list.length,
-        }
+      title={
+        folder
+          ? (FOLDER_NAMES[folder.name.toLowerCase()] ?? folder.name)
+          : getFilterName(list[0], filter, value)
       }
+      subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
     />
   );
 }
