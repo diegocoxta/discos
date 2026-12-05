@@ -7,15 +7,20 @@ import { getFolders } from "@/lib/discogs";
 
 export default async function FilterLayoutPage({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ filter: string; value: string }>;
 }>) {
+  const { filter, value } = await params;
   const folders = await getFolders();
 
   return (
     <Container>
       <SiteHeader />
-      <Library folders={folders.folders}>{children}</Library>
+      <Library folders={folders.folders} current={`/${filter}/${value}`}>
+        {children}
+      </Library>
       <Footer />
     </Container>
   );
