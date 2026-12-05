@@ -17,6 +17,8 @@ interface VinylListProps {
   list: Want[] | Instance[];
   title: string;
   subtitle?: string;
+  // Shown under the title on phones, where the sidebar is hidden.
+  lists?: React.ReactNode;
 }
 
 function search(
@@ -59,6 +61,8 @@ function VinylListContent(props: VinylListProps & { query: string }) {
         <h1 className={styles.pageTitle}>{props.title}</h1>
         {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
       </header>
+
+      {props.lists && <div className={styles.lists}>{props.lists}</div>}
 
       {list.length === 0 && (
         <p className={styles.empty}>

@@ -1,6 +1,7 @@
 import Container from "@/components/Container";
 import SiteHeader from "@/components/SiteHeader";
 import Library from "@/components/Library";
+import Filters from "@/components/Filters";
 import VinylList from "@/components/VinylList";
 import Footer from "@/components/Footer";
 
@@ -31,6 +32,7 @@ export default async function RootPage() {
           list={listItems}
           title="Coleção"
           subtitle={`${listItems.length} ${listItems.length === 1 ? "disco" : "discos"} na estante`}
+          lists={<Filters folders={folders.folders} />}
         />
       </Library>
       <Footer />

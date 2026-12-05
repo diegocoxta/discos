@@ -28,11 +28,14 @@
 
 .content {
   position: relative;
-  min-height: 100%;
   display: flex;
 
-  > article {
+  @media (width < 768px) {
     min-height: 100%;
+
+    > article {
+      min-height: 100%;
+    }
   }
 }
 
