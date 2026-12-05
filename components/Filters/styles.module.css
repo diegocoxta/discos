@@ -77,8 +77,20 @@
 }
 
 .counter {
-  font-size: 11px;
-  color: var(--secondary-text-color);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background-color: var(--accent-color);
+  color: var(--on-accent-color);
 }
 
 .active,
@@ -87,7 +99,7 @@
   color: var(--on-accent-color);
 
   .counter {
-    color: inherit;
-    opacity: 0.8;
+    background-color: var(--on-accent-color);
+    color: var(--accent-color);
   }
 }
