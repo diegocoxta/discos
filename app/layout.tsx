@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import { Source_Sans_3 } from "next/font/google";
 
 import { getProfile } from "@/lib/discogs";
 
 import "./globals.css";
-
-const sourceSans = Source_Sans_3({
-  variable: "--main-primary-font",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
@@ -50,7 +43,7 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${sourceSans.variable}`}>
+    <html lang="pt-BR">
       <body>
         {modal}
         {children}

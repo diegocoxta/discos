@@ -1,86 +1,71 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Folders, X, Folder as FolderClosed, FolderOpen } from "lucide-react";
 
 import { Folder } from "@/lib/types";
 
 import styles from "./styles.module.css";
-import Link from "next/link";
 
 interface FiltersProps {
   folders: Folder[];
 }
 
+function renderCounter(count: number) {
+  if (count > 999) return "1K+";
+  return count.toString();
+}
+
 export default function Filters(props: FiltersProps) {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
 
-  function renderCounter(count: number) {
-    if (count > 999) return "1K+";
-    return count.toString();
-  }
+  const all = props.folders?.find(
+    (folder) => folder.name.toLowerCase() === "all",
+  );
+
+  const items = [
+    { href: "/", name: "Todos os discos", count: all?.count },
+    ...(props.folders ?? [])
+      .filter(
+        (folder) =>
+          folder.count > 0 &&
+          !["all", "uncategorized"].includes(folder.name.toLowerCase()),
+      )
+      .toSorted((a, b) => b.count - a.count)
+      .map((folder) => ({
+        href: `/folder/${folder.id}`,
+        name: folder.name,
+        count: folder.count,
+      })),
+  ];
 
   return (
-    <div className={styles.container}>
-      {isOpen && (
-        <nav className={styles.list}>
-          <div className={styles.scrollArea}>
-            {props.folders &&
-              props.folders
-                .filter(
-                  (i) =>
-                    i.count > 0 &&
-                    !["all", "uncategorized"].includes(i.name.toLowerCase()),
-                )
-                .toSorted((a, b) => b.count - a.count)
-                .map((loc) => (
-                  <Link
-                    href={`/folder/${loc.id}`}
-                    key={loc.id}
-                    className={`${styles.item} ${pathname === `/folder/${loc.id}` ? styles.active : ""}`}
-                  >
-                    <span className={styles.itemTitle}>
-                      {pathname === `/folder/${loc.id}` ? (
-                        <FolderOpen />
-                      ) : (
-                        <FolderClosed />
-                      )}
-                      <span>{loc.name}</span>
-                    </span>
-                    <span className={styles.counter}>
-                      {renderCounter(loc.count)}
-                    </span>
-                  </Link>
-                ))}
-          </div>
+    <nav className={styles.container} aria-labelledby="lists-title">
+      <h2 id="lists-title" className={styles.title}>
+        Listas
+      </h2>
+      <ul className={styles.list}>
+        {items.map((item) => {
+          const active = pathname === item.href;
 
-          <div className={styles.divider} />
-
-          <Link
-            href="/"
-            className={`${styles.item} ${pathname === `/` ? styles.active : ""}`}
-          >
-            <span className={styles.itemTitle}>
-              {pathname === `/` ? <FolderOpen /> : <FolderClosed />}
-              Todos os discos
-            </span>
-          </Link>
-        </nav>
-      )}
-
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={styles.fab}
-        aria-label="Abrir ou fechar menu de pastas"
-      >
-        {isOpen ? (
-          <X size={32} color="white" />
-        ) : (
-          <Folders size={32} color="white" />
-        )}
-      </button>
-    </div>
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className={`${styles.item} ${active ? styles.active : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <span className={styles.name}>{item.name}</span>
+                {item.count !== undefined && (
+                  <span className={styles.counter}>
+                    {renderCounter(item.count)}
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

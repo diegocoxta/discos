@@ -1,26 +1,49 @@
 .container {
-  max-width: 640px;
-  margin: 0 auto 30px;
-  padding: 0 30px;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 18px;
+  border-radius: 14px;
+  background-color: var(--sidebar-color);
+
+  @media (width >= 768px) {
+    padding: 8px 0 28px;
+    border-radius: 0;
+    background-color: transparent;
+    border-bottom: 1px solid var(--border-color);
+  }
 }
 
 .avatar {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.body {
+  flex: 1 1 280px;
+  min-width: 0;
 }
 
 .title {
-  font-size: 28px;
-  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 600;
 
   @media (width >= 768px) {
-    font-size: 36px;
+    font-size: 28px;
+    letter-spacing: -0.01em;
   }
 }
 
 .text {
-  font-size: 18px;
+  margin-top: 6px;
+  max-width: 560px;
+  font-size: 13px;
   line-height: 1.5;
+  color: var(--secondary-text-color);
+
+  @media (width >= 768px) {
+    font-size: 14px;
+  }
 }

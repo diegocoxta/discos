@@ -1,6 +1,6 @@
 import Container from "@/components/Container";
 import SiteHeader from "@/components/SiteHeader";
-import Filters from "@/components/Filters";
+import Library from "@/components/Library";
 import Footer from "@/components/Footer";
 
 import { getFolders } from "@/lib/discogs";
@@ -15,8 +15,7 @@ export default async function FolderLayoutPage({
   return (
     <Container>
       <SiteHeader />
-      {children}
-      <Filters folders={folders.folders} />
+      <Library folders={folders.folders}>{children}</Library>
       <Footer />
     </Container>
   );

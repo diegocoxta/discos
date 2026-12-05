@@ -1,0 +1,24 @@
+import Filters from "@/components/Filters";
+
+import { Folder } from "@/lib/types";
+
+import styles from "./styles.module.css";
+
+interface LibraryProps {
+  folders?: Folder[];
+}
+
+export default function Library(props: React.PropsWithChildren<LibraryProps>) {
+  return (
+    <div
+      className={`${styles.container} ${props.folders ? styles.withSidebar : ""}`}
+    >
+      {props.folders && (
+        <aside className={styles.sidebar}>
+          <Filters folders={props.folders} />
+        </aside>
+      )}
+      <main className={styles.main}>{props.children}</main>
+    </div>
+  );
+}

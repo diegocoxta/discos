@@ -1,9 +1,18 @@
 .container {
+  margin-top: auto;
+  padding: 32px 16px;
   text-align: center;
-  margin: 100px 0 0;
-  font-size: 12px;
+  font-size: 11px;
+  color: var(--secondary-text-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 
   a {
-    border-bottom: 1px dotted var(--text-color);
+    color: var(--accent-text-color);
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }

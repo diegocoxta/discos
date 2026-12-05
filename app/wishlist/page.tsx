@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import Container from "@/components/Container";
 import SiteHeader from "@/components/SiteHeader";
+import Library from "@/components/Library";
 import VinylList from "@/components/VinylList";
 import Footer from "@/components/Footer";
 
@@ -17,14 +18,18 @@ export const metadata: Metadata = {
 
 export default async function WishlistPage() {
   const wishlist = await getWishlist();
+  const list = sortAlphabetically(wishlist.wants);
 
   return (
     <Container>
       <SiteHeader />
-      <VinylList
-        list={sortAlphabetically(wishlist.wants)}
-        randomHref="/wishlist/random"
-      />
+      <Library>
+        <VinylList
+          list={list}
+          title="Lista de desejos"
+          subtitle={`${list.length} ${list.length === 1 ? "disco que ainda não está" : "discos que ainda não estão"} na estante`}
+        />
+      </Library>
       <Footer />
     </Container>
   );

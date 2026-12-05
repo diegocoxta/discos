@@ -1,23 +1,22 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Fuse from "fuse.js";
-import { Search, Shuffle, X } from "lucide-react";
 
-import Sleeve from "@/components/Sleeve";
+import { SEARCH_PARAM } from "@/components/Header";
 
 import { cleanName, createVinylLink, formatDate } from "@/lib/utils";
-import { Field, Instance, Want } from "@/lib/types";
+import { Instance, Want } from "@/lib/types";
 
 import styles from "./styles.module.css";
 
 interface VinylListProps {
-  customFields?: Field[];
   list: Want[] | Instance[];
-  randomHref?: string;
-  heading?: { title: string; count: number };
+  title: string;
+  subtitle?: string;
 }
 
 function search(
@@ -45,112 +44,80 @@ function search(
   return results.map((result) => result.item);
 }
 
-const SEARCH_PARAM = "s";
+function searchArtist(name: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set(SEARCH_PARAM, name);
+  window.history.replaceState(null, "", url);
+}
 
-function VinylListContent(props: VinylListProps & { initialQuery: string }) {
-  const [searchQuery, setSearchQuery] = useState(props.initialQuery);
-  const list = search(props.list, searchQuery);
-
-  function updateSearch(value: string) {
-    const url = new URL(window.location.href);
-
-    if (value.trim()) {
-      url.searchParams.set(SEARCH_PARAM, value);
-    } else {
-      url.searchParams.delete(SEARCH_PARAM);
-    }
-
-    window.history.replaceState(null, "", url);
-    setSearchQuery(value);
-  }
-
-  const placeholder = props.heading
-    ? `Buscar em ${props.heading.title} (${props.heading.count} ${props.heading.count === 1 ? "disco" : "discos"})`
-    : "Busque por título, artista, gênero, estilo, ano etc.";
-
-  const customFieldColorId = props.customFields?.find(
-    (field) => field.name === "Color",
-  )?.id;
+function VinylListContent(props: VinylListProps & { query: string }) {
+  const list = search(props.list, props.query);
 
   return (
-    <>
-      <div className={styles.searchRow}>
-        <div className={styles.searchContainer}>
-          <input
-            type="text"
-            className={styles.searchBar}
-            value={searchQuery}
-            placeholder={placeholder}
-            onChange={(e) => updateSearch(e.currentTarget.value)}
-          />
-          <div className={styles.searchIcon}>
-            {searchQuery !== "" && (
-              <X onClick={() => updateSearch("")} data-clickable />
-            )}
-            {searchQuery === "" && <Search />}
-          </div>
-        </div>
-        <Link
-          href={props.randomHref ?? "/random"}
-          prefetch={false}
-          className={styles.shuffle}
-          aria-label="Abrir um disco aleatório"
-          title="Abrir um disco aleatório"
-        >
-          <Shuffle />
-        </Link>
-      </div>
-      <ul className={styles.list}>
-        {list.length === 0 && (
-          <p>
-            {searchQuery !== ""
-              ? `Nenhum resultado para "${searchQuery}"`
-              : "Nenhum resultado."}
-          </p>
-        )}
-        {list.map((record, index: number) => {
-          let color = undefined;
+    <section>
+      <header className={styles.heading}>
+        <h1 className={styles.pageTitle}>{props.title}</h1>
+        {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
+      </header>
 
-          if ("instance_id" in record && record.notes) {
-            color = record.notes?.find(
-              (note) => note.field_id === customFieldColorId,
-            )?.value;
-          }
+      {list.length === 0 && (
+        <p className={styles.empty}>
+          {props.query !== ""
+            ? `Nenhum resultado para "${props.query}"`
+            : "Nenhum resultado."}
+        </p>
+      )}
+
+      <ul className={styles.list}>
+        {list.map((record) => {
+          const isCollection = "instance_id" in record;
+          const artist = cleanName(record.basic_information.artists[0].name);
 
           return (
             <li
-              key={"instance_id" in record ? record.instance_id : record.id}
+              key={isCollection ? record.instance_id : record.id}
               className={styles.item}
-              style={{ zIndex: 10 + (list.length - index) }}
             >
-              <Link href={createVinylLink(record)}>
-                <Sleeve
-                  size={224}
-                  cover={record.basic_information.cover_image}
-                  color={color}
-                />
-                <h2 className={styles.title}>
+              <Link href={createVinylLink(record)} className={styles.link}>
+                <span className={styles.cover}>
+                  {record.basic_information.cover_image && (
+                    <Image
+                      src={record.basic_information.cover_image}
+                      alt={`Capa do disco ${record.basic_information.title}`}
+                      width={300}
+                      height={300}
+                      sizes="(width < 768px) 50vw, 220px"
+                    />
+                  )}
+                </span>
+                <span className={styles.title}>
                   {record.basic_information.title}
-                </h2>
+                </span>
               </Link>
-
-              <p
-                onClick={() =>
-                  updateSearch(record.basic_information.artists[0].name)
-                }
-                className={styles.artist}
-              >
-                {cleanName(record.basic_information.artists[0].name)}
+              <p className={styles.meta}>
+                <button
+                  type="button"
+                  className={styles.artist}
+                  onClick={() => searchArtist(artist)}
+                  title={`Buscar por ${artist}`}
+                >
+                  {artist}
+                </button>
+                {isCollection && record.basic_information.year > 0 && (
+                  <span className={styles.year}>
+                    {record.basic_information.year}
+                  </span>
+                )}
               </p>
               <p className={styles.date}>
-                {"instance_id" in record ? "Adquirido" : "Adicionado"} em{" "}
+                {isCollection ? "Adquirido em" : "Na lista desde"}{" "}
                 {formatDate(record.date_added)}
               </p>
             </li>
           );
         })}
       </ul>
-    </>
+    </section>
   );
 }
 
@@ -160,14 +127,14 @@ function VinylListWithParams(props: VinylListProps) {
   return (
     <VinylListContent
       {...props}
-      initialQuery={searchParams.get(SEARCH_PARAM) ?? ""}
+      query={searchParams.get(SEARCH_PARAM) ?? ""}
     />
   );
 }
 
 export default function VinylList(props: VinylListProps) {
   return (
-    <Suspense fallback={<VinylListContent {...props} initialQuery="" />}>
+    <Suspense fallback={<VinylListContent {...props} query="" />}>
       <VinylListWithParams {...props} />
     </Suspense>
   );
