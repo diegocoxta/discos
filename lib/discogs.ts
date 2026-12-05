@@ -163,3 +163,43 @@ export async function getCustomFields(): Promise<GetCustomFields> {
 export async function getProfile(): Promise<Profile | null> {
   return getResource<Profile>(`users/${USERNAME}`);
 }
+
+export type RecordDetails = {
+  release: ReleaseDetails;
+  instance?: Instance;
+  customFields?: Field[];
+  streamingUrl?: string;
+};
+
+// A collection copy has an instance id; a wishlist record doesn't.
+export async function getRecordDetails(
+  id: string,
+  instanceid?: string,
+): Promise<RecordDetails | null> {
+  const release = await getRelease(id);
+
+  if (!release) return null;
+
+  if (instanceid) {
+    const [instance, customFields] = await Promise.all([
+      getInstance(id, instanceid),
+      getCustomFields(),
+    ]);
+
+    return {
+      release,
+      instance: instance ?? undefined,
+      customFields: customFields.fields,
+    };
+  }
+
+  // Wishlist items have no custom fields, so their link lives in the notes.
+  const want = (await getWishlist()).wants.find(
+    (want) => String(want.id) === id,
+  );
+
+  return {
+    release,
+    streamingUrl: want?.notes?.match(/https?:\/\/\S+/)?.[0],
+  };
+}

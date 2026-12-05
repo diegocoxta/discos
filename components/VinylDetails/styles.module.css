@@ -2,6 +2,7 @@
   --panel-color: var(--panel-fallback-color);
   --panel-accent: #ffd9a8;
 
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 28px;
@@ -14,6 +15,15 @@
     padding: 32px 36px;
     border-radius: 6px;
   }
+}
+
+.notch {
+  position: absolute;
+  top: -9px;
+  margin-left: -9px;
+  border: 9px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--panel-color);
 }
 
 .cover {
