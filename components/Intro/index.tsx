@@ -1,4 +1,4 @@
-import Vinyl from "@/components/Vinyl";
+import Image from "next/image";
 
 import { Profile } from "@/lib/types";
 
@@ -24,13 +24,15 @@ export default function Intro(props: IntroProps) {
 
   return (
     <section className={styles.container}>
-      <div className={styles.avatar}>
-        <Vinyl
-          size={128}
-          cover={props.profile?.avatar_url || undefined}
-          coverAlt={props.profile?.name}
+      {props.profile?.avatar_url && (
+        <Image
+          className={styles.avatar}
+          src={props.profile.avatar_url}
+          alt={props.profile.name ?? ""}
+          width={128}
+          height={128}
         />
-      </div>
+      )}
       <div className={styles.body}>
         <h1 className={styles.title}>Minha estante de discos</h1>
         <p className={styles.text}>
