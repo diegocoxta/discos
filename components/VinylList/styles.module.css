@@ -43,7 +43,11 @@
   gap: 22px 14px;
 
   @media (width >= 768px) {
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    /* Never more than 5 columns, as in the proposal. */
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(150px, calc((100% - 4 * 20px) / 5)), 1fr)
+    );
     gap: 24px 20px;
   }
 }

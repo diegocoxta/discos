@@ -14,6 +14,7 @@
   --accent-text-color: #0070c9;
   --on-accent-color: #ffffff;
   --panel-fallback-color: #3a3a3c;
+  --backdrop: linear-gradient(#e6e8eb, #c9ccd1);
   --tabbar-height: 0px;
 
   @media (prefers-color-scheme: dark) {
@@ -28,6 +29,7 @@
     --secondary-text-color: #a1a1a6;
     --accent-text-color: #4da3ff;
     --panel-fallback-color: #3a3a3c;
+    --backdrop: linear-gradient(#2b2d31, #151618);
   }
 
   @media (width < 768px) {
@@ -58,6 +60,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--background-color);
   padding-bottom: var(--tabbar-height);
+
+  @media (width >= 768px) {
+    background: var(--backdrop) fixed;
+  }
 }
 
 * {
