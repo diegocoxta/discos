@@ -18,6 +18,8 @@ interface VinylDetailsProps {
   customFields?: Field[];
   showStores?: boolean;
   streamingUrl?: string;
+  // Horizontal position of the arrow that points at the cover in the grid.
+  notch?: string;
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -134,6 +136,13 @@ export default function VinylDetails(props: VinylDetailsProps) {
           : undefined
       }
     >
+      {props.notch && (
+        <span
+          className={styles.notch}
+          style={{ left: props.notch }}
+          aria-hidden
+        />
+      )}
       <div className={styles.cover}>
         <Sleeve
           isOpened

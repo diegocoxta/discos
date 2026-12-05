@@ -11,6 +11,8 @@
 }
 
 .sidebar {
+  display: none;
+
   @media (width >= 768px) {
     display: flex;
     background-color: var(--sidebar-color);

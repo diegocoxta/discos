@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import VinylList from "@/components/VinylList";
+import Filters from "@/components/Filters";
 
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 import { Instance } from "@/lib/types";
@@ -66,11 +67,10 @@ export async function generateStaticParams() {
 export default async function FilterPage(props: FilterPageProps) {
   const { value, filter } = await props.params;
   const collection = await getCollection(filter === "folder" ? value : "0");
+  const folders = await getFolders();
   const folder =
     filter === "folder"
-      ? (await getFolders()).folders.find(
-          (item) => item.id.toString() === value,
-        )
+      ? folders.folders.find((item) => item.id.toString() === value)
       : undefined;
   const customFields = await getCustomFields();
 
@@ -112,6 +112,7 @@ export default async function FilterPage(props: FilterPageProps) {
           : getFilterName(list[0], filter, value)
       }
       subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
+      lists={<Filters folders={folders.folders} />}
     />
   );
 }

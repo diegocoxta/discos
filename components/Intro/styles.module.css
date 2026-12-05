@@ -1,8 +1,7 @@
 .container {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 16px 28px;
+  gap: 14px;
   max-width: 900px;
   margin: 0 auto;
   padding: 18px;
@@ -10,6 +9,7 @@
   background-color: var(--sidebar-color);
 
   @media (width >= 768px) {
+    gap: 28px;
     padding: 8px 0 28px;
     border-radius: 0;
     background-color: transparent;
@@ -19,11 +19,25 @@
 
 .avatar {
   flex-shrink: 0;
+
+  @media (width < 768px) {
+    width: 72px;
+    height: 72px;
+
+    > div {
+      transform: scale(0.5625);
+      transform-origin: top left;
+    }
+  }
 }
 
 .body {
-  flex: 1 1 280px;
+  flex: 1 1 0;
   min-width: 0;
+
+  @media (width >= 768px) {
+    flex-basis: 280px;
+  }
 }
 
 .title {

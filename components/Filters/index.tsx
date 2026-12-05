@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -18,6 +19,7 @@ function renderCounter(count: number) {
 
 export default function Filters(props: FiltersProps) {
   const pathname = usePathname();
+  const titleId = useId();
 
   const all = props.folders?.find(
     (folder) => folder.name.toLowerCase() === "all",
@@ -40,8 +42,8 @@ export default function Filters(props: FiltersProps) {
   ];
 
   return (
-    <nav className={styles.container} aria-labelledby="lists-title">
-      <h2 id="lists-title" className={styles.title}>
+    <nav className={styles.container} aria-labelledby={titleId}>
+      <h2 id={titleId} className={styles.title}>
         Listas
       </h2>
       <ul className={styles.list}>
