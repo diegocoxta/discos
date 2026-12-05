@@ -147,7 +147,8 @@ function countBy(values: string[]) {
 
 export type SidebarItem = { href: string; name: string; count: number };
 
-// Artists, styles and acquisition years of the collection, for the sidebar.
+// Artists, styles, release years and acquisition years of the collection,
+// for the sidebar.
 // The releases must already carry the acquisition date (sortByAcquisition).
 export function getSidebarGroups(releases: Instance[]) {
   const byName = (a: SidebarItem, b: SidebarItem) =>
@@ -167,6 +168,14 @@ export function getSidebarGroups(releases: Instance[]) {
     .map(({ name, count }) => ({ href: `/style/${slug(name)}`, name, count }))
     .toSorted(byName);
 
+  const released = countBy(
+    releases
+      .filter((release) => release.basic_information.year > 0)
+      .map((release) => String(release.basic_information.year)),
+  )
+    .map(({ name, count }) => ({ href: `/released/${name}`, name, count }))
+    .toSorted((a, b) => Number(b.name) - Number(a.name));
+
   const years = countBy(
     releases.map((release) =>
       String(new Date(release.date_added).getUTCFullYear()),
@@ -176,7 +185,7 @@ export function getSidebarGroups(releases: Instance[]) {
     .map(({ name, count }) => ({ href: `/acquired/${name}`, name, count }))
     .toSorted((a, b) => Number(b.name) - Number(a.name));
 
-  return { artists, styles, years };
+  return { artists, styles, released, years };
 }
 
 export function getCollectionStats(releases: Instance[]) {
