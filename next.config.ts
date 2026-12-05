@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "i.discogs.com",
       },
+      // Discogs profiles without an uploaded photo use a Gravatar avatar.
+      {
+        protocol: "https",
+        hostname: "gravatar.com",
+      },
     ],
   },
 };
