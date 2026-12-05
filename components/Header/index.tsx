@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Disc3, Heart, Info, Search, Shuffle, X } from "lucide-react";
+import { Disc3, Heart, Info, Search, X } from "lucide-react";
 
 import styles from "./styles.module.css";
 
@@ -14,13 +14,6 @@ interface HeaderProps {
 export const SEARCH_PARAM = "s";
 
 const LIST_PAGES = /^\/($|wishlist$|folder\/|artist\/|style\/)/;
-
-function randomHref(pathname: string) {
-  if (pathname.startsWith("/wishlist")) return "/wishlist/random";
-
-  const folder = pathname.match(/^\/folder\/(\d+)/)?.[1];
-  return folder ? `/random?folder=${folder}` : "/random";
-}
 
 function SearchField(props: { query: string; placeholder: string }) {
   const pathname = usePathname();
@@ -123,12 +116,6 @@ export default function Header(props: HeaderProps) {
       active: isWishlist,
     },
     {
-      href: randomHref(pathname),
-      label: "Aleatório",
-      icon: Shuffle,
-      random: true,
-    },
-    {
       href: "/sobre",
       label: "Sobre",
       icon: Info,
@@ -148,9 +135,6 @@ export default function Header(props: HeaderProps) {
           <Link
             key={tab.label}
             href={tab.href}
-            // The random routes must never be prefetched (see AGENTS.md).
-            prefetch={tab.random ? false : undefined}
-            title={tab.random ? "Abrir um disco aleatório" : undefined}
             className={`${styles.tab} ${tab.active ? styles.active : ""}`}
             aria-current={tab.active ? "page" : undefined}
           >

@@ -19,15 +19,15 @@
 
 .avatar {
   flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--border-color);
 
-  @media (width < 768px) {
-    width: 72px;
-    height: 72px;
-
-    > div {
-      transform: scale(0.5625);
-      transform-origin: top left;
-    }
+  @media (width >= 768px) {
+    width: 128px;
+    height: 128px;
   }
 }
 

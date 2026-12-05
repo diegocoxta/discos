@@ -112,6 +112,7 @@ export default async function FilterPage(props: FilterPageProps) {
           : getFilterName(list[0], filter, value)
       }
       subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
+      randomHref={folder ? `/random?folder=${folder.id}` : undefined}
       lists={
         <Filters folders={folders.folders} current={`/${filter}/${value}`} />
       }

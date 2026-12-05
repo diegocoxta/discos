@@ -5,13 +5,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Fuse from "fuse.js";
-import { X } from "lucide-react";
+import { Shuffle, X } from "lucide-react";
 
 import { SEARCH_PARAM } from "@/components/Header";
+import SortMenu from "@/components/SortMenu";
 import VinylDetails from "@/components/VinylDetails";
 
 import { getRecordDetails, type RecordDetails } from "@/lib/discogs";
-import { cleanName, createVinylLink, formatDate } from "@/lib/utils";
+import {
+  cleanName,
+  createVinylLink,
+  formatDate,
+  SortField,
+  SortOrder,
+  sortRecords,
+} from "@/lib/utils";
 import { Instance, Want } from "@/lib/types";
 
 import styles from "./styles.module.css";
@@ -22,6 +30,7 @@ interface VinylListProps {
   subtitle?: string;
   // Shown under the title on phones, where the sidebar is hidden.
   lists?: React.ReactNode;
+  randomHref?: string;
 }
 
 function search(
@@ -49,6 +58,38 @@ function search(
   return results.map((result) => result.item);
 }
 
+// URL values are in Portuguese, like the rest of the site.
+const SORT_PARAM = "ordenar";
+const ORDER_PARAM = "ordem";
+const SORT_FIELDS: Record<string, SortField> = {
+  artista: "artist",
+  titulo: "title",
+  ano: "year",
+  genero: "genre",
+  data: "date",
+};
+
+function updateSort(field: SortField, order: SortOrder) {
+  const url = new URL(window.location.href);
+  const value = Object.keys(SORT_FIELDS).find(
+    (key) => SORT_FIELDS[key] === field,
+  );
+
+  if (field === "artist") {
+    url.searchParams.delete(SORT_PARAM);
+  } else if (value) {
+    url.searchParams.set(SORT_PARAM, value);
+  }
+
+  if (order === "asc") {
+    url.searchParams.delete(ORDER_PARAM);
+  } else {
+    url.searchParams.set(ORDER_PARAM, order);
+  }
+
+  window.history.replaceState(null, "", url);
+}
+
 function searchArtist(name: string) {
   const url = new URL(window.location.href);
   url.searchParams.set(SEARCH_PARAM, name);
@@ -64,8 +105,20 @@ function recordKey(record: Want | Instance) {
     : `${record.id}`;
 }
 
-function VinylListContent(props: VinylListProps & { query: string }) {
-  const list = search(props.list, props.query);
+interface ContentProps extends VinylListProps {
+  query: string;
+  sortField: SortField;
+  sortOrder: SortOrder;
+}
+
+function VinylListContent(props: ContentProps) {
+  const list = sortRecords(
+    search(props.list, props.query),
+    props.sortField,
+    props.sortOrder,
+  );
+  const isWishlist =
+    props.list.length > 0 && !("instance_id" in props.list[0]);
   const listRef = useRef<HTMLUListElement>(null);
   const panelRef = useRef<HTMLLIElement>(null);
   const [columns, setColumns] = useState(1);
@@ -197,8 +250,30 @@ function VinylListContent(props: VinylListProps & { query: string }) {
   return (
     <section>
       <header className={styles.heading}>
-        <h1 className={styles.pageTitle}>{props.title}</h1>
-        {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
+        <div>
+          <h1 className={styles.pageTitle}>{props.title}</h1>
+          {props.subtitle && (
+            <p className={styles.subtitle}>{props.subtitle}</p>
+          )}
+        </div>
+        <div className={styles.tools}>
+          <Link
+            href={props.randomHref ?? "/random"}
+            // The random routes must never be prefetched (see AGENTS.md).
+            prefetch={false}
+            className={styles.shuffle}
+            aria-label="Abrir um disco aleatório"
+            title="Abrir um disco aleatório"
+          >
+            <Shuffle aria-hidden />
+          </Link>
+          <SortMenu
+            field={props.sortField}
+            order={props.sortOrder}
+            dateLabel={isWishlist ? "Entrada na lista" : "Data de aquisição"}
+            onChange={updateSort}
+          />
+        </div>
       </header>
 
       {props.lists && <div className={styles.lists}>{props.lists}</div>}
@@ -275,13 +350,24 @@ function VinylListWithParams(props: VinylListProps) {
     <VinylListContent
       {...props}
       query={searchParams.get(SEARCH_PARAM) ?? ""}
+      sortField={SORT_FIELDS[searchParams.get(SORT_PARAM) ?? ""] ?? "artist"}
+      sortOrder={searchParams.get(ORDER_PARAM) === "desc" ? "desc" : "asc"}
     />
   );
 }
 
 export default function VinylList(props: VinylListProps) {
   return (
-    <Suspense fallback={<VinylListContent {...props} query="" />}>
+    <Suspense
+      fallback={
+        <VinylListContent
+          {...props}
+          query=""
+          sortField="artist"
+          sortOrder="asc"
+        />
+      }
+    >
       <VinylListWithParams {...props} />
     </Suspense>
   );

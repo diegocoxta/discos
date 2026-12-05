@@ -48,20 +48,63 @@ function sortKey(value: string) {
   return value.replace(/^[^\p{L}\p{N}]+/u, "");
 }
 
+export type SortField = "artist" | "title" | "year" | "genre" | "date";
+export type SortOrder = "asc" | "desc";
+
+function compareText(a: string, b: string) {
+  return collator.compare(sortKey(a), sortKey(b));
+}
+
+function compareBy(field: SortField, a: Want | Instance, b: Want | Instance) {
+  const artist = compareText(
+    cleanName(a.basic_information.artists[0].name),
+    cleanName(b.basic_information.artists[0].name),
+  );
+  const title = compareText(
+    a.basic_information.title,
+    b.basic_information.title,
+  );
+
+  switch (field) {
+    case "title":
+      return title || artist;
+    case "year":
+      return (
+        a.basic_information.year - b.basic_information.year || artist || title
+      );
+    case "genre":
+      return (
+        compareText(
+          a.basic_information.genres[0] ?? "",
+          b.basic_information.genres[0] ?? "",
+        ) ||
+        artist ||
+        title
+      );
+    case "date":
+      return (
+        new Date(a.date_added).getTime() - new Date(b.date_added).getTime() ||
+        title
+      );
+    default:
+      return artist || title;
+  }
+}
+
+export function sortRecords<T extends Want | Instance>(
+  releases: T[],
+  field: SortField = "artist",
+  order: SortOrder = "asc",
+): T[] {
+  const direction = order === "desc" ? -1 : 1;
+
+  return releases.toSorted((a, b) => direction * compareBy(field, a, b));
+}
+
 export function sortAlphabetically<T extends Want | Instance>(
   releases: T[],
 ): T[] {
-  return releases.toSorted(
-    (a, b) =>
-      collator.compare(
-        sortKey(cleanName(a.basic_information.artists[0].name)),
-        sortKey(cleanName(b.basic_information.artists[0].name)),
-      ) ||
-      collator.compare(
-        sortKey(a.basic_information.title),
-        sortKey(b.basic_information.title),
-      ),
-  );
+  return sortRecords(releases);
 }
 
 export function mergeNoteData(notes?: Note[], customFields?: Field[]) {

@@ -1,4 +1,5 @@
 import Filters from "@/components/Filters";
+import Footer from "@/components/Footer";
 
 import { Folder } from "@/lib/types";
 
@@ -19,7 +20,10 @@ export default function Library(props: React.PropsWithChildren<LibraryProps>) {
           <Filters folders={props.folders} current={props.current} />
         </aside>
       )}
-      <main className={styles.main}>{props.children}</main>
+      <main className={styles.main}>
+        {props.children}
+        <Footer />
+      </main>
     </div>
   );
 }
