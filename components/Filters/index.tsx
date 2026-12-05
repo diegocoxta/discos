@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 import { Folder } from "@/lib/types";
-import { SidebarItem } from "@/lib/utils";
+import { getCustomFolders, SidebarItem } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -35,21 +35,17 @@ export default function Filters(props: FiltersProps) {
     (folder) => folder.name.toLowerCase() === "all",
   );
 
-  const items = [
-    { href: "/", name: "Todos os discos", count: all?.count },
-    ...(props.folders ?? [])
-      .filter(
-        (folder) =>
-          folder.count > 0 &&
-          !["all", "uncategorized"].includes(folder.name.toLowerCase()),
-      )
-      .toSorted((a, b) => b.count - a.count)
-      .map((folder) => ({
-        href: `/folder/${folder.id}`,
-        name: folder.name,
-        count: folder.count,
-      })),
-  ];
+  const customFolders = getCustomFolders(props.folders);
+  const items = customFolders.length
+    ? [
+        { href: "/", name: "Todos os discos", count: all?.count },
+        ...customFolders.map((folder) => ({
+          href: `/folder/${folder.id}`,
+          name: folder.name,
+          count: folder.count,
+        })),
+      ]
+    : [];
 
   function renderList(list: { href: string; name: string; count?: number }[]) {
     return (
@@ -79,6 +75,8 @@ export default function Filters(props: FiltersProps) {
   }
 
   if (!props.groups) {
+    if (!items.length) return null;
+
     return (
       <nav className={styles.container} aria-labelledby={titleId}>
         <h2 id={titleId} className={styles.title}>

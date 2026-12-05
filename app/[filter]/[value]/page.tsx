@@ -7,6 +7,7 @@ import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 import { Instance } from "@/lib/types";
 import {
   cleanName,
+  getCustomFolders,
   slug,
   sortAlphabetically,
   sortByAcquisition,
@@ -137,7 +138,9 @@ export default async function FilterPage(props: FilterPageProps) {
       subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
       randomHref={folder ? `/random?folder=${folder.id}` : undefined}
       lists={
-        <Filters folders={folders.folders} current={`/${filter}/${value}`} />
+        getCustomFolders(folders.folders).length ? (
+          <Filters folders={folders.folders} current={`/${filter}/${value}`} />
+        ) : undefined
       }
     />
   );

@@ -1,5 +1,17 @@
 import slugify from "slugify";
-import { Field, Instance, Note, Release, Want } from "./types";
+import { Field, Folder, Instance, Note, Release, Want } from "./types";
+
+// The folders created by the owner: Discogs always has "All" and
+// "Uncategorized", so they don't count.
+export function getCustomFolders(folders: Folder[] = []) {
+  return folders
+    .filter(
+      (folder) =>
+        folder.count > 0 &&
+        !["all", "uncategorized"].includes(folder.name.toLowerCase()),
+    )
+    .toSorted((a, b) => b.count - a.count);
+}
 
 export function cleanName(name: string) {
   return name.replace(/\s\(\d+\)$/, "").trim();
