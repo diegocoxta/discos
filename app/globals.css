@@ -18,8 +18,8 @@
   --tabbar-height: 0px;
   --ui-scale: 1;
 
-  /* Set before the first paint by the script in app/layout.tsx, from the
-     saved choice or the system preference. */
+  /* Set before the first paint by the script in app/layout.tsx: dark unless
+     the visitor picked light. */
   &[data-theme="dark"] {
     color-scheme: dark;
     --background-color: #1c1c1e;

@@ -2,8 +2,10 @@
 
 import { useId } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 
 import { Folder } from "@/lib/types";
+import { SidebarItem } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -13,6 +15,12 @@ interface FiltersProps {
   // page: deriving it from usePathname left "Todos os discos" unselected in
   // the prerendered home page.
   current?: string;
+  // Artists, genres and acquisition years, shown above the lists on desktop.
+  groups?: {
+    artists: SidebarItem[];
+    styles: SidebarItem[];
+    years: SidebarItem[];
+  };
 }
 
 function renderCounter(count: number) {
@@ -43,13 +51,10 @@ export default function Filters(props: FiltersProps) {
       })),
   ];
 
-  return (
-    <nav className={styles.container} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.title}>
-        Listas
-      </h2>
+  function renderList(list: { href: string; name: string; count?: number }[]) {
+    return (
       <ul className={styles.list}>
-        {items.map((item) => {
+        {list.map((item) => {
           const active = props.current === item.href;
 
           return (
@@ -70,6 +75,46 @@ export default function Filters(props: FiltersProps) {
           );
         })}
       </ul>
+    );
+  }
+
+  if (!props.groups) {
+    return (
+      <nav className={styles.container} aria-labelledby={titleId}>
+        <h2 id={titleId} className={styles.title}>
+          Listas
+        </h2>
+        {renderList(items)}
+      </nav>
+    );
+  }
+
+  const sections = [
+    { title: "Artistas", items: props.groups.artists },
+    { title: "Gêneros", items: props.groups.styles },
+    { title: "Ano de aquisição", items: props.groups.years },
+    { title: "Listas", items, open: true },
+  ].filter((section) => section.items.length > 0);
+
+  return (
+    <nav className={styles.container} aria-label="Filtros">
+      {sections.map((section) => (
+        <details
+          key={section.title}
+          className={styles.section}
+          // A section opens by itself when the page shows one of its items.
+          open={
+            section.open ||
+            section.items.some((item) => item.href === props.current)
+          }
+        >
+          <summary className={styles.title}>
+            <ChevronRight aria-hidden className={styles.chevron} />
+            {section.title}
+          </summary>
+          {renderList(section.items)}
+        </details>
+      ))}
     </nav>
   );
 }
