@@ -10,10 +10,77 @@
   border-bottom: 1px solid var(--border-color);
 
   @media (width >= 768px) {
-    grid-template-columns: 200px 1fr 220px;
+    grid-template-columns: 200px 1fr 260px;
     align-items: center;
     padding: 10px 16px;
   }
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.end form {
+  flex: 1;
+}
+
+.iconButton {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--secondary-text-color);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--hover-color);
+    color: var(--text-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* The sidebar only exists on desktop, and only on pages that have one. */
+.sidebarToggle {
+  @media (width < 768px) {
+    display: none;
+  }
+
+  :global(body:not(:has([data-sidebar-panel]))) & {
+    visibility: hidden;
+  }
+}
+
+.whenSidebarHidden,
+.whenDark {
+  display: none;
+}
+
+:global(html[data-sidebar="hidden"]) .whenSidebarShown,
+:global(html[data-theme="dark"]) .whenLight {
+  display: none;
+}
+
+:global(html[data-sidebar="hidden"]) .whenSidebarHidden,
+:global(html[data-theme="dark"]) .whenDark {
+  display: block;
 }
 
 .logo {

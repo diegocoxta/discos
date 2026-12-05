@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --background-color: #ffffff;
   --surface-color: #ffffff;
@@ -18,7 +18,10 @@
   --tabbar-height: 0px;
   --ui-scale: 1;
 
-  @media (prefers-color-scheme: dark) {
+  /* Set before the first paint by the script in app/layout.tsx, from the
+     saved choice or the system preference. */
+  &[data-theme="dark"] {
+    color-scheme: dark;
     --background-color: #1c1c1e;
     --surface-color: #1c1c1e;
     --sidebar-color: #252527;
