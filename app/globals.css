@@ -16,6 +16,7 @@
   --panel-fallback-color: #3a3a3c;
   --backdrop: linear-gradient(#e6e8eb, #c9ccd1);
   --tabbar-height: 0px;
+  --ui-scale: 1;
 
   @media (prefers-color-scheme: dark) {
     --background-color: #1c1c1e;
@@ -34,6 +35,10 @@
 
   @media (width < 768px) {
     --tabbar-height: 83px;
+  }
+
+  @media (width >= 768px) {
+    --ui-scale: 1.2;
   }
 }
 

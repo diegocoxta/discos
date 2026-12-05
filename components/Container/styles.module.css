@@ -6,9 +6,11 @@
   background-color: var(--background-color);
 
   @media (width >= 768px) {
+    /* Everything inside is scaled up; zoom also scales vh, hence the division. */
+    zoom: var(--ui-scale);
     width: calc(100% - 64px);
     max-width: 1216px;
-    min-height: calc(100vh - 64px);
+    min-height: calc(100vh / var(--ui-scale) - 64px);
     margin: 32px auto;
     border-radius: 6px;
     /* clip, not hidden: hidden would break the sticky header and sidebar. */
