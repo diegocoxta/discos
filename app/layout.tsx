@@ -36,18 +36,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Runs before the first paint so the saved theme and sidebar state never
-// flash. With no saved theme it follows the system, also when it changes.
+// flash. The site is dark by default, whatever the system preference; light
+// only when the visitor picks it with the toggle.
 const PREFERENCES_SCRIPT = `(function () {
   var root = document.documentElement;
-  var media = window.matchMedia("(prefers-color-scheme: dark)");
   function read(key) {
     try { return localStorage.getItem(key); } catch (error) { return null; }
   }
-  function apply() {
-    root.dataset.theme = read("theme") || (media.matches ? "dark" : "light");
-  }
-  apply();
-  media.addEventListener("change", apply);
+  root.dataset.theme = read("theme") === "light" ? "light" : "dark";
   if (read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
 })();`;
 
@@ -59,7 +55,7 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
