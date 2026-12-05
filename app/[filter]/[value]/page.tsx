@@ -20,8 +20,16 @@ const FOLDER_NAMES: Record<string, string> = {
   uncategorized: "Sem categoria",
 };
 
+function getAcquisitionYear(record: Instance) {
+  return String(new Date(record.date_added).getUTCFullYear());
+}
+
 // Artist and style pages only have the slug, so the name comes from a record.
 function getFilterName(record: Instance, filter: string, value: string) {
+  if (filter === "acquired") {
+    return `Adquiridos em ${value}`;
+  }
+
   if (filter === "artist") {
     return (
       record.basic_information.artists
@@ -47,6 +55,15 @@ interface FilterPageProps {
 export async function generateStaticParams() {
   const folders = await getFolders();
   const collection = await getCollection("0");
+  const customFields = await getCustomFields();
+  const acquisitionFieldId = customFields.fields.find(
+    (field) => field.name === "Acquisition Date",
+  )?.id;
+  const years = new Set(
+    sortByAcquisition(collection.releases, acquisitionFieldId).map(
+      getAcquisitionYear,
+    ),
+  );
 
   return [
     ...folders?.folders?.map((folder) => ({
@@ -61,6 +78,7 @@ export async function generateStaticParams() {
       filter: "style",
       value: slug(style),
     })),
+    ...[...years].map((year) => ({ filter: "acquired", value: year })),
   ];
 }
 
@@ -78,9 +96,11 @@ export default async function FilterPage(props: FilterPageProps) {
     (field) => field.name === "Acquisition Date",
   )?.id;
 
+  // Filtered after sortByAcquisition, which puts the acquisition date in
+  // date_added, so the year filter sees it.
   const list = sortAlphabetically(
-    sortByAcquisition(
-      collection.releases.filter((release) => {
+    sortByAcquisition(collection.releases, customFieldDateId).filter(
+      (release) => {
         if (filter === "artist") {
           return release.basic_information.artists.some(
             (artist) => slug(cleanName(artist.name)) === slug(value),
@@ -93,9 +113,12 @@ export default async function FilterPage(props: FilterPageProps) {
           );
         }
 
+        if (filter === "acquired") {
+          return getAcquisitionYear(release) === value;
+        }
+
         return true;
-      }),
-      customFieldDateId,
+      },
     ),
   );
 
