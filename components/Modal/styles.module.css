@@ -16,7 +16,6 @@
   }
 
   @media (width >= 768px) {
-    zoom: var(--ui-scale);
     width: 90%;
     max-width: 960px;
     height: auto;

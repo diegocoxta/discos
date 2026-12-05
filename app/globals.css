@@ -16,7 +16,6 @@
   --panel-fallback-color: #3a3a3c;
   --backdrop: linear-gradient(#e6e8eb, #c9ccd1);
   --tabbar-height: 0px;
-  --ui-scale: 1;
 
   /* Type scale after Apple Music: the iOS app on phones, the Mac app from
      768px. Same SF Pro system font, set on body below. */
@@ -49,7 +48,6 @@
   }
 
   @media (width >= 768px) {
-    --ui-scale: 1.2;
     --font-large-title: 26px;
     --font-title: 20px;
     --font-headline: 15px;
