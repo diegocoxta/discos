@@ -90,10 +90,10 @@ export default function Filters(props: FiltersProps) {
   }
 
   const sections = [
+    { title: "Listas", items, open: true },
     { title: "Artistas", items: props.groups.artists },
     { title: "Gêneros", items: props.groups.styles },
     { title: "Ano de aquisição", items: props.groups.years },
-    { title: "Listas", items, open: true },
   ].filter((section) => section.items.length > 0);
 
   return (

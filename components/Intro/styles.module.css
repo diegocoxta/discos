@@ -42,11 +42,11 @@
 }
 
 .title {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: var(--font-headline);
+  font-weight: 700;
 
   @media (width >= 768px) {
-    font-size: 28px;
+    font-size: var(--font-large-title);
     letter-spacing: -0.01em;
   }
 }
@@ -54,11 +54,7 @@
 .text {
   margin-top: 6px;
   max-width: 560px;
-  font-size: 13px;
+  font-size: var(--font-body);
   line-height: 1.5;
   color: var(--secondary-text-color);
-
-  @media (width >= 768px) {
-    font-size: 14px;
-  }
 }
