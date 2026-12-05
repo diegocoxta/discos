@@ -23,6 +23,9 @@
   margin-left: -9px;
   border: 9px solid transparent;
   border-top: 0;
+  /* One pixel taller than its offset, so it overlaps the panel and no hairline
+     shows between them once the page is zoomed. */
+  border-bottom-width: 10px;
   border-bottom-color: var(--panel-color);
 }
 
