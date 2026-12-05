@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Fuse from "fuse.js";
-import { X } from "lucide-react";
+import { Shuffle, X } from "lucide-react";
 
 import { SEARCH_PARAM } from "@/components/Header";
 import SortMenu from "@/components/SortMenu";
@@ -30,6 +30,7 @@ interface VinylListProps {
   subtitle?: string;
   // Shown under the title on phones, where the sidebar is hidden.
   lists?: React.ReactNode;
+  randomHref?: string;
 }
 
 function search(
@@ -255,12 +256,24 @@ function VinylListContent(props: ContentProps) {
             <p className={styles.subtitle}>{props.subtitle}</p>
           )}
         </div>
-        <SortMenu
-          field={props.sortField}
-          order={props.sortOrder}
-          dateLabel={isWishlist ? "Entrada na lista" : "Data de aquisição"}
-          onChange={updateSort}
-        />
+        <div className={styles.tools}>
+          <Link
+            href={props.randomHref ?? "/random"}
+            // The random routes must never be prefetched (see AGENTS.md).
+            prefetch={false}
+            className={styles.shuffle}
+            aria-label="Abrir um disco aleatório"
+            title="Abrir um disco aleatório"
+          >
+            <Shuffle aria-hidden />
+          </Link>
+          <SortMenu
+            field={props.sortField}
+            order={props.sortOrder}
+            dateLabel={isWishlist ? "Entrada na lista" : "Data de aquisição"}
+            onChange={updateSort}
+          />
+        </div>
       </header>
 
       {props.lists && <div className={styles.lists}>{props.lists}</div>}

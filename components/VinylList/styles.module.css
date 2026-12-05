@@ -6,6 +6,37 @@
   margin-bottom: 20px;
 }
 
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.shuffle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--field-color);
+  color: var(--text-color);
+
+  &:hover {
+    background-color: var(--hover-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 .pageTitle {
   font-size: 34px;
   font-weight: 700;
