@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: var(--font-headline);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -134,7 +134,7 @@
   height: 26px;
   padding: 0 10px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: var(--font-body);
   color: var(--text-color);
 
   &:hover {
@@ -240,7 +240,7 @@
     font-size: 16px;
 
     @media (width >= 768px) {
-      font-size: 12px;
+      font-size: var(--font-body);
     }
 
     &::placeholder {
