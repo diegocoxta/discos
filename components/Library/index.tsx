@@ -16,7 +16,7 @@ export default function Library(props: React.PropsWithChildren<LibraryProps>) {
       className={`${styles.container} ${props.folders ? styles.withSidebar : ""}`}
     >
       {props.folders && (
-        <aside className={styles.sidebar}>
+        <aside className={styles.sidebar} data-sidebar-panel>
           <Filters folders={props.folders} current={props.current} />
         </aside>
       )}

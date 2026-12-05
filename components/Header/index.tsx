@@ -3,7 +3,17 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Disc3, Heart, Info, Search, X } from "lucide-react";
+import {
+  Disc3,
+  Heart,
+  Info,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Sun,
+  X,
+} from "lucide-react";
 
 import styles from "./styles.module.css";
 
@@ -81,6 +91,40 @@ function SearchField(props: { query: string; placeholder: string }) {
   );
 }
 
+// The theme and sidebar state live as data attributes on <html>, set before
+// the first paint by the script in app/layout.tsx, so the icons are swapped
+// with CSS and no state has to be hydrated.
+function savePreference(key: string, value: string | null) {
+  try {
+    if (value) {
+      localStorage.setItem(key, value);
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Private browsing can block storage; the choice then lasts the visit.
+  }
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  savePreference("theme", next);
+}
+
+function toggleSidebar() {
+  const root = document.documentElement;
+
+  if (root.dataset.sidebar === "hidden") {
+    delete root.dataset.sidebar;
+    savePreference("sidebar", null);
+  } else {
+    root.dataset.sidebar = "hidden";
+    savePreference("sidebar", "hidden");
+  }
+}
+
 function SearchFieldWithParams(props: { placeholder: string }) {
   const searchParams = useSearchParams();
 
@@ -125,10 +169,22 @@ export default function Header(props: HeaderProps) {
 
   return (
     <header className={styles.container}>
-      <Link href="/" className={styles.logo}>
-        <span className={styles.logoDisc} aria-hidden />
-        discos.
-      </Link>
+      <div className={styles.start}>
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.sidebarToggle}`}
+          onClick={toggleSidebar}
+          aria-label="Mostrar ou ocultar as listas"
+          title="Mostrar ou ocultar as listas"
+        >
+          <PanelLeftClose aria-hidden className={styles.whenSidebarShown} />
+          <PanelLeftOpen aria-hidden className={styles.whenSidebarHidden} />
+        </button>
+        <Link href="/" className={styles.logo}>
+          <span className={styles.logoDisc} aria-hidden />
+          discos.
+        </Link>
+      </div>
 
       <nav aria-label="Seções" className={styles.nav}>
         {tabs.map((tab) => (
@@ -147,9 +203,23 @@ export default function Header(props: HeaderProps) {
         ))}
       </nav>
 
-      <Suspense fallback={<SearchField query="" placeholder={placeholder} />}>
-        <SearchFieldWithParams placeholder={placeholder} />
-      </Suspense>
+      <div className={styles.end}>
+        <Suspense
+          fallback={<SearchField query="" placeholder={placeholder} />}
+        >
+          <SearchFieldWithParams placeholder={placeholder} />
+        </Suspense>
+        <button
+          type="button"
+          className={styles.iconButton}
+          onClick={toggleTheme}
+          aria-label="Alternar entre tema claro e escuro"
+          title="Alternar entre tema claro e escuro"
+        >
+          <Moon aria-hidden className={styles.whenLight} />
+          <Sun aria-hidden className={styles.whenDark} />
+        </button>
+      </div>
     </header>
   );
 }

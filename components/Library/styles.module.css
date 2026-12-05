@@ -7,6 +7,14 @@
 .withSidebar {
   @media (width >= 768px) {
     grid-template-columns: 200px minmax(0, 1fr);
+
+    :global(html[data-sidebar="hidden"]) & {
+      grid-template-columns: minmax(0, 1fr);
+
+      .sidebar {
+        display: none;
+      }
+    }
   }
 }
 
