@@ -16,6 +16,7 @@ import {
   cleanName,
   createVinylLink,
   formatDate,
+  slug,
   SortField,
   SortOrder,
   sortRecords,
@@ -316,14 +317,26 @@ function VinylListContent(props: ContentProps) {
                 </span>
               </Link>
               <p className={styles.meta}>
-                <button
-                  type="button"
-                  className={styles.artist}
-                  onClick={() => searchArtist(artist)}
-                  title={`Buscar por ${artist}`}
-                >
-                  {artist}
-                </button>
+                {/* Artist pages only list the collection, so a wishlist
+                    artist searches the wishlist instead. */}
+                {isCollection ? (
+                  <Link
+                    href={`/artist/${slug(artist)}`}
+                    className={styles.artist}
+                    title={`Ver os discos de ${artist}`}
+                  >
+                    {artist}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.artist}
+                    onClick={() => searchArtist(artist)}
+                    title={`Buscar por ${artist}`}
+                  >
+                    {artist}
+                  </button>
+                )}
               </p>
               <p className={styles.date}>
                 {isCollection ? "Adquirido em" : "Na lista desde"}{" "}
