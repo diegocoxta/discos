@@ -1,0 +1,140 @@
+.container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: var(--font-title);
+  font-weight: 700;
+
+  @media (width >= 768px) {
+    font-size: var(--font-large-title);
+    letter-spacing: -0.02em;
+  }
+}
+
+.subtitle {
+  margin-top: 2px;
+  font-size: var(--font-body);
+  color: var(--secondary-text-color);
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background-color: var(--sidebar-color);
+}
+
+.land {
+  fill: var(--field-color);
+  stroke: var(--sidebar-color);
+  stroke-width: 0.5;
+}
+
+.country {
+  fill: var(--accent-text-color);
+  stroke: var(--sidebar-color);
+  stroke-width: 0.5;
+}
+
+.bubble {
+  fill: var(--accent-color);
+  stroke: var(--sidebar-color);
+  stroke-width: 2;
+}
+
+.count {
+  fill: var(--on-accent-color);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+
+  /* Too small to read once the map shrinks to a phone; the list below has
+     the numbers. */
+  @media (width < 768px) {
+    display: none;
+  }
+}
+
+.place {
+  cursor: pointer;
+
+  &:hover .country,
+  &:focus-visible .country {
+    fill-opacity: 1 !important;
+  }
+
+  &:hover .bubble,
+  &:focus-visible .bubble {
+    stroke: var(--text-color);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.ranking {
+  list-style: none;
+  margin-top: 20px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 10rem) minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: var(--font-headline);
+
+  &:hover {
+    background-color: var(--hover-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+  }
+}
+
+.flag {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--field-color);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background-color: var(--accent-text-color);
+  }
+}
+
+.total {
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary-text-color);
+  text-align: right;
+}

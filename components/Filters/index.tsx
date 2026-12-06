@@ -8,6 +8,7 @@ import {
   Clock,
   Disc3,
   Folder as FolderIcon,
+  Globe,
   Heart,
   LoaderCircle,
   MicVocal,
@@ -86,6 +87,8 @@ export default function Filters(props: FiltersProps) {
     icon: Clock,
   };
 
+  const map: Item = { href: "/mapa", name: "Mapa", icon: Globe };
+
   // The wishlist and the folders made in Discogs.
   const lists: Item[] = [
     {
@@ -147,6 +150,7 @@ export default function Filters(props: FiltersProps) {
         <>
           {renderItem(allRecords)}
           {renderItem(recent)}
+          {renderItem(map)}
           {groups.map((group) => (
             <li key={group.title}>
               <details
