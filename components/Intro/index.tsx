@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 
 import { Profile } from "@/lib/types";
 
@@ -42,6 +43,17 @@ export default function Intro(props: IntroProps) {
           ainda estou caçando. São {props.total} até agora.
         </p>
       </div>
+      {props.profile?.uri && (
+        <a
+          className={styles.follow}
+          href={props.profile.uri}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Me siga no Discogs
+          <ArrowUpRight aria-hidden />
+        </a>
+      )}
     </section>
   );
 }

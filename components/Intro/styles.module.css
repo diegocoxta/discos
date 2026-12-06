@@ -1,5 +1,8 @@
+/* Avatar, text and the follow button in a row; on phones the button goes
+   under the text. */
 .container {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -10,6 +13,7 @@
   background-color: var(--sidebar-color);
 
   @media (width >= 768px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 28px;
     padding: 8px 0 28px;
     border-radius: 0;
@@ -32,13 +36,9 @@
   }
 }
 
+/* In its column even when the avatar is missing. */
 .body {
-  flex: 1 1 0;
-  min-width: 0;
-
-  @media (width >= 768px) {
-    flex-basis: 280px;
-  }
+  grid-column: 2;
 }
 
 .title {
@@ -57,4 +57,38 @@
   font-size: var(--font-body);
   line-height: 1.5;
   color: var(--secondary-text-color);
+}
+
+.follow {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 12px 0 14px;
+  border-radius: 16px;
+  background-color: var(--accent-color);
+  color: var(--on-accent-color);
+  font-size: var(--font-body);
+  font-weight: 600;
+  white-space: nowrap;
+
+  @media (width >= 768px) {
+    grid-column: auto;
+  }
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
 }

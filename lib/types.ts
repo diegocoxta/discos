@@ -207,6 +207,7 @@ export interface Field {
 
 export interface Profile {
   name: string;
+  uri: string;
   location: string;
   avatar_url: string;
   profile: string;
