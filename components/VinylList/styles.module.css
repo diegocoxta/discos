@@ -209,16 +209,17 @@
   color: #fff;
 }
 
+/* A clipped block rather than a border triangle, whose transparent sides
+   can leave a hairline where they meet. It reaches 3px into the panel, so no
+   gap opens between them at any zoom; 9px of it show above. */
 .notch {
   position: absolute;
   top: -9px;
-  margin-left: -9px;
-  border: 9px solid transparent;
-  border-top: 0;
-  /* One pixel taller than its offset, so it overlaps the panel and no hairline
-     shows between them once the page is zoomed. */
-  border-bottom-width: 10px;
-  border-bottom-color: var(--panel-fallback-color);
+  width: 24px;
+  height: 12px;
+  margin-left: -12px;
+  background-color: var(--panel-fallback-color);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 .link {
