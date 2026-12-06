@@ -2,7 +2,16 @@
 
 import { useId } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  ChevronRight,
+  Disc3,
+  Guitar,
+  ListMusic,
+  type LucideIcon,
+  MicVocal,
+} from "lucide-react";
 
 import { Folder } from "@/lib/types";
 import { getCustomFolders, SidebarItem } from "@/lib/utils";
@@ -40,20 +49,31 @@ export default function Filters(props: FiltersProps) {
   const customFolders = getCustomFolders(props.folders);
   const items = customFolders.length
     ? [
-        { href: "/", name: "Todos os discos", count: all?.count },
+        {
+          href: "/",
+          name: "Todos os discos",
+          count: all?.count,
+          icon: Disc3,
+        },
         ...customFolders.map((folder) => ({
           href: `/folder/${folder.id}`,
           name: folder.name,
           count: folder.count,
+          icon: ListMusic,
         })),
       ]
     : [];
 
-  function renderList(list: { href: string; name: string; count?: number }[]) {
+  // Icons only show on desktop, like the Apple Music sidebar.
+  function renderList(
+    list: { href: string; name: string; count?: number; icon?: LucideIcon }[],
+    sectionIcon?: LucideIcon,
+  ) {
     return (
       <ul className={styles.list}>
         {list.map((item) => {
           const active = props.current === item.href;
+          const Icon = item.icon ?? sectionIcon;
 
           return (
             <li key={item.href}>
@@ -62,6 +82,7 @@ export default function Filters(props: FiltersProps) {
                 className={`${styles.item} ${active ? styles.active : ""}`}
                 aria-current={active ? "page" : undefined}
               >
+                {Icon && <Icon aria-hidden className={styles.icon} />}
                 <span className={styles.name}>{item.name}</span>
                 {item.count !== undefined && (
                   <span className={styles.counter}>
@@ -91,10 +112,18 @@ export default function Filters(props: FiltersProps) {
 
   const sections = [
     { title: "Listas", items, open: true },
-    { title: "Artistas", items: props.groups.artists },
-    { title: "Gêneros", items: props.groups.styles },
-    { title: "Ano de lançamento", items: props.groups.released },
-    { title: "Ano de aquisição", items: props.groups.years },
+    { title: "Artistas", items: props.groups.artists, icon: MicVocal },
+    { title: "Gêneros", items: props.groups.styles, icon: Guitar },
+    {
+      title: "Ano de lançamento",
+      items: props.groups.released,
+      icon: CalendarDays,
+    },
+    {
+      title: "Ano de aquisição",
+      items: props.groups.years,
+      icon: CalendarPlus,
+    },
   ].filter((section) => section.items.length > 0);
 
   return (
@@ -110,10 +139,10 @@ export default function Filters(props: FiltersProps) {
           }
         >
           <summary className={styles.title}>
-            <ChevronRight aria-hidden className={styles.chevron} />
             {section.title}
+            <ChevronRight aria-hidden className={styles.chevron} />
           </summary>
-          {renderList(section.items)}
+          {renderList(section.items, section.icon)}
         </details>
       ))}
     </nav>

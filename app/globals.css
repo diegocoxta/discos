@@ -7,6 +7,7 @@
   --toolbar-color: #f6f6f6;
   --hover-color: #ececee;
   --field-color: #efeff0;
+  --selection-color: #e3e3e6;
   --border-color: #e0e0e0;
   --text-color: #1d1d1f;
   --secondary-text-color: #6e6e73;
@@ -35,6 +36,7 @@
     --toolbar-color: #2a2a2c;
     --hover-color: #2c2c2e;
     --field-color: #2c2c2e;
+    --selection-color: #3a3a3c;
     --border-color: #38383a;
     --text-color: #f5f5f7;
     --secondary-text-color: #a1a1a6;
