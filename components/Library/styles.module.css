@@ -79,6 +79,27 @@
   }
 }
 
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  /* Lines the icon up with the page's left edge. */
+  margin-left: -6px;
+  margin-right: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-color);
+  cursor: pointer;
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
 .titleButton {
   display: flex;
   align-items: center;

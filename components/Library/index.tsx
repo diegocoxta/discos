@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ListTree, UserRound } from "lucide-react";
+import { Menu, UserRound } from "lucide-react";
 
 import Filters, { FILTERS_SHEET_ID } from "@/components/Filters";
 import Footer from "@/components/Footer";
@@ -71,15 +71,15 @@ export default async function Library(
         <aside className={styles.sidebar}>
           <div className={styles.sidebarContent}>
             <div className={styles.largeTitle}>
-              <h2>discos.</h2>
               <button
                 type="button"
-                className={styles.titleButton}
+                className={styles.menuButton}
                 popoverTarget={FILTERS_SHEET_ID}
                 aria-label="Navegar pela coleção"
               >
-                <ListTree aria-hidden />
+                <Menu aria-hidden />
               </button>
+              <h2>discos.</h2>
               <ThemeButton className={styles.titleButton} />
               <Link href="/sobre" aria-label={profile?.name || "Sobre"}>
                 {avatar}
