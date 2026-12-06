@@ -15,6 +15,11 @@
   color: var(--text-color);
   cursor: pointer;
 
+  @media (width >= 768px) {
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+  }
+
   &:hover,
   &.open {
     background-color: var(--hover-color);

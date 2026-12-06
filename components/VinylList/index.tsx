@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import Fuse from "fuse.js";
 import { Shuffle, X } from "lucide-react";
 
-import { SEARCH_PARAM } from "@/components/Header";
+import { SEARCH_PARAM, SearchBox } from "@/components/Header";
 import SortMenu from "@/components/SortMenu";
 import VinylDetails from "@/components/VinylDetails";
 
@@ -15,7 +15,6 @@ import { getRecordDetails, type RecordDetails } from "@/lib/discogs";
 import {
   cleanName,
   createVinylLink,
-  formatDate,
   slug,
   SortField,
   SortOrder,
@@ -250,8 +249,8 @@ function VinylListContent(props: ContentProps) {
 
   return (
     <section>
-      <header className={styles.heading}>
-        <div>
+      <header className={styles.toolbar}>
+        <div className={styles.heading}>
           <h1 className={styles.pageTitle}>{props.title}</h1>
           {props.subtitle && (
             <p className={styles.subtitle}>{props.subtitle}</p>
@@ -275,6 +274,10 @@ function VinylListContent(props: ContentProps) {
             onChange={updateSort}
           />
         </div>
+        <SearchBox
+          placeholder={`Buscar em ${props.title}`}
+          className={styles.search}
+        />
       </header>
 
       {props.lists && <div className={styles.lists}>{props.lists}</div>}
@@ -337,10 +340,6 @@ function VinylListContent(props: ContentProps) {
                     {artist}
                   </button>
                 )}
-              </p>
-              <p className={styles.date}>
-                {isCollection ? "Adquirido em" : "Na lista desde"}{" "}
-                {formatDate(record.date_added)}
               </p>
             </li>,
             index === panelAfter && renderPanel(),
