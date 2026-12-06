@@ -70,6 +70,9 @@ export default async function Library(
             tab of the Music app. */}
         <aside className={styles.sidebar}>
           <div className={styles.sidebarContent}>
+            {/* First, as it stays when the sidebar is hidden (see the
+                styles). */}
+            <WindowControls />
             <div className={styles.largeTitle}>
               <button
                 type="button"
@@ -85,7 +88,6 @@ export default async function Library(
                 {avatar}
               </Link>
             </div>
-            <WindowControls />
             {!isAbout && (
               <div className={styles.search}>
                 <SiteSearch />
