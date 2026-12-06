@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import Container from "@/components/Container";
+import Footer from "@/components/Footer";
 import Library from "@/components/Library";
 import Intro from "@/components/Intro";
 import Stats from "@/components/Stats";
@@ -60,6 +61,7 @@ export default async function AboutPage() {
           growth={getCollectionGrowth(acquired)}
           folders={folders.folders}
         />
+        <Footer />
       </Library>
     </Container>
   );

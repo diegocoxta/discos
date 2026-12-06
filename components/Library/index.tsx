@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Menu, UserRound } from "lucide-react";
 
 import Filters, { FILTERS_SHEET_ID } from "@/components/Filters";
-import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Sheet from "@/components/Sheet";
 import WindowControls, { ThemeButton } from "@/components/WindowControls";
@@ -108,10 +107,7 @@ export default async function Library(
             </div>
           </div>
         </aside>
-        <main className={styles.main}>
-          {props.children}
-          <Footer />
-        </main>
+        <main className={styles.main}>{props.children}</main>
       </div>
     </>
   );
