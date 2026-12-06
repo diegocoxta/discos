@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
     ? `discos. — a coleção de vinis de ${profile.name}`
     : "discos. — minha coleção de vinis";
   const description = profile?.name
-    ? `A coleção pessoal de discos de vinil de ${profile.name}: o que está na estante e o que ainda está na lista de desejos.`
-    : "Minha coleção pessoal de discos de vinil: o que está na estante e o que ainda está na lista de desejos.";
+    ? `A coleção pessoal de discos de vinil de ${profile.name}: o que está na Coleção e o que ainda está na lista de desejos.`
+    : "Minha coleção pessoal de discos de vinil: o que está na Coleção e o que ainda está na lista de desejos.";
 
   return {
     metadataBase: process.env.SITE_URL
@@ -46,6 +46,7 @@ const PREFERENCES_SCRIPT = `(function () {
   root.dataset.theme = read("theme") === "light" ? "light" : "dark";
   if (read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
   if (read("layout") === "full") root.dataset.layout = "full";
+  if (read("view") === "list") root.dataset.view = "list";
 })();`;
 
 export default function RootLayout({

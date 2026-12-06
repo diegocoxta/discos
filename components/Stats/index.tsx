@@ -32,7 +32,7 @@ const STYLE_COLORS = [
 
 export default function Stats(props: StatsProps) {
   const summary = [
-    { label: "Discos na estante", value: props.total },
+    { label: "Discos na Coleção", value: props.total },
     { label: "Artistas diferentes", value: props.artistCount },
     { label: "Na lista de desejos", value: props.wishlistCount },
     ...(props.topDecade
@@ -70,9 +70,7 @@ export default function Stats(props: StatsProps) {
           <h2 className={styles.heading}>Décadas</h2>
           <div className={styles.decadeCard}>
             <div className={styles.decadeHighlight}>
-              <span className={styles.decadeLabel}>
-                Década com mais discos
-              </span>
+              <span className={styles.decadeLabel}>Década com mais discos</span>
               <strong className={styles.decadeName}>
                 {formatDecade(props.topDecade.decade)}
               </strong>

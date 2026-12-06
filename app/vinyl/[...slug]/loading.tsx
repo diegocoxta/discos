@@ -1,5 +1,5 @@
-import Loading from "@/components/Loading";
+import { VinylDetailsSkeleton } from "@/components/VinylDetails";
 
 export default function VinylLoadingPage() {
-  return <Loading />;
+  return <VinylDetailsSkeleton />;
 }

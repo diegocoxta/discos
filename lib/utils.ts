@@ -50,6 +50,42 @@ export function sortByAcquisition(
     );
 }
 
+// Splits records by when they were acquired, as the Recently Added view of
+// the Music app: this month, the last 3 and 6 months, the rest of this year,
+// then each earlier year, newest first. Dates are read in UTC, like
+// formatDate. The records must already carry the acquisition date
+// (sortByAcquisition).
+export function groupByAcquisition<T extends Want | Instance>(
+  releases: T[],
+  now: Date,
+): { title: string; records: T[] }[] {
+  const groups = new Map<string, T[]>();
+  const sorted = releases.toSorted(
+    (a, b) =>
+      new Date(b.date_added).getTime() - new Date(a.date_added).getTime(),
+  );
+
+  for (const release of sorted) {
+    const date = new Date(release.date_added);
+    const monthsAgo =
+      (now.getUTCFullYear() - date.getUTCFullYear()) * 12 +
+      now.getUTCMonth() -
+      date.getUTCMonth();
+
+    let title;
+    if (Number.isNaN(monthsAgo)) title = "Sem data";
+    else if (monthsAgo <= 0) title = "Este mês";
+    else if (monthsAgo < 3) title = "Últimos 3 meses";
+    else if (monthsAgo < 6) title = "Últimos 6 meses";
+    else if (date.getUTCFullYear() === now.getUTCFullYear()) title = "Este ano";
+    else title = String(date.getUTCFullYear());
+
+    groups.set(title, [...(groups.get(title) ?? []), release]);
+  }
+
+  return [...groups].map(([title, records]) => ({ title, records }));
+}
+
 const collator = new Intl.Collator("pt-BR", {
   sensitivity: "base",
   numeric: true,

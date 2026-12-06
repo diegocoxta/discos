@@ -1,0 +1,91 @@
+/* Floats inside the screen edges, as the sheets of iOS 26, and slides in
+   over a dimmed page. Tapping the page closes it (popover light dismiss). */
+.sheet {
+  @media (width < 768px) {
+    inset: auto 8px max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    height: auto;
+    max-height: calc(100dvh - 48px);
+    margin: 0;
+    padding: 20px 20px 24px;
+    border: 0;
+    border-radius: 36px;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    box-shadow: 0 -8px 40px rgb(0 0 0 / 20%);
+    overscroll-behavior: contain;
+    translate: 0 calc(100% + 16px);
+    transition:
+      translate 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+      display 0.35s allow-discrete,
+      overlay 0.35s allow-discrete;
+
+    &:popover-open {
+      translate: 0;
+
+      @starting-style {
+        translate: 0 calc(100% + 16px);
+      }
+    }
+
+    &::backdrop {
+      background-color: rgb(0 0 0 / 0%);
+      transition:
+        background-color 0.35s,
+        display 0.35s allow-discrete,
+        overlay 0.35s allow-discrete;
+    }
+
+    &:popover-open::backdrop {
+      background-color: rgb(0 0 0 / 30%);
+
+      @starting-style {
+        background-color: rgb(0 0 0 / 0%);
+      }
+    }
+  }
+
+  @media (width >= 768px) {
+    display: contents;
+  }
+}
+
+/* The page behind stays put while the sheet scrolls. */
+@media (width < 768px) {
+  :global(html):has(.sheet:popover-open) {
+    overflow: hidden;
+  }
+}
+
+/* No height, so the close button sits beside the first title and stays at
+   the top while the sheet scrolls. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+
+  @media (width >= 768px) {
+    display: none;
+  }
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--field-color);
+  color: var(--text-color);
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}

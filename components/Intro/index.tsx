@@ -34,10 +34,10 @@ export default function Intro(props: IntroProps) {
         />
       )}
       <div className={styles.body}>
-        <h1 className={styles.title}>Minha estante de discos</h1>
+        <h1 className={styles.title}>Minha Coleção de discos</h1>
         <p className={styles.text}>
-          {greeting ? `${greeting} ` : ""}Estes são os discos que moram na
-          minha estante
+          {greeting ? `${greeting} ` : ""}Estes são os discos que moram na minha
+          Coleção
           {props.since ? `, colecionados desde ${props.since}` : ""}, e os que
           ainda estou caçando. São {props.total} até agora.
         </p>

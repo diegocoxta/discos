@@ -1,31 +1,194 @@
 .container {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* On phones the large title keeps its height and the page takes the rest
+     of the screen, which would otherwise be shared between them. */
+  grid-template-rows: auto 1fr;
   flex: 1;
+
+  @media (width >= 768px) {
+    grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-rows: none;
+  }
 }
 
-.withSidebar {
+/* On phones it keeps only the large title in view, and the sheet with the
+   filters, which needs a rendered parent to open. */
+.sidebar {
+  @media (width < 768px) {
+    padding: 16px 16px 12px;
+  }
+
   @media (width >= 768px) {
-    grid-template-columns: 220px minmax(0, 1fr);
+    display: block;
+    background-color: var(--sidebar-color);
+    border-right: 1px solid var(--border-color);
+  }
+}
 
-    :global(html[data-sidebar="hidden"]) & {
-      grid-template-columns: minmax(0, 1fr);
+/* Pinned to the viewport, so the profile stays at the bottom of the screen
+   however far the page scrolls. In the centered window the first 32px are
+   the margin above it, so it grows into them as that margin scrolls away. */
+.sidebarContent {
+  @media (width >= 768px) {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 32px);
+    max-height: 100%;
+    animation: fill-screen linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 32px;
 
-      .sidebar {
-        display: none;
-      }
+    :global(html[data-layout="full"]) & {
+      height: 100vh;
     }
   }
 }
 
-.sidebar {
-  display: none;
+@keyframes fill-screen {
+  to {
+    height: 100vh;
+  }
+}
+
+/* The Library tab's large title on phones, with the profile picture on the
+   right, as in the Music app. */
+.largeTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+
+  h2 {
+    flex: 1;
+    font-size: var(--font-large-title);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
 
   @media (width >= 768px) {
-    display: flex;
-    background-color: var(--sidebar-color);
-    border-right: 1px solid var(--border-color);
+    display: none;
   }
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  /* Lines the icon up with the page's left edge. */
+  margin-left: -6px;
+  margin-right: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-color);
+  cursor: pointer;
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.titleButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--field-color);
+  color: var(--text-color);
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.search {
+  padding: 0 20px 6px;
+
+  &:empty {
+    display: none;
+  }
+
+  @media (width < 768px) {
+    display: none;
+  }
+}
+
+.footer {
+  display: none;
+  flex-shrink: 0;
+  margin: 0 10px;
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--border-color);
+
+  @media (width >= 768px) {
+    display: block;
+  }
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-weight: 500;
+
+  &:hover {
+    background-color: var(--hover-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+  }
+}
+
+.active {
+  background-color: var(--selection-color);
+
+  &:hover {
+    background-color: var(--selection-color);
+  }
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--border-color);
+}
+
+svg.avatar {
+  padding: 5px;
+  background-color: var(--field-color);
+  color: var(--secondary-text-color);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .main {
@@ -36,5 +199,35 @@
 
   @media (width >= 768px) {
     padding: 24px;
+  }
+}
+
+/* The Music app hides the sidebar completely and keeps only its toggle at
+   the top left, so the column collapses and the toggle floats over the
+   page, which makes room for it. */
+@media (width >= 768px) {
+  :global(html[data-sidebar="hidden"]) {
+    .container {
+      grid-template-columns: 0 minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: relative;
+      z-index: 4;
+      border: 0;
+      background: none;
+    }
+
+    .sidebarContent {
+      width: 56px;
+
+      > :not(:first-child) {
+        display: none;
+      }
+    }
+
+    .main:not(:has([data-list-toolbar])) {
+      padding-top: 60px;
+    }
   }
 }

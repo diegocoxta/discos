@@ -45,8 +45,10 @@
     --backdrop: linear-gradient(#2b2d31, #151618);
   }
 
+  /* Room for the floating tab bar on phones, so it never covers the end of
+     the page. */
   @media (width < 768px) {
-    --tabbar-height: 83px;
+    --tabbar-height: 92px;
   }
 
   @media (width >= 768px) {
@@ -62,10 +64,13 @@ html {
   height: 100%;
 }
 
+/* clip, not hidden: hidden makes body a scroll container that never
+   scrolls, and every sticky element would stick to it instead of the
+   window. */
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {

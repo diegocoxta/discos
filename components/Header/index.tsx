@@ -1,36 +1,22 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  Disc3,
-  Heart,
-  Info,
-  Maximize2,
-  Minimize2,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Sun,
-  X,
-} from "lucide-react";
+import { Heart, LibraryBig, Search, X } from "lucide-react";
 
 import styles from "./styles.module.css";
 
-interface HeaderProps {
-  counter: { [key: string]: number };
-}
-
 export const SEARCH_PARAM = "s";
 
-const LIST_PAGES = /^\/($|wishlist$|folder\/|artist\/|style\/)/;
+const LIST_PAGES =
+  /^\/($|wishlist$|recentes$|folder\/|artist\/|style\/|acquired\/|released\/)/;
 
 interface SearchFieldProps {
   placeholder: string;
   // Lets the list toolbar restyle the field like the Apple Music one.
   className?: string;
+  autoFocus?: boolean;
 }
 
 function SearchField(props: SearchFieldProps & { query: string }) {
@@ -38,6 +24,8 @@ function SearchField(props: SearchFieldProps & { query: string }) {
   const router = useRouter();
   const [value, setValue] = useState(props.query);
   const [lastQuery, setLastQuery] = useState(props.query);
+  // The phone header and the desktop sidebar both render a search field.
+  const id = useId();
 
   // Follows changes made elsewhere, like clicking an artist in the list.
   if (props.query !== lastQuery) {
@@ -79,14 +67,15 @@ function SearchField(props: SearchFieldProps & { query: string }) {
       onSubmit={submit}
     >
       <Search aria-hidden className={styles.searchIcon} />
-      <label htmlFor="site-search" className={styles.visuallyHidden}>
+      <label htmlFor={id} className={styles.visuallyHidden}>
         Buscar
       </label>
       <input
-        id="site-search"
+        id={id}
         type="search"
         value={value}
         placeholder={props.placeholder}
+        autoFocus={props.autoFocus}
         onChange={(e) => updateSearch(e.currentTarget.value)}
       />
       {value !== "" && (
@@ -101,52 +90,6 @@ function SearchField(props: SearchFieldProps & { query: string }) {
       )}
     </form>
   );
-}
-
-// The theme, sidebar and layout state live as data attributes on <html>, set
-// before the first paint by the script in app/layout.tsx, so the icons are
-// swapped with CSS and no state has to be hydrated.
-function savePreference(key: string, value: string | null) {
-  try {
-    if (value) {
-      localStorage.setItem(key, value);
-    } else {
-      localStorage.removeItem(key);
-    }
-  } catch {
-    // Private browsing can block storage; the choice then lasts the visit.
-  }
-}
-
-function toggleTheme() {
-  const root = document.documentElement;
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  savePreference("theme", next);
-}
-
-function toggleLayout() {
-  const root = document.documentElement;
-
-  if (root.dataset.layout === "full") {
-    delete root.dataset.layout;
-    savePreference("layout", null);
-  } else {
-    root.dataset.layout = "full";
-    savePreference("layout", "full");
-  }
-}
-
-function toggleSidebar() {
-  const root = document.documentElement;
-
-  if (root.dataset.sidebar === "hidden") {
-    delete root.dataset.sidebar;
-    savePreference("sidebar", null);
-  } else {
-    root.dataset.sidebar = "hidden";
-    savePreference("sidebar", "hidden");
-  }
 }
 
 function SearchFieldWithParams(props: SearchFieldProps) {
@@ -165,96 +108,92 @@ export function SearchBox(props: SearchFieldProps) {
   );
 }
 
-export default function Header(props: HeaderProps) {
+// Pages without a list search the whole collection; list pages have their own
+// search in the list toolbar.
+export function SiteSearch() {
   const pathname = usePathname();
-  const isWishlist = pathname.startsWith("/wishlist");
+
+  if (LIST_PAGES.test(pathname)) return null;
+
+  return <SearchBox placeholder="Buscar disco ou artista" />;
+}
+
+// Wishlist records live at /vinyl/id/title, collection copies at
+// /vinyl/id/instanceId/title (see createVinylLink).
+function isWishlistPage(pathname: string) {
+  return (
+    pathname === "/wishlist" ||
+    (pathname.startsWith("/vinyl/") && pathname.split("/").length === 4)
+  );
+}
+
+// Phones only, after the Music app on iOS: the floating tab bar with search
+// in its own round button, which turns the bar into a search field. From
+// 768px the sidebar in components/Library takes its place.
+export default function Header() {
+  const pathname = usePathname();
+  const [searching, setSearching] = useState(false);
+  const isWishlist = isWishlistPage(pathname);
+  // The about page opens from the profile picture, outside the tabs.
   const isAbout = pathname === "/sobre";
 
   const tabs = [
     {
       href: "/",
       label: "Coleção",
-      icon: Disc3,
-      count: props.counter["collection"] || 0,
+      icon: LibraryBig,
       active: !isWishlist && !isAbout,
     },
-    {
-      href: "/wishlist",
-      label: "Desejos",
-      icon: Heart,
-      count: props.counter["wishlist"] || 0,
-      active: isWishlist,
-    },
-    {
-      href: "/sobre",
-      label: "Sobre",
-      icon: Info,
-      active: isAbout,
-    },
+    { href: "/wishlist", label: "Desejos", icon: Heart, active: isWishlist },
   ];
+  // The about page, outside the tabs, returns from search to the first one.
+  const current = tabs.find((tab) => tab.active) ?? tabs[0];
 
   return (
-    <header className={styles.container}>
-      <div className={styles.start}>
-        <button
-          type="button"
-          className={`${styles.iconButton} ${styles.sidebarToggle}`}
-          onClick={toggleSidebar}
-          aria-label="Mostrar ou ocultar as listas"
-          title="Mostrar ou ocultar as listas"
-        >
-          <PanelLeftClose aria-hidden className={styles.whenSidebarShown} />
-          <PanelLeftOpen aria-hidden className={styles.whenSidebarHidden} />
-        </button>
-        <Link href="/" className={styles.logo}>
-          <span className={styles.logoDisc} aria-hidden />
-          discos.
-        </Link>
-      </div>
-
-      <nav aria-label="Seções" className={styles.nav}>
-        {tabs.map((tab) => (
-          <Link
-            key={tab.label}
-            href={tab.href}
-            className={`${styles.tab} ${tab.active ? styles.active : ""}`}
-            aria-current={tab.active ? "page" : undefined}
-          >
-            <tab.icon aria-hidden className={styles.tabIcon} />
-            <span>{tab.label}</span>
-            {tab.count !== undefined && (
-              <span className={styles.counter}>{tab.count}</span>
-            )}
-          </Link>
-        ))}
-      </nav>
-
-      <div className={styles.end}>
-        {/* List pages have their own search in the list toolbar. */}
-        {!LIST_PAGES.test(pathname) && (
-          <SearchBox placeholder="Buscar disco ou artista" />
+    <>
+      <nav aria-label="Seções" className={styles.tabBar}>
+        {searching ? (
+          <>
+            <button
+              type="button"
+              className={styles.circle}
+              onClick={() => setSearching(false)}
+              aria-label={`Voltar para ${current.label}`}
+            >
+              <current.icon aria-hidden />
+            </button>
+            <SearchBox
+              placeholder="Buscar disco ou artista"
+              className={styles.searchField}
+              autoFocus
+            />
+          </>
+        ) : (
+          <>
+            <div className={styles.tabs}>
+              {tabs.map((tab) => (
+                <Link
+                  key={tab.label}
+                  href={tab.href}
+                  className={`${styles.tab} ${tab.active ? styles.active : ""}`}
+                  aria-current={tab.active ? "page" : undefined}
+                >
+                  <tab.icon aria-hidden />
+                  <span>{tab.label}</span>
+                </Link>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={styles.circle}
+              onClick={() => setSearching(true)}
+              aria-label="Buscar"
+            >
+              <Search aria-hidden />
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          className={styles.iconButton}
-          onClick={toggleTheme}
-          aria-label="Alternar entre tema claro e escuro"
-          title="Alternar entre tema claro e escuro"
-        >
-          <Moon aria-hidden className={styles.whenLight} />
-          <Sun aria-hidden className={styles.whenDark} />
-        </button>
-        <button
-          type="button"
-          className={`${styles.iconButton} ${styles.layoutToggle}`}
-          onClick={toggleLayout}
-          aria-label="Alternar entre janela centralizada e largura total"
-          title="Alternar entre janela centralizada e largura total"
-        >
-          <Maximize2 aria-hidden className={styles.whenContained} />
-          <Minimize2 aria-hidden className={styles.whenFull} />
-        </button>
-      </div>
-    </header>
+      </nav>
+    </>
   );
 }

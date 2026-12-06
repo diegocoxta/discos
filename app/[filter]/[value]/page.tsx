@@ -1,13 +1,11 @@
 import { notFound } from "next/navigation";
 
 import VinylList from "@/components/VinylList";
-import Filters from "@/components/Filters";
 
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 import { Instance } from "@/lib/types";
 import {
   cleanName,
-  getCustomFolders,
   slug,
   sortAlphabetically,
   sortByAcquisition,
@@ -17,7 +15,7 @@ export const revalidate = 300;
 export const dynamicParams = true;
 
 const FOLDER_NAMES: Record<string, string> = {
-  all: "Todos os discos",
+  all: "Na coleção",
   uncategorized: "Sem categoria",
 };
 
@@ -152,11 +150,6 @@ export default async function FilterPage(props: FilterPageProps) {
       }
       subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
       randomHref={folder ? `/random?folder=${folder.id}` : undefined}
-      lists={
-        getCustomFolders(folders.folders).length ? (
-          <Filters folders={folders.folders} current={`/${filter}/${value}`} />
-        ) : undefined
-      }
     />
   );
 }
