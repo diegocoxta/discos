@@ -7,16 +7,17 @@ import {
   CalendarPlus,
   ChevronRight,
   Disc3,
-  Guitar,
-  ListMusic,
-  type LucideIcon,
+  Folder as FolderIcon,
   MicVocal,
 } from "lucide-react";
 
 import { Folder } from "@/lib/types";
 import { getCustomFolders, SidebarItem } from "@/lib/utils";
 
+import GuitarsIcon from "./GuitarsIcon";
 import styles from "./styles.module.css";
+
+type Icon = React.ComponentType<{ className?: string }>;
 
 interface FiltersProps {
   folders: Folder[];
@@ -59,21 +60,21 @@ export default function Filters(props: FiltersProps) {
           href: `/folder/${folder.id}`,
           name: folder.name,
           count: folder.count,
-          icon: ListMusic,
+          icon: FolderIcon,
         })),
       ]
     : [];
 
   // Icons only show on desktop, like the Apple Music sidebar.
   function renderList(
-    list: { href: string; name: string; count?: number; icon?: LucideIcon }[],
-    sectionIcon?: LucideIcon,
+    list: { href: string; name: string; count?: number; icon?: Icon }[],
+    sectionIcon?: Icon,
   ) {
     return (
       <ul className={styles.list}>
         {list.map((item) => {
           const active = props.current === item.href;
-          const Icon = item.icon ?? sectionIcon;
+          const ItemIcon = item.icon ?? sectionIcon;
 
           return (
             <li key={item.href}>
@@ -82,7 +83,7 @@ export default function Filters(props: FiltersProps) {
                 className={`${styles.item} ${active ? styles.active : ""}`}
                 aria-current={active ? "page" : undefined}
               >
-                {Icon && <Icon aria-hidden className={styles.icon} />}
+                {ItemIcon && <ItemIcon className={styles.icon} />}
                 <span className={styles.name}>{item.name}</span>
                 {item.count !== undefined && (
                   <span className={styles.counter}>
@@ -113,7 +114,7 @@ export default function Filters(props: FiltersProps) {
   const sections = [
     { title: "Listas", items, open: true },
     { title: "Artistas", items: props.groups.artists, icon: MicVocal },
-    { title: "Gêneros", items: props.groups.styles, icon: Guitar },
+    { title: "Gêneros", items: props.groups.styles, icon: GuitarsIcon },
     {
       title: "Ano de lançamento",
       items: props.groups.released,
