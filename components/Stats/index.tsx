@@ -70,9 +70,49 @@ export default function Stats(props: StatsProps) {
 
       {props.growth.length > 1 && (
         <section className={styles.section}>
-          <h2 className={styles.heading}>Crescimento da coleção</h2>
+          <h2 className={styles.heading}>Crescimento</h2>
           <div className={styles.chart}>
             <GrowthChart points={props.growth} />
+          </div>
+        </section>
+      )}
+
+      {props.topStyles.length > 0 && (
+        <section className={styles.section}>
+          <div className={styles.headingRow}>
+            <h2 className={styles.heading}>Estilos</h2>
+            <span className={styles.note}>
+              um disco pode ter mais de um estilo
+            </span>
+          </div>
+          <div className={styles.card}>
+            <div className={styles.bar} aria-hidden>
+              {props.topStyles.map((style, index) => (
+                <span
+                  key={style.name}
+                  style={{
+                    flexGrow: style.count,
+                    backgroundColor: STYLE_COLORS[index % STYLE_COLORS.length],
+                  }}
+                />
+              ))}
+            </div>
+            <ul className={styles.legend}>
+              {props.topStyles.map((style, index) => (
+                <li key={style.name}>
+                  <span
+                    className={styles.dot}
+                    style={{
+                      backgroundColor:
+                        STYLE_COLORS[index % STYLE_COLORS.length],
+                    }}
+                    aria-hidden
+                  />
+                  <Link href={`/style/${slug(style.name)}`}>{style.name}</Link>
+                  <span className={styles.count}>{style.count}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
@@ -122,49 +162,9 @@ export default function Stats(props: StatsProps) {
         </section>
       )}
 
-      {props.topStyles.length > 0 && (
-        <section className={styles.section}>
-          <div className={styles.headingRow}>
-            <h2 className={styles.heading}>Estilos mais presentes</h2>
-            <span className={styles.note}>
-              um disco pode ter mais de um estilo
-            </span>
-          </div>
-          <div className={styles.card}>
-            <div className={styles.bar} aria-hidden>
-              {props.topStyles.map((style, index) => (
-                <span
-                  key={style.name}
-                  style={{
-                    flexGrow: style.count,
-                    backgroundColor: STYLE_COLORS[index % STYLE_COLORS.length],
-                  }}
-                />
-              ))}
-            </div>
-            <ul className={styles.legend}>
-              {props.topStyles.map((style, index) => (
-                <li key={style.name}>
-                  <span
-                    className={styles.dot}
-                    style={{
-                      backgroundColor:
-                        STYLE_COLORS[index % STYLE_COLORS.length],
-                    }}
-                    aria-hidden
-                  />
-                  <Link href={`/style/${slug(style.name)}`}>{style.name}</Link>
-                  <span className={styles.count}>{style.count}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       {props.topArtists.length > 0 && (
         <section className={styles.section}>
-          <h2 className={styles.heading}>Artistas mais presentes</h2>
+          <h2 className={styles.heading}>Artistas</h2>
           <ol className={styles.artists}>
             {props.topArtists.map((artist, index) => (
               <li key={artist.name}>
