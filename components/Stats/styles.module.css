@@ -2,10 +2,34 @@
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
+  container-type: inline-size;
+}
+
+/* With room for two columns, the styles and the artists sit side by side.
+   Dense placement pulls the artists up beside the styles, past the decades,
+   so the order stays as written on phones and in the markup. */
+.sections {
+  @container (width >= 680px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    align-items: start;
+    column-gap: 24px;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+  }
 }
 
 .section {
   margin-top: 28px;
+}
+
+.half {
+  @container (width >= 680px) {
+    grid-column: auto;
+  }
 }
 
 .headingRow {
@@ -33,8 +57,7 @@
   color: var(--secondary-text-color);
 }
 
-.card,
-.artists,
+.ranking,
 .chart {
   border-radius: 12px;
   background-color: var(--sidebar-color);
@@ -82,24 +105,18 @@
   }
 }
 
-.card {
-  padding: 16px;
-
-  @media (width >= 768px) {
-    padding: 0;
-    border: 0;
-  }
-}
-
+/* The share of each style or top artist, colored like its row in the
+   ranking below; for the artists, the rest of the collection follows. */
 .bar {
   display: flex;
   height: 20px;
+  margin-bottom: 10px;
   border-radius: 5px;
   overflow: hidden;
 
   span {
     flex-basis: 0;
-    border-right: 1px solid var(--background-color);
+    border-right: 2px solid var(--background-color);
 
     &:last-child {
       border-right: 0;
@@ -107,48 +124,11 @@
   }
 }
 
-.legend {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
-  margin-top: 14px;
-  list-style: none;
-  font-size: var(--font-body);
-
-  @media (width >= 768px) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  a:hover {
-    color: var(--accent-text-color);
-  }
+.rest {
+  background-color: var(--border-color);
 }
 
-.dot {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-
-.count {
-  margin-left: auto;
-  color: var(--secondary-text-color);
-
-  @media (width >= 768px) {
-    margin-left: 0;
-  }
-}
-
-.artists {
+.ranking {
   list-style: none;
   overflow: hidden;
 
@@ -191,7 +171,7 @@
   color: var(--secondary-text-color);
 }
 
-.artistInfo {
+.rankingInfo {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -212,8 +192,9 @@
   }
 }
 
+/* Auto, not 1: under the name on phones a zero basis would take its height. */
 .track {
-  flex: 1;
+  flex: auto;
   height: 4px;
   border-radius: 2px;
   background-color: var(--border-color);
