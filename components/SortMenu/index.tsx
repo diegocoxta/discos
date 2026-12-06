@@ -13,7 +13,8 @@ interface SortMenuProps {
   field: SortField;
   order: SortOrder;
   dateLabel: string;
-  onChange: (field: SortField, order: SortOrder) => void;
+  // Without it the menu only switches the view, for lists in a fixed order.
+  onChange?: (field: SortField, order: SortOrder) => void;
   view: ListView;
   onViewChange: (view: ListView) => void;
 }
@@ -51,6 +52,7 @@ export default function SortMenu(props: SortMenuProps) {
     { value: "date", label: props.dateLabel },
   ];
 
+  const onChange = props.onChange;
   const views: { value: ListView; label: string }[] = [
     { value: "grid", label: "Grade" },
     { value: "list", label: "Lista" },
@@ -99,18 +101,22 @@ export default function SortMenu(props: SortMenuProps) {
               props.onViewChange(item.value),
             ),
           )}
-          <div className={styles.divider} role="separator" />
-          <p className={styles.label}>Ordenar por</p>
-          {fields.map((item) =>
-            renderItem(item.label, props.field === item.value, () =>
-              props.onChange(item.value, props.order),
-            ),
-          )}
-          <div className={styles.divider} role="separator" />
-          {orders.map((item) =>
-            renderItem(item.label, props.order === item.value, () =>
-              props.onChange(props.field, item.value),
-            ),
+          {onChange && (
+            <>
+              <div className={styles.divider} role="separator" />
+              <p className={styles.label}>Ordenar por</p>
+              {fields.map((item) =>
+                renderItem(item.label, props.field === item.value, () =>
+                  onChange(item.value, props.order),
+                ),
+              )}
+              <div className={styles.divider} role="separator" />
+              {orders.map((item) =>
+                renderItem(item.label, props.order === item.value, () =>
+                  onChange(props.field, item.value),
+                ),
+              )}
+            </>
           )}
         </div>
       )}

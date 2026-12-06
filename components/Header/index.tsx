@@ -10,7 +10,7 @@ import styles from "./styles.module.css";
 export const SEARCH_PARAM = "s";
 
 const LIST_PAGES =
-  /^\/($|wishlist$|folder\/|artist\/|style\/|acquired\/|released\/)/;
+  /^\/($|wishlist$|recentes$|folder\/|artist\/|style\/|acquired\/|released\/)/;
 
 interface SearchFieldProps {
   placeholder: string;

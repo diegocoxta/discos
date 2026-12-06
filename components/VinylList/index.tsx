@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   Suspense,
   useEffect,
   useRef,
@@ -23,6 +24,7 @@ import { getRecordDetails, type RecordDetails } from "@/lib/discogs";
 import {
   cleanName,
   createVinylLink,
+  groupByAcquisition,
   slug,
   SortField,
   SortOrder,
@@ -37,6 +39,10 @@ interface VinylListProps {
   title: string;
   subtitle?: string;
   randomHref?: string;
+  // Splits the list into sections by acquisition date, relative to this
+  // time, instead of following the sort menu. It comes from the server, so
+  // the page hydrates with the same sections it was rendered with.
+  groupedAt?: number;
 }
 
 function search(
@@ -146,13 +152,17 @@ interface ContentProps extends VinylListProps {
 }
 
 function VinylListContent(props: ContentProps) {
-  const list = sortRecords(
-    search(props.list, props.query),
-    props.sortField,
-    props.sortOrder,
-  );
+  const found = search(props.list, props.query);
+  const sections: { title?: string; records: (Want | Instance)[] }[] =
+    props.groupedAt === undefined
+      ? [
+          {
+            records: sortRecords(found, props.sortField, props.sortOrder),
+          },
+        ]
+      : groupByAcquisition(found, new Date(props.groupedAt));
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLLIElement>(null);
   const view = useSyncExternalStore(
     subscribeView,
@@ -170,11 +180,16 @@ function VinylListContent(props: ContentProps) {
     if (!element) return;
 
     // ResizeObserver also fires once when it starts observing.
-    const observer = new ResizeObserver(() =>
-      setColumns(
-        getComputedStyle(element).gridTemplateColumns.split(" ").length,
-      ),
-    );
+    const observer = new ResizeObserver(() => {
+      // Every section has the same columns; the first one may come and go
+      // with the search.
+      const grid = element.querySelector("ul");
+      if (grid) {
+        setColumns(
+          getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        );
+      }
+    });
     observer.observe(element);
 
     return () => observer.disconnect();
@@ -231,25 +246,7 @@ function VinylListContent(props: ContentProps) {
     }
   }
 
-  const openIndex = list.findIndex((record) => recordKey(record) === openKey);
-  // The panel goes right after the last record of the clicked row.
-  const panelAfter =
-    openIndex < 0
-      ? -1
-      : Math.min(
-          list.length - 1,
-          (Math.floor(openIndex / columns) + 1) * columns - 1,
-        );
-  const column = openIndex % columns;
-  // In the list the notch points at the cover, 8px of row padding and half
-  // of its 40px in.
-  const notch =
-    view === "list"
-      ? "28px"
-      : `calc((100% - ${(columns - 1) * GRID_GAP}px) / ${columns} * ${column + 0.5} + ${column * GRID_GAP}px)`;
-
-  function renderPanel() {
-    const record = list[openIndex];
+  function renderPanel(record: Want | Instance, notch: string) {
     const isCollection = "instance_id" in record;
     const loaded = openKey ? details[openKey] : undefined;
 
@@ -283,51 +280,29 @@ function VinylListContent(props: ContentProps) {
     );
   }
 
-  return (
-    <section>
-      <header className={styles.toolbar} data-list-toolbar>
-        <div className={styles.heading}>
-          <h1 className={styles.pageTitle}>{props.title}</h1>
-          {props.subtitle && (
-            <p className={styles.subtitle}>{props.subtitle}</p>
-          )}
-        </div>
-        <div className={styles.tools}>
-          <Link
-            href={props.randomHref ?? "/random"}
-            // The random routes must never be prefetched (see AGENTS.md).
-            prefetch={false}
-            className={styles.shuffle}
-            aria-label="Abrir um disco aleatório"
-            title="Abrir um disco aleatório"
-          >
-            <Shuffle aria-hidden />
-          </Link>
-          <SortMenu
-            field={props.sortField}
-            order={props.sortOrder}
-            dateLabel={isWishlist ? "Entrada na lista" : "Data de aquisição"}
-            onChange={updateSort}
-            view={view}
-            onViewChange={updateView}
-          />
-        </div>
-        <SearchBox
-          placeholder={`Buscar em ${props.title}`}
-          className={styles.search}
-        />
-      </header>
+  function renderRecords(records: (Want | Instance)[]) {
+    const openIndex = records.findIndex(
+      (record) => recordKey(record) === openKey,
+    );
+    // The panel goes right after the last record of the clicked row.
+    const panelAfter =
+      openIndex < 0
+        ? -1
+        : Math.min(
+            records.length - 1,
+            (Math.floor(openIndex / columns) + 1) * columns - 1,
+          );
+    const column = openIndex % columns;
+    // In the list the notch points at the cover, 8px of row padding and half
+    // of its 40px in.
+    const notch =
+      view === "list"
+        ? "28px"
+        : `calc((100% - ${(columns - 1) * GRID_GAP}px) / ${columns} * ${column + 0.5} + ${column * GRID_GAP}px)`;
 
-      {list.length === 0 && (
-        <p className={styles.empty}>
-          {props.query !== ""
-            ? `Nenhum resultado para "${props.query}"`
-            : "Nenhum resultado."}
-        </p>
-      )}
-
-      <ul className={styles.list} ref={listRef}>
-        {list.flatMap((record, index) => {
+    return (
+      <ul className={styles.list}>
+        {records.flatMap((record, index) => {
           const isCollection = "instance_id" in record;
           const artist = cleanName(record.basic_information.artists[0].name);
           const isOpen = index === openIndex;
@@ -383,10 +358,66 @@ function VinylListContent(props: ContentProps) {
                 </span>
               )}
             </li>,
-            index === panelAfter && renderPanel(),
+            index === panelAfter && renderPanel(records[openIndex], notch),
           ];
         })}
       </ul>
+    );
+  }
+
+  return (
+    <section>
+      <header className={styles.toolbar} data-list-toolbar>
+        <div className={styles.heading}>
+          <h1 className={styles.pageTitle}>{props.title}</h1>
+          {props.subtitle && (
+            <p className={styles.subtitle}>{props.subtitle}</p>
+          )}
+        </div>
+        <div className={styles.tools}>
+          <Link
+            href={props.randomHref ?? "/random"}
+            // The random routes must never be prefetched (see AGENTS.md).
+            prefetch={false}
+            className={styles.shuffle}
+            aria-label="Abrir um disco aleatório"
+            title="Abrir um disco aleatório"
+          >
+            <Shuffle aria-hidden />
+          </Link>
+          <SortMenu
+            field={props.sortField}
+            order={props.sortOrder}
+            dateLabel={isWishlist ? "Entrada na lista" : "Data de aquisição"}
+            onChange={props.groupedAt === undefined ? updateSort : undefined}
+            view={view}
+            onViewChange={updateView}
+          />
+        </div>
+        <SearchBox
+          placeholder={`Buscar em ${props.title}`}
+          className={styles.search}
+        />
+      </header>
+
+      {found.length === 0 && (
+        <p className={styles.empty}>
+          {props.query !== ""
+            ? `Nenhum resultado para "${props.query}"`
+            : "Nenhum resultado."}
+        </p>
+      )}
+
+      <div ref={listRef}>
+        {sections.map((section) => (
+          <Fragment key={section.title ?? "all"}>
+            {section.title && (
+              <h2 className={styles.sectionTitle}>{section.title}</h2>
+            )}
+            {renderRecords(section.records)}
+          </Fragment>
+        ))}
+      </div>
     </section>
   );
 }

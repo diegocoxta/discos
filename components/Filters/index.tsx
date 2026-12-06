@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CalendarPlus,
   ChevronRight,
+  Clock,
   Disc3,
   Folder as FolderIcon,
   Heart,
@@ -79,6 +80,12 @@ export default function Filters(props: FiltersProps) {
     icon: Disc3,
   };
 
+  const recent: Item = {
+    href: "/recentes",
+    name: "Adicionados recentemente",
+    icon: Clock,
+  };
+
   // The wishlist and the folders made in Discogs.
   const lists: Item[] = [
     {
@@ -139,6 +146,7 @@ export default function Filters(props: FiltersProps) {
       content: (
         <>
           {renderItem(allRecords)}
+          {renderItem(recent)}
           {groups.map((group) => (
             <li key={group.title}>
               <details
