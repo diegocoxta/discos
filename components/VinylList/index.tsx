@@ -1,6 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -8,9 +14,10 @@ import Fuse from "fuse.js";
 import { Shuffle, X } from "lucide-react";
 
 import { SEARCH_PARAM, SearchBox } from "@/components/Header";
-import SortMenu from "@/components/SortMenu";
+import SortMenu, { type ListView } from "@/components/SortMenu";
 import Skeleton from "@/components/Skeleton";
 import VinylDetails, { VinylDetailsSkeleton } from "@/components/VinylDetails";
+import { savePreference } from "@/components/WindowControls";
 
 import { getRecordDetails, type RecordDetails } from "@/lib/discogs";
 import {
@@ -95,6 +102,34 @@ function searchArtist(name: string) {
   window.history.replaceState(null, "", url);
 }
 
+// Grid or list lives on <html> as data-view, set before the first paint by
+// the script in app/layout.tsx, and the CSS lays the records out from it, so
+// a saved list never shows as a grid first.
+const VIEW_EVENT = "viewchange";
+
+function subscribeView(onChange: () => void) {
+  window.addEventListener(VIEW_EVENT, onChange);
+  return () => window.removeEventListener(VIEW_EVENT, onChange);
+}
+
+function getView(): ListView {
+  return document.documentElement.dataset.view === "list" ? "list" : "grid";
+}
+
+function updateView(view: ListView) {
+  const root = document.documentElement;
+
+  if (view === "list") {
+    root.dataset.view = "list";
+    savePreference("view", "list");
+  } else {
+    delete root.dataset.view;
+    savePreference("view", null);
+  }
+
+  window.dispatchEvent(new Event(VIEW_EVENT));
+}
+
 const GRID_GAP = 20;
 const WIDE_SCREEN = "(min-width: 768px)";
 
@@ -119,6 +154,11 @@ function VinylListContent(props: ContentProps) {
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const listRef = useRef<HTMLUListElement>(null);
   const panelRef = useRef<HTMLLIElement>(null);
+  const view = useSyncExternalStore(
+    subscribeView,
+    getView,
+    (): ListView => "grid",
+  );
   const [columns, setColumns] = useState(1);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, RecordDetails | null>>(
@@ -138,7 +178,8 @@ function VinylListContent(props: ContentProps) {
     observer.observe(element);
 
     return () => observer.disconnect();
-  }, []);
+    // The view changes the columns without resizing the list.
+  }, [view]);
 
   useEffect(() => {
     if (!openKey) return;
@@ -200,7 +241,12 @@ function VinylListContent(props: ContentProps) {
           (Math.floor(openIndex / columns) + 1) * columns - 1,
         );
   const column = openIndex % columns;
-  const notch = `calc((100% - ${(columns - 1) * GRID_GAP}px) / ${columns} * ${column + 0.5} + ${column * GRID_GAP}px)`;
+  // In the list the notch points at the cover, 8px of row padding and half
+  // of its 40px in.
+  const notch =
+    view === "list"
+      ? "28px"
+      : `calc((100% - ${(columns - 1) * GRID_GAP}px) / ${columns} * ${column + 0.5} + ${column * GRID_GAP}px)`;
 
   function renderPanel() {
     const record = list[openIndex];
@@ -262,6 +308,8 @@ function VinylListContent(props: ContentProps) {
             order={props.sortOrder}
             dateLabel={isWishlist ? "Entrada na lista" : "Data de aquisição"}
             onChange={updateSort}
+            view={view}
+            onViewChange={updateView}
           />
         </div>
         <SearchBox
@@ -329,6 +377,11 @@ function VinylListContent(props: ContentProps) {
                   </button>
                 )}
               </p>
+              {record.basic_information.year > 0 && (
+                <span className={styles.year}>
+                  {record.basic_information.year}
+                </span>
+              )}
             </li>,
             index === panelAfter && renderPanel(),
           ];

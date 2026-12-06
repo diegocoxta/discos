@@ -14,7 +14,7 @@ import styles from "./styles.module.css";
 // The theme, sidebar and layout state live as data attributes on <html>, set
 // before the first paint by the script in app/layout.tsx, so the icons are
 // swapped with CSS and no state has to be hydrated.
-function savePreference(key: string, value: string | null) {
+export function savePreference(key: string, value: string | null) {
   try {
     if (value) {
       localStorage.setItem(key, value);

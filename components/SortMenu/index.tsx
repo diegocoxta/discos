@@ -7,11 +7,15 @@ import { SortField, SortOrder } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
+export type ListView = "grid" | "list";
+
 interface SortMenuProps {
   field: SortField;
   order: SortOrder;
   dateLabel: string;
   onChange: (field: SortField, order: SortOrder) => void;
+  view: ListView;
+  onViewChange: (view: ListView) => void;
 }
 
 export default function SortMenu(props: SortMenuProps) {
@@ -47,6 +51,11 @@ export default function SortMenu(props: SortMenuProps) {
     { value: "date", label: props.dateLabel },
   ];
 
+  const views: { value: ListView; label: string }[] = [
+    { value: "grid", label: "Grade" },
+    { value: "list", label: "Lista" },
+  ];
+
   const orders: { value: SortOrder; label: string }[] = [
     { value: "asc", label: "Crescente" },
     { value: "desc", label: "Decrescente" },
@@ -62,9 +71,7 @@ export default function SortMenu(props: SortMenuProps) {
         className={styles.item}
         onClick={onSelect}
       >
-        <span className={styles.check}>
-          {checked && <Check aria-hidden />}
-        </span>
+        <span className={styles.check}>{checked && <Check aria-hidden />}</span>
         {label}
       </button>
     );
@@ -75,8 +82,8 @@ export default function SortMenu(props: SortMenuProps) {
       <button
         type="button"
         className={`${styles.trigger} ${isOpen ? styles.open : ""}`}
-        aria-label="Ordenar"
-        title="Ordenar"
+        aria-label="Ver e ordenar"
+        title="Ver e ordenar"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
@@ -85,7 +92,14 @@ export default function SortMenu(props: SortMenuProps) {
       </button>
 
       {isOpen && (
-        <div role="menu" aria-label="Ordenar" className={styles.menu}>
+        <div role="menu" aria-label="Ver e ordenar" className={styles.menu}>
+          <p className={styles.label}>Ver como</p>
+          {views.map((item) =>
+            renderItem(item.label, props.view === item.value, () =>
+              props.onViewChange(item.value),
+            ),
+          )}
+          <div className={styles.divider} role="separator" />
           <p className={styles.label}>Ordenar por</p>
           {fields.map((item) =>
             renderItem(item.label, props.field === item.value, () =>
