@@ -1,34 +1,5 @@
-/* Phones only: from 768px the sidebar takes over. The bars float over the
+/* Phones only: from 768px the sidebar takes over. The bar floats over the
    page in translucent glass, as in iOS 26. */
-.navBar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 8px;
-  background-color: rgb(from var(--background-color) r g b / 80%);
-  backdrop-filter: blur(20px) saturate(180%);
-
-  @media (width >= 768px) {
-    display: none;
-  }
-}
-
-.back {
-  display: flex;
-  align-items: center;
-  font-size: 17px;
-  color: var(--accent-text-color);
-
-  svg {
-    width: 28px;
-    height: 28px;
-    stroke-width: 2.25;
-  }
-}
-
 .tabBar {
   position: fixed;
   right: 16px;

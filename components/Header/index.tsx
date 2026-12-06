@@ -3,7 +3,7 @@
 import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, Heart, LibraryBig, Search, X } from "lucide-react";
+import { Heart, LibraryBig, Search, X } from "lucide-react";
 
 import styles from "./styles.module.css";
 
@@ -127,10 +127,9 @@ function isWishlistPage(pathname: string) {
   );
 }
 
-// Phones only, after the Music app on iOS: a back button on pages below a
-// tab, and the floating tab bar with search in its own round button, which
-// turns the bar into a search field. From 768px the sidebar in
-// components/Library takes its place.
+// Phones only, after the Music app on iOS: the floating tab bar with search
+// in its own round button, which turns the bar into a search field. From
+// 768px the sidebar in components/Library takes its place.
 export default function Header() {
   const pathname = usePathname();
   const [searching, setSearching] = useState(false);
@@ -147,22 +146,11 @@ export default function Header() {
     },
     { href: "/wishlist", label: "Desejos", icon: Heart, active: isWishlist },
   ];
-  // Pages outside the tabs go back to the first one.
+  // The about page, outside the tabs, returns from search to the first one.
   const current = tabs.find((tab) => tab.active) ?? tabs[0];
-  const isTabRoot = tabs.some((tab) => tab.href === pathname);
 
   return (
     <>
-      {/* The tab bar already leads out of the about page. */}
-      {!isTabRoot && !isAbout && (
-        <div className={styles.navBar}>
-          <Link href={current.href} className={styles.back}>
-            <ChevronLeft aria-hidden />
-            {current.label}
-          </Link>
-        </div>
-      )}
-
       <nav aria-label="Seções" className={styles.tabBar}>
         {searching ? (
           <>
