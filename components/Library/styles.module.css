@@ -23,9 +23,9 @@
   }
 }
 
-/* Pinned to the viewport, so the profile stays at the bottom of the window
+/* Pinned to the viewport, so the profile stays at the bottom of the screen
    however far the page scrolls. In the centered window the first 32px are
-   the margin above it. */
+   the margin above it, so it grows into them as that margin scrolls away. */
 .sidebarContent {
   @media (width >= 768px) {
     position: sticky;
@@ -34,10 +34,19 @@
     flex-direction: column;
     height: calc(100vh - 32px);
     max-height: 100%;
+    animation: fill-screen linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 32px;
 
     :global(html[data-layout="full"]) & {
       height: 100vh;
     }
+  }
+}
+
+@keyframes fill-screen {
+  to {
+    height: 100vh;
   }
 }
 
