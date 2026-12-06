@@ -27,7 +27,13 @@ export const SEARCH_PARAM = "s";
 
 const LIST_PAGES = /^\/($|wishlist$|folder\/|artist\/|style\/)/;
 
-function SearchField(props: { query: string; placeholder: string }) {
+interface SearchFieldProps {
+  placeholder: string;
+  // Lets the list toolbar restyle the field like the Apple Music one.
+  className?: string;
+}
+
+function SearchField(props: SearchFieldProps & { query: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [value, setValue] = useState(props.query);
@@ -67,7 +73,11 @@ function SearchField(props: { query: string; placeholder: string }) {
   }
 
   return (
-    <form role="search" className={styles.search} onSubmit={submit}>
+    <form
+      role="search"
+      className={`${styles.search} ${props.className ?? ""}`}
+      onSubmit={submit}
+    >
       <Search aria-hidden className={styles.searchIcon} />
       <label htmlFor="site-search" className={styles.visuallyHidden}>
         Buscar
@@ -139,14 +149,19 @@ function toggleSidebar() {
   }
 }
 
-function SearchFieldWithParams(props: { placeholder: string }) {
+function SearchFieldWithParams(props: SearchFieldProps) {
   const searchParams = useSearchParams();
 
   return (
-    <SearchField
-      query={searchParams.get(SEARCH_PARAM) ?? ""}
-      placeholder={props.placeholder}
-    />
+    <SearchField query={searchParams.get(SEARCH_PARAM) ?? ""} {...props} />
+  );
+}
+
+export function SearchBox(props: SearchFieldProps) {
+  return (
+    <Suspense fallback={<SearchField query="" {...props} />}>
+      <SearchFieldWithParams {...props} />
+    </Suspense>
   );
 }
 
@@ -154,9 +169,6 @@ export default function Header(props: HeaderProps) {
   const pathname = usePathname();
   const isWishlist = pathname.startsWith("/wishlist");
   const isAbout = pathname === "/sobre";
-  const placeholder = isWishlist
-    ? "Buscar nos desejos"
-    : "Buscar disco ou artista";
 
   const tabs = [
     {
@@ -218,11 +230,10 @@ export default function Header(props: HeaderProps) {
       </nav>
 
       <div className={styles.end}>
-        <Suspense
-          fallback={<SearchField query="" placeholder={placeholder} />}
-        >
-          <SearchFieldWithParams placeholder={placeholder} />
-        </Suspense>
+        {/* List pages have their own search in the list toolbar. */}
+        {!LIST_PAGES.test(pathname) && (
+          <SearchBox placeholder="Buscar disco ou artista" />
+        )}
         <button
           type="button"
           className={styles.iconButton}
