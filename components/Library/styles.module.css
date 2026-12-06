@@ -2,10 +2,14 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* On phones the large title keeps its height and the page takes the rest
+     of the screen, which would otherwise be shared between them. */
+  grid-template-rows: auto 1fr;
   flex: 1;
 
   @media (width >= 768px) {
     grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-rows: none;
   }
 }
 
