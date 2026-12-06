@@ -68,18 +68,27 @@
   }
 }
 
+.layoutToggle {
+  @media (width < 768px) {
+    display: none;
+  }
+}
+
 .whenSidebarHidden,
-.whenDark {
+.whenDark,
+.whenFull {
   display: none;
 }
 
 :global(html[data-sidebar="hidden"]) .whenSidebarShown,
-:global(html[data-theme="dark"]) .whenLight {
+:global(html[data-theme="dark"]) .whenLight,
+:global(html[data-layout="full"]) .whenContained {
   display: none;
 }
 
 :global(html[data-sidebar="hidden"]) .whenSidebarHidden,
-:global(html[data-theme="dark"]) .whenDark {
+:global(html[data-theme="dark"]) .whenDark,
+:global(html[data-layout="full"]) .whenFull {
   display: block;
 }
 

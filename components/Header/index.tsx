@@ -7,6 +7,8 @@ import {
   Disc3,
   Heart,
   Info,
+  Maximize2,
+  Minimize2,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -91,9 +93,9 @@ function SearchField(props: { query: string; placeholder: string }) {
   );
 }
 
-// The theme and sidebar state live as data attributes on <html>, set before
-// the first paint by the script in app/layout.tsx, so the icons are swapped
-// with CSS and no state has to be hydrated.
+// The theme, sidebar and layout state live as data attributes on <html>, set
+// before the first paint by the script in app/layout.tsx, so the icons are
+// swapped with CSS and no state has to be hydrated.
 function savePreference(key: string, value: string | null) {
   try {
     if (value) {
@@ -111,6 +113,18 @@ function toggleTheme() {
   const next = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = next;
   savePreference("theme", next);
+}
+
+function toggleLayout() {
+  const root = document.documentElement;
+
+  if (root.dataset.layout === "full") {
+    delete root.dataset.layout;
+    savePreference("layout", null);
+  } else {
+    root.dataset.layout = "full";
+    savePreference("layout", "full");
+  }
 }
 
 function toggleSidebar() {
@@ -218,6 +232,16 @@ export default function Header(props: HeaderProps) {
         >
           <Moon aria-hidden className={styles.whenLight} />
           <Sun aria-hidden className={styles.whenDark} />
+        </button>
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.layoutToggle}`}
+          onClick={toggleLayout}
+          aria-label="Alternar entre janela centralizada e largura total"
+          title="Alternar entre janela centralizada e largura total"
+        >
+          <Maximize2 aria-hidden className={styles.whenContained} />
+          <Minimize2 aria-hidden className={styles.whenFull} />
         </button>
       </div>
     </header>
