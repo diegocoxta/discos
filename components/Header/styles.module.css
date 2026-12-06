@@ -10,7 +10,7 @@
   border-bottom: 1px solid var(--border-color);
 
   @media (width >= 768px) {
-    grid-template-columns: 200px 1fr 260px;
+    grid-template-columns: 220px 1fr 260px;
     align-items: center;
     padding: 10px 16px;
   }
