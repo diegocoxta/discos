@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import {
   CalendarDays,
   CalendarPlus,
@@ -8,6 +8,7 @@ import {
   Disc3,
   Folder as FolderIcon,
   Heart,
+  LoaderCircle,
   MicVocal,
 } from "lucide-react";
 
@@ -48,6 +49,20 @@ type Item = {
 function renderCounter(count: number) {
   if (count > 999) return "1K+";
   return count.toString();
+}
+
+// A row's count, which turns into a spinner while its page loads. Pages
+// already prefetched open without it.
+function Counter(props: { count?: number }) {
+  const { pending } = useLinkStatus();
+
+  if (pending) {
+    return <LoaderCircle aria-hidden className={styles.spinner} />;
+  }
+
+  if (props.count === undefined) return null;
+
+  return <span className={styles.counter}>{renderCounter(props.count)}</span>;
 }
 
 // The Library of the Music app: the Mac sidebar from 768px, and on phones the
@@ -92,9 +107,7 @@ export default function Filters(props: FiltersProps) {
         >
           {item.icon && <item.icon className={styles.icon} />}
           <span className={styles.name}>{item.name}</span>
-          {item.count !== undefined && (
-            <span className={styles.counter}>{renderCounter(item.count)}</span>
-          )}
+          <Counter count={item.count} />
           <ChevronRight aria-hidden className={styles.trailing} />
         </Link>
       </li>

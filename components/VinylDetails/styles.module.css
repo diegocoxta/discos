@@ -254,3 +254,58 @@
   color: rgb(255 255 255 / 70%);
   font-variant-numeric: tabular-nums;
 }
+
+/* The skeleton's opened sleeve: the record peeks out of the cover, as in
+   Sleeve with isOpened at 200px. */
+.coverSkeleton {
+  position: relative;
+  width: 300px;
+  height: 200px;
+}
+
+.sleeveSkeleton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200px;
+  height: 200px;
+}
+
+.vinylSkeleton {
+  position: absolute;
+  top: 10px;
+  left: 110px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  /* Only the part out of the sleeve, as the two are see-through. */
+  clip-path: inset(0 0 0 90px);
+}
+
+.titleSkeleton {
+  width: min(60%, 320px);
+  height: var(--font-title);
+}
+
+.lineSkeleton {
+  width: min(40%, 200px);
+  height: var(--font-body);
+  margin-top: 10px;
+}
+
+.short {
+  width: min(25%, 120px);
+}
+
+.trackSkeleton {
+  width: 70%;
+  height: var(--font-body);
+
+  .track:nth-child(3n + 2) & {
+    width: 50%;
+  }
+
+  .track:nth-child(3n) & {
+    width: 85%;
+  }
+}

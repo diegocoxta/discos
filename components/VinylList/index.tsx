@@ -9,7 +9,8 @@ import { Shuffle, X } from "lucide-react";
 
 import { SEARCH_PARAM, SearchBox } from "@/components/Header";
 import SortMenu from "@/components/SortMenu";
-import VinylDetails from "@/components/VinylDetails";
+import Skeleton from "@/components/Skeleton";
+import VinylDetails, { VinylDetailsSkeleton } from "@/components/VinylDetails";
 
 import { getRecordDetails, type RecordDetails } from "@/lib/discogs";
 import {
@@ -218,23 +219,19 @@ function VinylListContent(props: ContentProps) {
         </button>
         {loaded ? (
           <VinylDetails {...loaded} showStores={!isCollection} notch={notch} />
-        ) : (
+        ) : loaded === null ? (
           <div className={styles.loading}>
             <span className={styles.notch} style={{ left: notch }} />
             <p className={styles.loadingTitle}>
               {record.basic_information.title}
             </p>
             <p>
-              {loaded === null ? (
-                <>
-                  Não foi possível carregar este disco.{" "}
-                  <Link href={createVinylLink(record)}>Abrir a página</Link>
-                </>
-              ) : (
-                "Carregando…"
-              )}
+              Não foi possível carregar este disco.{" "}
+              <Link href={createVinylLink(record)}>Abrir a página</Link>
             </p>
           </div>
+        ) : (
+          <VinylDetailsSkeleton notch={notch} />
         )}
       </li>
     );
@@ -368,5 +365,30 @@ export default function VinylList(props: VinylListProps) {
     >
       <VinylListWithParams {...props} />
     </Suspense>
+  );
+}
+
+// Shown while a list page loads: its toolbar and a grid of covers, with
+// placeholders where the text goes.
+export function VinylListSkeleton() {
+  return (
+    <section role="status" aria-label="Carregando discos">
+      <div className={styles.toolbar} data-list-toolbar>
+        <div className={styles.heading}>
+          <Skeleton className={styles.titleSkeleton} />
+          <Skeleton className={styles.subtitleSkeleton} />
+        </div>
+        <Skeleton className={styles.searchSkeleton} />
+      </div>
+      <ul className={styles.list}>
+        {Array.from({ length: 12 }, (_, index) => (
+          <li key={index} className={styles.item}>
+            <Skeleton className={styles.coverSkeleton} />
+            <Skeleton className={styles.textSkeleton} />
+            <Skeleton className={`${styles.textSkeleton} ${styles.short}`} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

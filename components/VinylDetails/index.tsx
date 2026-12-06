@@ -1,14 +1,10 @@
 import { ChevronDown, ExternalLink, Play } from "lucide-react";
 
+import Skeleton from "@/components/Skeleton";
 import Sleeve from "@/components/Sleeve";
 
 import { Field, Instance, ReleaseDetails, Tracklist } from "@/lib/types";
-import {
-  cleanName,
-  formatDate,
-  mergeNoteData,
-  searchSlug,
-} from "@/lib/utils";
+import { cleanName, formatDate, mergeNoteData, searchSlug } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -245,6 +241,42 @@ export default function VinylDetails(props: VinylDetailsProps) {
             ))}
           </div>
         )}
+      </div>
+    </article>
+  );
+}
+
+// Shown while a record loads, in the shape of the panel: the opened sleeve,
+// the title lines and the tracklist.
+export function VinylDetailsSkeleton(props: { notch?: string }) {
+  return (
+    <article
+      className={styles.container}
+      role="status"
+      aria-label="Carregando disco"
+    >
+      {props.notch && (
+        <span
+          className={styles.notch}
+          style={{ left: props.notch }}
+          aria-hidden
+        />
+      )}
+      <div className={`${styles.cover} ${styles.coverSkeleton}`}>
+        <Skeleton className={styles.vinylSkeleton} />
+        <Skeleton className={styles.sleeveSkeleton} />
+      </div>
+      <div className={styles.details}>
+        <Skeleton className={styles.titleSkeleton} />
+        <Skeleton className={styles.lineSkeleton} />
+        <Skeleton className={`${styles.lineSkeleton} ${styles.short}`} />
+        <div className={styles.tracklist}>
+          {Array.from({ length: 8 }, (_, index) => (
+            <div key={index} className={styles.track}>
+              <Skeleton className={styles.trackSkeleton} />
+            </div>
+          ))}
+        </div>
       </div>
     </article>
   );

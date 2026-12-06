@@ -285,3 +285,54 @@
     color: var(--accent-text-color);
   }
 }
+
+/* The skeleton, sized like the title, subtitle, search and records it
+   stands for. */
+.titleSkeleton {
+  width: 160px;
+  height: var(--font-title);
+
+  @media (width >= 768px) {
+    width: 120px;
+    height: 12px;
+  }
+}
+
+.subtitleSkeleton {
+  width: 110px;
+  height: var(--font-body);
+  margin-top: 6px;
+
+  @media (width >= 768px) {
+    width: 80px;
+    height: 9px;
+    margin-top: 4px;
+  }
+}
+
+.searchSkeleton {
+  grid-column: 1 / -1;
+  height: 36px;
+  border-radius: 10px;
+
+  @media (width >= 768px) {
+    flex: 0 1 220px;
+    border-radius: 18px;
+  }
+}
+
+.coverSkeleton {
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+
+.textSkeleton {
+  width: 80%;
+  height: var(--font-body);
+  margin-top: 8px;
+}
+
+.short {
+  width: 55%;
+  margin-top: 5px;
+}

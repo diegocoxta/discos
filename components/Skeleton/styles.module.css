@@ -1,0 +1,17 @@
+.skeleton {
+  display: block;
+  border-radius: 4px;
+  background-color: currentColor;
+  opacity: 0.1;
+  animation: pulse 1.6s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.18;
+  }
+}

@@ -222,3 +222,22 @@
     background-color: var(--selection-color);
   }
 }
+
+.spinner {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--secondary-text-color);
+  animation: spin 0.8s linear infinite;
+
+  @media (width >= 768px) {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
