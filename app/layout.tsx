@@ -45,6 +45,7 @@ const PREFERENCES_SCRIPT = `(function () {
   }
   root.dataset.theme = read("theme") === "light" ? "light" : "dark";
   if (read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
+  if (read("layout") === "full") root.dataset.layout = "full";
 })();`;
 
 export default function RootLayout({
