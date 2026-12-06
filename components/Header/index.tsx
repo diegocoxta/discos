@@ -108,16 +108,6 @@ export function SearchBox(props: SearchFieldProps) {
   );
 }
 
-// Pages without a list search the whole collection; list pages have their own
-// search in the list toolbar.
-export function SiteSearch() {
-  const pathname = usePathname();
-
-  if (LIST_PAGES.test(pathname)) return null;
-
-  return <SearchBox placeholder="Buscar disco ou artista" />;
-}
-
 // Wishlist records live at /vinyl/id/title, collection copies at
 // /vinyl/id/instanceId/title (see createVinylLink).
 function isWishlistPage(pathname: string) {

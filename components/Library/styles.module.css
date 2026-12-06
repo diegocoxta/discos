@@ -118,18 +118,6 @@
   }
 }
 
-.search {
-  padding: 0 20px 6px;
-
-  &:empty {
-    display: none;
-  }
-
-  @media (width < 768px) {
-    display: none;
-  }
-}
-
 .footer {
   display: none;
   flex-shrink: 0;

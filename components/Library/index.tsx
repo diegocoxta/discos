@@ -4,7 +4,7 @@ import { Menu, UserRound } from "lucide-react";
 
 import Filters, { FILTERS_SHEET_ID } from "@/components/Filters";
 import Footer from "@/components/Footer";
-import Header, { SiteSearch } from "@/components/Header";
+import Header from "@/components/Header";
 import Sheet from "@/components/Sheet";
 import WindowControls, { ThemeButton } from "@/components/WindowControls";
 
@@ -88,11 +88,6 @@ export default async function Library(
                 {avatar}
               </Link>
             </div>
-            {!isAbout && (
-              <div className={styles.search}>
-                <SiteSearch />
-              </div>
-            )}
             <Sheet id={FILTERS_SHEET_ID} label="Navegar pela coleção">
               <Filters
                 folders={folders.folders}
