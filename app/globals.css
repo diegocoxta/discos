@@ -45,8 +45,10 @@
     --backdrop: linear-gradient(#2b2d31, #151618);
   }
 
+  /* Room for the floating tab bar on phones, so it never covers the end of
+     the page. */
   @media (width < 768px) {
-    --tabbar-height: 83px;
+    --tabbar-height: 92px;
   }
 
   @media (width >= 768px) {

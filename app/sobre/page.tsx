@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import Container from "@/components/Container";
-import SiteHeader from "@/components/SiteHeader";
 import Library from "@/components/Library";
 import Intro from "@/components/Intro";
 import Stats from "@/components/Stats";
@@ -42,8 +41,7 @@ export default async function AboutPage() {
 
   return (
     <Container>
-      <SiteHeader />
-      <Library>
+      <Library current="/sobre">
         <Intro
           profile={profile}
           total={collection.pagination.items}

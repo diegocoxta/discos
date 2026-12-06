@@ -1,20 +1,14 @@
 import Container from "@/components/Container";
-import SiteHeader from "@/components/SiteHeader";
 import Library from "@/components/Library";
 
-import { getFolders } from "@/lib/discogs";
-
-export default async function FolderLayoutPage({
+export default function FolderLayoutPage({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const folders = await getFolders();
-
   return (
     <Container>
-      <SiteHeader />
-      <Library folders={folders.folders}>{children}</Library>
+      <Library>{children}</Library>
     </Container>
   );
 }

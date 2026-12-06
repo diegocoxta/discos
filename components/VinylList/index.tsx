@@ -28,8 +28,6 @@ interface VinylListProps {
   list: Want[] | Instance[];
   title: string;
   subtitle?: string;
-  // Shown under the title on phones, where the sidebar is hidden.
-  lists?: React.ReactNode;
   randomHref?: string;
 }
 
@@ -117,15 +115,14 @@ function VinylListContent(props: ContentProps) {
     props.sortField,
     props.sortOrder,
   );
-  const isWishlist =
-    props.list.length > 0 && !("instance_id" in props.list[0]);
+  const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const listRef = useRef<HTMLUListElement>(null);
   const panelRef = useRef<HTMLLIElement>(null);
   const [columns, setColumns] = useState(1);
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const [details, setDetails] = useState<
-    Record<string, RecordDetails | null>
-  >({});
+  const [details, setDetails] = useState<Record<string, RecordDetails | null>>(
+    {},
+  );
 
   useEffect(() => {
     const element = listRef.current;
@@ -220,11 +217,7 @@ function VinylListContent(props: ContentProps) {
           <X aria-hidden />
         </button>
         {loaded ? (
-          <VinylDetails
-            {...loaded}
-            showStores={!isCollection}
-            notch={notch}
-          />
+          <VinylDetails {...loaded} showStores={!isCollection} notch={notch} />
         ) : (
           <div className={styles.loading}>
             <span className={styles.notch} style={{ left: notch }} />
@@ -249,7 +242,7 @@ function VinylListContent(props: ContentProps) {
 
   return (
     <section>
-      <header className={styles.toolbar}>
+      <header className={styles.toolbar} data-list-toolbar>
         <div className={styles.heading}>
           <h1 className={styles.pageTitle}>{props.title}</h1>
           {props.subtitle && (
@@ -279,8 +272,6 @@ function VinylListContent(props: ContentProps) {
           className={styles.search}
         />
       </header>
-
-      {props.lists && <div className={styles.lists}>{props.lists}</div>}
 
       {list.length === 0 && (
         <p className={styles.empty}>

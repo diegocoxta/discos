@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import Container from "@/components/Container";
-import SiteHeader from "@/components/SiteHeader";
 import Library from "@/components/Library";
 import VinylList from "@/components/VinylList";
 
@@ -21,12 +20,11 @@ export default async function WishlistPage() {
 
   return (
     <Container>
-      <SiteHeader />
-      <Library>
+      <Library current="/wishlist">
         <VinylList
           list={list}
           title="Lista de desejos"
-          subtitle={`${list.length} ${list.length === 1 ? "disco que ainda não está" : "discos que ainda não estão"} na estante`}
+          subtitle={`${list.length} ${list.length === 1 ? "disco que ainda não está" : "discos que ainda não estão"} na coleção`}
           randomHref="/wishlist/random"
         />
       </Library>
