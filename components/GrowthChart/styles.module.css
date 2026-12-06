@@ -1,0 +1,152 @@
+.container {
+  margin: 0;
+}
+
+/* A gutter for the counts on the left, the plot, and the years below. */
+.chart {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-rows: 160px 24px;
+  column-gap: 8px;
+  padding: 16px 16px 12px 8px;
+
+  @media (width >= 768px) {
+    grid-template-rows: 200px 24px;
+  }
+}
+
+.yAxis,
+.xAxis {
+  position: relative;
+  font-size: var(--font-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary-text-color);
+
+  span {
+    position: absolute;
+    white-space: nowrap;
+  }
+}
+
+.yAxis span {
+  right: 0;
+  translate: 0 50%;
+}
+
+.xAxis {
+  grid-column: 2;
+
+  span {
+    top: 6px;
+    translate: -50%;
+  }
+}
+
+.plot {
+  position: relative;
+  touch-action: pan-y;
+  outline: none;
+
+  &:focus-visible {
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--accent-color);
+  }
+}
+
+.gridline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The accent of each theme (accent-text-color), checked against both
+   surfaces. */
+.area {
+  fill: var(--accent-text-color);
+  fill-opacity: 0.1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent-text-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 8px with a 2px ring of the surface around it. */
+.dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--sidebar-color);
+  border-radius: 50%;
+  background-color: var(--accent-text-color);
+  translate: -50% -50%;
+  pointer-events: none;
+
+  @media (width >= 768px) {
+    border-color: var(--background-color);
+  }
+}
+
+/* Left of the last point, which sits on the right edge, near the top. */
+.endLabel {
+  position: absolute;
+  right: 12px;
+  translate: 0 -50%;
+  font-size: var(--font-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--secondary-text-color);
+  pointer-events: none;
+}
+
+/* At the top of the plot, beside the crosshair on its roomier side. */
+.tooltip {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: rgb(from var(--surface-color) r g b / 92%);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 6px 20px rgb(0 0 0 / 18%),
+    0 0 0 1px var(--border-color);
+  font-size: var(--font-caption);
+  white-space: nowrap;
+  translate: 10px;
+  pointer-events: none;
+
+  &[data-side="left"] {
+    translate: calc(-100% - 10px);
+  }
+
+  strong {
+    font-size: var(--font-body);
+  }
+}
+
+.added {
+  color: var(--secondary-text-color);
+}

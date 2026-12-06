@@ -11,7 +11,11 @@ import {
   getProfile,
   getWishlist,
 } from "@/lib/discogs";
-import { getCollectionStats, sortByAcquisition } from "@/lib/utils";
+import {
+  getCollectionGrowth,
+  getCollectionStats,
+  sortByAcquisition,
+} from "@/lib/utils";
 
 export const revalidate = 300;
 
@@ -34,9 +38,8 @@ export default async function AboutPage() {
     (field) => field.name === "Acquisition Date",
   )?.id;
 
-  const oldest = sortByAcquisition(collection.releases, customFieldDateId).at(
-    -1,
-  );
+  const acquired = sortByAcquisition(collection.releases, customFieldDateId);
+  const oldest = acquired.at(-1);
   const since = oldest && new Date(oldest.date_added).getUTCFullYear();
 
   return (
@@ -51,6 +54,7 @@ export default async function AboutPage() {
           {...stats}
           since={since}
           wishlistCount={wishlist.pagination.items}
+          growth={getCollectionGrowth(acquired)}
         />
       </Library>
     </Container>

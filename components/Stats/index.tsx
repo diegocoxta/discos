@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import GrowthChart, { type GrowthPoint } from "@/components/GrowthChart";
+
 import { formatDecade, slug } from "@/lib/utils";
 
 import styles from "./styles.module.css";
@@ -15,6 +17,7 @@ interface StatsProps {
   decades: { decade: number; count: number }[];
   topArtists: RankingType;
   topStyles: RankingType;
+  growth: GrowthPoint[];
 }
 
 const STYLE_COLORS = [
@@ -64,6 +67,15 @@ export default function Stats(props: StatsProps) {
           ))}
         </dl>
       </section>
+
+      {props.growth.length > 1 && (
+        <section className={styles.section}>
+          <h2 className={styles.heading}>Crescimento da coleção</h2>
+          <div className={styles.chart}>
+            <GrowthChart points={props.growth} />
+          </div>
+        </section>
+      )}
 
       {props.topDecade && (
         <section className={styles.section}>

@@ -34,7 +34,8 @@
 }
 
 .card,
-.artists {
+.artists,
+.chart {
   border-radius: 12px;
   background-color: var(--sidebar-color);
 

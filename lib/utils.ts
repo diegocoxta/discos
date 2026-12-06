@@ -229,6 +229,42 @@ export function formatDecade(decade: number) {
   return `Anos ${decade < 2000 ? decade % 100 : decade}`;
 }
 
+// Records acquired in each month and the running total, from the first
+// month with a record to the last one, months without any included. Dates
+// are read in UTC, like formatDate. The releases must already carry the
+// acquisition date (sortByAcquisition).
+export function getCollectionGrowth(releases: Instance[]) {
+  const added = new Map<string, number>();
+
+  for (const release of releases) {
+    const date = new Date(release.date_added);
+    if (Number.isNaN(date.getTime())) continue;
+
+    const month = date.toISOString().slice(0, 7);
+    added.set(month, (added.get(month) ?? 0) + 1);
+  }
+
+  const months = [...added.keys()].toSorted();
+  if (months.length === 0) return [];
+
+  const growth: { month: string; added: number; total: number }[] = [];
+  const cursor = new Date(`${months[0]}-01T00:00:00Z`);
+  const last = months.at(-1)!;
+  let total = 0;
+
+  for (
+    let month = months[0];
+    month <= last;
+    month = cursor.toISOString().slice(0, 7)
+  ) {
+    total += added.get(month) ?? 0;
+    growth.push({ month, added: added.get(month) ?? 0, total });
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+
+  return growth;
+}
+
 export function getCollectionStats(releases: Instance[]) {
   const artists = countBy(
     releases.flatMap((release) =>
