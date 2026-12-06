@@ -1,7 +1,9 @@
 import Link from "next/link";
 
 import GrowthChart, { type GrowthPoint } from "@/components/GrowthChart";
+import WorldMap, { getCountries } from "@/components/WorldMap";
 
+import { Folder } from "@/lib/types";
 import { formatDecade, slug } from "@/lib/utils";
 
 import styles from "./styles.module.css";
@@ -18,6 +20,7 @@ interface StatsProps {
   topArtists: RankingType;
   topStyles: RankingType;
   growth: GrowthPoint[];
+  folders: Folder[];
 }
 
 const STYLE_COLORS = [
@@ -53,6 +56,11 @@ export default function Stats(props: StatsProps) {
 
   const topArtistCount = props.topArtists[0]?.count ?? 1;
   const topDecadeCount = props.topDecade?.count ?? 1;
+  const countries = getCountries(props.folders);
+  const countryRecords = countries.reduce(
+    (sum, country) => sum + country.folder.count,
+    0,
+  );
 
   return (
     <div className={styles.container}>
@@ -185,6 +193,19 @@ export default function Stats(props: StatsProps) {
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {countries.length > 0 && (
+        <section className={styles.section}>
+          <div className={styles.headingRow}>
+            <h2 className={styles.heading}>Países</h2>
+            <span className={styles.note}>
+              {countries.length} {countries.length === 1 ? "país" : "países"} ·{" "}
+              {countryRecords} {countryRecords === 1 ? "disco" : "discos"}
+            </span>
+          </div>
+          <WorldMap countries={countries} />
         </section>
       )}
     </div>

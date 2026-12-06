@@ -8,6 +8,7 @@ import Stats from "@/components/Stats";
 import {
   getCollection,
   getCustomFields,
+  getFolders,
   getProfile,
   getWishlist,
 } from "@/lib/discogs";
@@ -22,16 +23,18 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Sobre a coleção",
   description:
-    "Números e curiosidades da minha coleção de discos: artistas, estilos e décadas favoritas.",
+    "Números e curiosidades da minha coleção de discos: artistas, estilos, décadas e países.",
 };
 
 export default async function AboutPage() {
-  const [collection, wishlist, profile, customFields] = await Promise.all([
-    getCollection("0"),
-    getWishlist(),
-    getProfile(),
-    getCustomFields(),
-  ]);
+  const [collection, wishlist, profile, customFields, folders] =
+    await Promise.all([
+      getCollection("0"),
+      getWishlist(),
+      getProfile(),
+      getCustomFields(),
+      getFolders(),
+    ]);
   const stats = getCollectionStats(collection.releases);
 
   const customFieldDateId = customFields.fields.find(
@@ -55,6 +58,7 @@ export default async function AboutPage() {
           since={since}
           wishlistCount={wishlist.pagination.items}
           growth={getCollectionGrowth(acquired)}
+          folders={folders.folders}
         />
       </Library>
     </Container>

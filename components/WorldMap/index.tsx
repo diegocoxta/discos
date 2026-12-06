@@ -105,48 +105,54 @@ function mainCentroid(country: CountryFeature) {
   );
 }
 
-// The Discogs folders named after a country, on a map: the country filled
-// by how many records it has, and a bubble with the count, as the small
-// ones (Cuba, Puerto Rico) are hard to hit otherwise. Folders with other
-// names stay out. Drawn on the server, so the page gets plain SVG.
-export default function WorldMap(props: { folders: Folder[] }) {
-  const topology = countries as unknown as Topology<{
-    countries: GeometryCollection<{ name: string }>;
-  }>;
-  const englishCodes = getEnglishCodes();
-  const world = (
-    feature(topology, topology.objects.countries).features as CountryFeature[]
-  ).map((country) => ({
-    country,
-    code:
-      NATURAL_EARTH_CODES[country.properties.name] ??
-      englishCodes.get(country.properties.name),
-  }));
+const topology = countries as unknown as Topology<{
+  countries: GeometryCollection<{ name: string }>;
+}>;
+const englishCodes = getEnglishCodes();
+const WORLD = (
+  feature(topology, topology.objects.countries).features as CountryFeature[]
+).map((country) => ({
+  country,
+  code:
+    NATURAL_EARTH_CODES[country.properties.name] ??
+    englishCodes.get(country.properties.name),
+}));
 
-  // A folder takes a country of the map by its Portuguese or English name,
-  // accents and case aside.
-  const codesByName = new Map<string, string>();
-  for (const { code } of world) {
-    if (!code) continue;
+// A folder takes a country of the map by its Portuguese or English name,
+// accents and case aside.
+const CODES_BY_NAME = new Map<string, string>();
+for (const { code } of WORLD) {
+  if (!code) continue;
 
-    for (const name of [portuguese.of(code), english.of(code)]) {
-      if (name) codesByName.set(normalize(name), code);
-    }
+  for (const name of [portuguese.of(code), english.of(code)]) {
+    if (name) CODES_BY_NAME.set(normalize(name), code);
+  }
+}
+
+export type Country = { code: string; folder: Folder; country: CountryFeature };
+
+// The Discogs folders named after a country, with records. Folders with
+// other names stay out.
+export function getCountries(folders: Folder[]): Country[] {
+  const byCode = new Map<string, Folder>();
+  for (const folder of getCustomFolders(folders)) {
+    const code = CODES_BY_NAME.get(normalize(folder.name));
+    if (code && folder.count > 0) byCode.set(code, folder);
   }
 
-  const folders = new Map<string, Folder>();
-  for (const folder of getCustomFolders(props.folders)) {
-    const code = codesByName.get(normalize(folder.name));
-    if (code && folder.count > 0) folders.set(code, folder);
-  }
-
-  const places = world.flatMap(({ country, code }) => {
-    const folder = code ? folders.get(code) : undefined;
+  return WORLD.flatMap(({ country, code }) => {
+    const folder = code ? byCode.get(code) : undefined;
     return code && folder ? [{ code, folder, country }] : [];
   });
+}
 
-  // Frames the countries in the collection, or the whole world without
-  // any.
+// The countries on a map: each filled by how many records it has, and a
+// bubble with the count, as the small ones (Cuba, Puerto Rico) are hard to
+// hit otherwise. Drawn on the server, so the page gets plain SVG.
+export default function WorldMap(props: { countries: Country[] }) {
+  const places = props.countries;
+
+  // Frames the countries in the collection.
   const projection = geoEqualEarth().clipExtent([
     [0, 0],
     [WIDTH, HEIGHT],
@@ -160,31 +166,22 @@ export default function WorldMap(props: { folders: Folder[] }) {
       [32, 32],
       [WIDTH - 32, HEIGHT - 32],
     ],
-    places.length > 0 ? framed : { type: "Sphere" },
+    framed,
   );
   const path = geoPath(projection).digits(1);
 
   const max = Math.max(1, ...places.map((place) => place.folder.count));
-  const total = places.reduce((sum, place) => sum + place.folder.count, 0);
   const ranking = places.toSorted((a, b) => b.folder.count - a.folder.count);
 
   return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Mapa</h1>
-        <p className={styles.subtitle}>
-          {places.length} {places.length === 1 ? "país" : "países"} · {total}{" "}
-          {total === 1 ? "disco" : "discos"}
-        </p>
-      </header>
-
+    <div className={styles.layout}>
       <svg
         className={styles.map}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label="Mapa dos países da coleção"
       >
-        {world.map(({ country }, index) => (
+        {WORLD.map(({ country }, index) => (
           <path key={index} className={styles.land} d={path(country) ?? ""} />
         ))}
         {places.map(({ code, folder, country }) => {
