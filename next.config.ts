@@ -19,6 +19,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // The pages had Portuguese paths before the site was translated, and old
+  // links and home-screen shortcuts still point to them. The Spanish ones are
+  // there for visitors who guess the path in their language.
+  async redirects() {
+    return [
+      { source: "/recentes", destination: "/recent", permanent: true },
+      { source: "/recientes", destination: "/recent", permanent: true },
+      { source: "/sobre", destination: "/about", permanent: true },
+      { source: "/acerca", destination: "/about", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

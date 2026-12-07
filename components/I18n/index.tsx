@@ -34,8 +34,8 @@ export function useI18n() {
   return { locale, t: getDictionary(locale), intl: INTL_LOCALES[locale] };
 }
 
-// The path as the visitor sees it. Pages are rendered at /pt/sobre and
-// served at /sobre (see proxy.ts), and usePathname can give either.
+// The path as the visitor sees it. Pages are rendered at /pt/about and
+// served at /about (see proxy.ts), and usePathname can give either.
 export function useLocalPathname() {
   return usePathname().replace(LOCALE_PREFIX, "") || "/";
 }

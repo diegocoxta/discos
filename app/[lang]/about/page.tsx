@@ -52,7 +52,7 @@ export default async function AboutPage() {
 
   return (
     <Container>
-      <Library current="/sobre">
+      <Library current="/about">
         <Intro profile={profile} />
         <Stats
           {...stats}

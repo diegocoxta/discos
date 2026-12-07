@@ -18,11 +18,11 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Grid or list view**, remembered in the browser like the light/dark theme.
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
-- **Recently added** (`/recentes`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year).
+- **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year).
 - **Record details** in a modal (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
 - **Random record** at `/random` (optionally `/random?folder=ID`) and `/wishlist/random`. Handy as a QR code taped to your turntable.
-- **About page** (`/sobre`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
+- **About page** (`/about`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
 - **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed.
 - **Installable** on the iPhone home screen, where it opens full screen like an app.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
@@ -72,7 +72,7 @@ The site reads custom fields from your Discogs collection to add details Discogs
 
 #### `Acquisition Date`
 
-When you got the record. It drives every date in the collection: sorting by acquisition, the _Year acquired_ group in the sidebar (`/acquired/2025`), the sections of _Recently Added_ (`/recentes`), the growth chart and the "Collecting since" year on `/sobre`. When the field is public, the detail panel also shows it as month and year. Records without it fall back to the date they were added to Discogs, which is fine for records added the day you bought them.
+When you got the record. It drives every date in the collection: sorting by acquisition, the _Year acquired_ group in the sidebar (`/acquired/2025`), the sections of _Recently Added_ (`/recent`), the growth chart and the "Collecting since" year on `/about`. When the field is public, the detail panel also shows it as month and year. Records without it fall back to the date they were added to Discogs, which is fine for records added the day you bought them.
 
 Use `YYYY-MM-DD`. It's read as a calendar date in UTC, so it never shifts by a day; other formats, such as `14/03/2025`, aren't understood and leave the record out of the date features.
 
@@ -98,8 +98,8 @@ Wishlist items have no custom fields. Their notes show up on the wishlist cards,
 
 ### Profile and folders
 
-- **Bio:** shown in the welcome banner and at the top of `/sobre`. Write it under _Settings → Profile_ on Discogs. It appears as written in every language. Without one, the site says hello with your name.
-- **Country folders:** folders named after a country, in English, Portuguese or Spanish (`Argentina`, `Brasil`, `Estados Unidos`), fill the world map on `/sobre`. Other folders are left out, and without any the section is hidden.
+- **Bio:** shown in the welcome banner and at the top of `/about`. Write it under _Settings → Profile_ on Discogs. It appears as written in every language. Without one, the site says hello with your name.
+- **Country folders:** folders named after a country, in English, Portuguese or Spanish (`Argentina`, `Brasil`, `Estados Unidos`), fill the world map on `/about`. Other folders are left out, and without any the section is hidden.
 
 ## Scripts
 
@@ -120,7 +120,7 @@ The project is a standard Next.js app and runs on [Vercel](https://vercel.com) w
 
 Everything about the collection comes from the environment variables and your Discogs account. A few things in the repository still point to the original project, so change them in your fork:
 
-- `repository.url` in [package.json](package.json): the "Source code on GitHub" link at the end of `/sobre`.
+- `repository.url` in [package.json](package.json): the "Source code on GitHub" link at the end of `/about`.
 - `assignees` in [.github/dependabot.yml](.github/dependabot.yml): who Dependabot pull requests are assigned to.
 - The live link at the top of this README.
 

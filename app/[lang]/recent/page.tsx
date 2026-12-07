@@ -44,7 +44,7 @@ export default async function RecentPage() {
 
   return (
     <Container>
-      <Library current="/recentes">
+      <Library current="/recent">
         <VinylList
           list={list}
           title={t.pages.recent.title}

@@ -21,7 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Random record", url: "/random" },
-      { name: "Recently Added", url: "/recentes" },
+      { name: "Recently Added", url: "/recent" },
       { name: "Wishlist", url: "/wishlist" },
     ],
   };

@@ -84,7 +84,7 @@ export default function Filters(props: FiltersProps) {
   };
 
   const recent: Item = {
-    href: "/recentes",
+    href: "/recent",
     name: t.nav.recent,
     icon: Clock,
   };

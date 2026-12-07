@@ -22,7 +22,7 @@ import styles from "./styles.module.css";
 
 interface LibraryProps {
   // The page being shown, as a path ("/", "/folder/ID", "/wishlist",
-  // "/sobre"), to select its row in the sidebar.
+  // "/about"), to select its row in the sidebar.
   current?: string;
 }
 
@@ -50,7 +50,7 @@ export default async function Library(
     getProfile(),
     getI18n(),
   ]);
-  const isAbout = props.current === "/sobre";
+  const isAbout = props.current === "/about";
 
   const avatar = profile?.avatar_url ? (
     <Image
@@ -89,7 +89,7 @@ export default async function Library(
               </h2>
               <LanguagePicker className={styles.titleButton} />
               <ThemeButton className={styles.titleButton} />
-              <Link href="/sobre" aria-label={profile?.name || t.nav.about}>
+              <Link href="/about" aria-label={profile?.name || t.nav.about}>
                 {avatar}
               </Link>
             </div>
@@ -103,7 +103,7 @@ export default async function Library(
             </Sheet>
             <div className={styles.footer}>
               <Link
-                href="/sobre"
+                href="/about"
                 className={`${styles.profile} ${isAbout ? styles.active : ""}`}
                 aria-current={isAbout ? "page" : undefined}
               >

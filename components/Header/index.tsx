@@ -12,7 +12,7 @@ import styles from "./styles.module.css";
 export const SEARCH_PARAM = "s";
 
 const LIST_PAGES =
-  /^\/($|wishlist$|recentes$|folder\/|artist\/|style\/|acquired\/|released\/)/;
+  /^\/($|wishlist$|recent$|folder\/|artist\/|style\/|acquired\/|released\/)/;
 
 interface SearchFieldProps {
   placeholder: string;
@@ -129,7 +129,7 @@ export default function Header() {
   const [searching, setSearching] = useState(false);
   const isWishlist = isWishlistPage(pathname);
   // The about page opens from the profile picture, outside the tabs.
-  const isAbout = pathname === "/sobre";
+  const isAbout = pathname === "/about";
 
   const tabs = [
     {
