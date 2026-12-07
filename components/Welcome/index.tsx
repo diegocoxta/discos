@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
 import { savePreference } from "@/components/WindowControls";
 
 import { Profile } from "@/lib/types";
-import { getBio } from "@/lib/utils";
+import { getBio, getHomePage } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -23,6 +23,7 @@ function close() {
 // these are, until they close it.
 export default function Welcome(props: { profile?: Profile | null }) {
   const { t } = useI18n();
+  const homePage = getHomePage(props.profile?.home_page);
 
   return (
     <aside className={styles.container} aria-label={t.welcome.label}>
@@ -38,10 +39,23 @@ export default function Welcome(props: { profile?: Profile | null }) {
       <div className={styles.body}>
         <h2 className={styles.title}>{t.welcome.title}</h2>
         <p className={styles.text}>{getBio(props.profile, t.about.hello)}</p>
-        <Link href="/about" className={styles.more}>
-          {t.welcome.more}
-          <ArrowRight aria-hidden />
-        </Link>
+        <div className={styles.links}>
+          <Link href="/about" className={styles.more}>
+            {t.welcome.more}
+            <ArrowRight aria-hidden />
+          </Link>
+          {homePage && (
+            <a
+              href={homePage.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.more}
+            >
+              {homePage.label}
+              <ArrowUpRight aria-hidden />
+            </a>
+          )}
+        </div>
       </div>
       <button
         type="button"

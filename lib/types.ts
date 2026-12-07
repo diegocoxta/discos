@@ -211,4 +211,5 @@ export interface Profile {
   location: string;
   avatar_url: string;
   profile: string;
+  home_page?: string;
 }

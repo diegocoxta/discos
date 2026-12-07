@@ -58,11 +58,17 @@
   color: var(--secondary-text-color);
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 8px;
+}
+
 .more {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 8px;
   font-size: var(--font-body);
   font-weight: 600;
   color: var(--accent-text-color);

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { getI18n } from "@/lib/i18n/server";
 import { Profile } from "@/lib/types";
-import { getBio } from "@/lib/utils";
+import { getBio, getHomePage } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -13,6 +13,7 @@ interface IntroProps {
 
 export default async function Intro(props: IntroProps) {
   const { t } = await getI18n();
+  const homePage = getHomePage(props.profile?.home_page);
 
   return (
     <section className={styles.container}>
@@ -29,17 +30,30 @@ export default async function Intro(props: IntroProps) {
         <h1 className={styles.title}>{t.about.title}</h1>
         <p className={styles.text}>{getBio(props.profile, t.about.hello)}</p>
       </div>
-      {props.profile?.uri && (
-        <a
-          className={styles.follow}
-          href={props.profile.uri}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t.about.follow}
-          <ArrowUpRight aria-hidden />
-        </a>
-      )}
+      <div className={styles.actions}>
+        {props.profile?.uri && (
+          <a
+            className={styles.follow}
+            href={props.profile.uri}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t.about.follow}
+            <ArrowUpRight aria-hidden />
+          </a>
+        )}
+        {homePage && (
+          <a
+            className={styles.homePage}
+            href={homePage.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {homePage.label}
+            <ArrowUpRight aria-hidden />
+          </a>
+        )}
+      </div>
     </section>
   );
 }

@@ -245,6 +245,21 @@ export function getBio(
   return profile?.name ? hello(profile.name) : "";
 }
 
+// The home page set on the Discogs profile, which may lack the protocol.
+export function getHomePage(value?: string) {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+
+  try {
+    const url = new URL(
+      /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`,
+    );
+    return { href: url.href, label: url.hostname.replace(/^www\./, "") };
+  } catch {
+    return null;
+  }
+}
+
 // Records acquired in each month and the running total, from the first
 // month with a record to the last one, months without any included. Dates
 // are read in UTC, like formatDate. The releases must already carry the

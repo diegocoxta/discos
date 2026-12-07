@@ -1,5 +1,5 @@
-/* Avatar, text and the follow button in a row; on phones the button goes
-   under the text. */
+/* Avatar, text and the links in a row; on phones the links go under the
+   text. */
 .container {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -59,9 +59,25 @@
   color: var(--secondary-text-color);
 }
 
-.follow {
+/* The follow button with the Discogs home page under it. */
+.actions {
   grid-column: 2;
-  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  @media (width >= 768px) {
+    grid-column: auto;
+    align-items: center;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+.follow {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -74,10 +90,6 @@
   font-weight: 600;
   white-space: nowrap;
 
-  @media (width >= 768px) {
-    grid-column: auto;
-  }
-
   &:hover {
     filter: brightness(1.15);
   }
@@ -85,6 +97,24 @@
   &:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.homePage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-body);
+  font-weight: 600;
+  color: var(--accent-text-color);
+
+  &:hover {
+    text-decoration: underline;
   }
 
   svg {
