@@ -58,6 +58,7 @@ const PREFERENCES_SCRIPT = `(function () {
   if (read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
   if (read("layout") === "full") root.dataset.layout = "full";
   if (read("view") === "list") root.dataset.view = "list";
+  if (read("welcome") === "hidden") root.dataset.welcome = "hidden";
 })();`;
 
 export default function RootLayout({

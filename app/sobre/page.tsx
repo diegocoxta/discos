@@ -49,11 +49,7 @@ export default async function AboutPage() {
   return (
     <Container>
       <Library current="/sobre">
-        <Intro
-          profile={profile}
-          total={collection.pagination.items}
-          since={since}
-        />
+        <Intro profile={profile} />
         <Stats
           {...stats}
           since={since}

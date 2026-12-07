@@ -1,5 +1,5 @@
 import slugify from "slugify";
-import { Field, Folder, Instance, Note, Release, Want } from "./types";
+import { Field, Folder, Instance, Note, Profile, Release, Want } from "./types";
 
 // The folders created by the owner: Discogs always has "All" and
 // "Uncategorized", so they don't count.
@@ -225,6 +225,29 @@ export function getSidebarGroups(releases: Instance[]) {
 }
 
 // "Anos 70" for 1970, "Anos 2010" for 2010.
+function endSentence(text: string) {
+  return /[.!?…]$/.test(text) ? text : `${text}.`;
+}
+
+// The text about the collection, the same on the about page and in the
+// welcome banner: the Discogs bio (or a hello with the name), then what the
+// collection is. The numbers are in the stats.
+export function describeCollection(profile?: Profile | null) {
+  const bio = profile?.profile?.trim();
+  const greeting = bio
+    ? endSentence(bio)
+    : profile?.name
+      ? `Oi, eu sou ${profile.name}.`
+      : "";
+
+  return [
+    greeting,
+    "Esta é a minha coleção pessoal de vinis: cada disco aqui mora de verdade na minha estante e está catalogado no Discogs.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export function formatDecade(decade: number) {
   return `Anos ${decade < 2000 ? decade % 100 : decade}`;
 }

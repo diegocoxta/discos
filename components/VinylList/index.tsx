@@ -43,6 +43,8 @@ interface VinylListProps {
   // time, instead of following the sort menu. It comes from the server, so
   // the page hydrates with the same sections it was rendered with.
   groupedAt?: number;
+  // Shown between the toolbar and the records, except while searching.
+  banner?: React.ReactNode;
 }
 
 function search(
@@ -399,6 +401,8 @@ function VinylListContent(props: ContentProps) {
           className={styles.search}
         />
       </header>
+
+      {props.query === "" && props.banner}
 
       {found.length === 0 && (
         <p className={styles.empty}>

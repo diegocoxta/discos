@@ -1,0 +1,108 @@
+.container {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 18px 48px 18px 18px;
+  border-radius: 14px;
+  background: linear-gradient(
+    120deg,
+    rgb(from var(--accent-color) r g b / 35%),
+    var(--sidebar-color) 70%
+  );
+
+  @media (width >= 768px) {
+    gap: 24px;
+    margin-bottom: 28px;
+    padding: 24px 56px 24px 24px;
+  }
+
+  :global(html[data-welcome="hidden"]) & {
+    display: none;
+  }
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--border-color);
+
+  @media (width >= 768px) {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+.body {
+  grid-column: 2;
+}
+
+.title {
+  font-size: var(--font-headline);
+  font-weight: 700;
+
+  @media (width >= 768px) {
+    font-size: var(--font-title);
+  }
+}
+
+.text {
+  margin-top: 4px;
+  max-width: 640px;
+  font-size: var(--font-body);
+  line-height: 1.5;
+  color: var(--secondary-text-color);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: var(--font-body);
+  font-weight: 600;
+  color: var(--accent-text-color);
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--field-color);
+  color: var(--secondary-text-color);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
