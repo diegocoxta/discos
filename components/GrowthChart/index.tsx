@@ -2,20 +2,18 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/components/I18n";
+
 import styles from "./styles.module.css";
 
 export type GrowthPoint = { month: string; added: number; total: number };
 
-function formatMonth(month: string) {
-  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("pt-BR", {
+function formatMonth(month: string, locale: string) {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString(locale, {
     timeZone: "UTC",
     month: "short",
     year: "numeric",
   });
-}
-
-function records(count: number) {
-  return `${count} ${count === 1 ? "disco" : "discos"}`;
 }
 
 // A round top for the axis with at most four steps (0, 25, 50, 75, 100).
@@ -35,6 +33,7 @@ function getTicks(max: number) {
 // keep their size at any width.
 export default function GrowthChart(props: { points: GrowthPoint[] }) {
   const points = props.points;
+  const { t, intl } = useI18n();
   const [active, setActive] = useState<number | null>(null);
 
   if (points.length === 0) return null;
@@ -94,7 +93,7 @@ export default function GrowthChart(props: { points: GrowthPoint[] }) {
           className={styles.plot}
           tabIndex={0}
           role="group"
-          aria-label="Crescimento da coleção. Use as setas para ver cada mês."
+          aria-label={t.stats.growthLabel}
           onPointerMove={pick}
           onPointerLeave={() => setActive(null)}
           onFocus={() => setActive(last)}
@@ -151,10 +150,10 @@ export default function GrowthChart(props: { points: GrowthPoint[] }) {
                 style={{ left: `${x(active)}%` }}
                 aria-live="polite"
               >
-                <strong>{formatMonth(point.month)}</strong>
-                <span>{records(point.total)}</span>
+                <strong>{formatMonth(point.month, intl)}</strong>
+                <span>{t.records(point.total)}</span>
                 <span className={styles.added}>
-                  {point.added > 0 ? `+${point.added} no mês` : "Nenhum no mês"}
+                  {t.stats.addedInMonth(point.added)}
                 </span>
               </span>
             </>

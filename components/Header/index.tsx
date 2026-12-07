@@ -2,8 +2,10 @@
 
 import { Suspense, useId, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Heart, LibraryBig, Search, X } from "lucide-react";
+
+import { useI18n, useLocalPathname } from "@/components/I18n";
 
 import styles from "./styles.module.css";
 
@@ -20,8 +22,9 @@ interface SearchFieldProps {
 }
 
 function SearchField(props: SearchFieldProps & { query: string }) {
-  const pathname = usePathname();
+  const pathname = useLocalPathname();
   const router = useRouter();
+  const { t } = useI18n();
   const [value, setValue] = useState(props.query);
   const [lastQuery, setLastQuery] = useState(props.query);
   // The phone header and the desktop sidebar both render a search field.
@@ -68,7 +71,7 @@ function SearchField(props: SearchFieldProps & { query: string }) {
     >
       <Search aria-hidden className={styles.searchIcon} />
       <label htmlFor={id} className={styles.visuallyHidden}>
-        Buscar
+        {t.search.label}
       </label>
       <input
         id={id}
@@ -82,7 +85,7 @@ function SearchField(props: SearchFieldProps & { query: string }) {
         <button
           type="button"
           className={styles.clear}
-          aria-label="Limpar busca"
+          aria-label={t.search.clear}
           onClick={() => updateSearch("")}
         >
           <X aria-hidden />
@@ -121,7 +124,8 @@ function isWishlistPage(pathname: string) {
 // in its own round button, which turns the bar into a search field. From
 // 768px the sidebar in components/Library takes its place.
 export default function Header() {
-  const pathname = usePathname();
+  const pathname = useLocalPathname();
+  const { t } = useI18n();
   const [searching, setSearching] = useState(false);
   const isWishlist = isWishlistPage(pathname);
   // The about page opens from the profile picture, outside the tabs.
@@ -130,30 +134,35 @@ export default function Header() {
   const tabs = [
     {
       href: "/",
-      label: "Coleção",
+      label: t.tabs.collection,
       icon: LibraryBig,
       active: !isWishlist && !isAbout,
     },
-    { href: "/wishlist", label: "Desejos", icon: Heart, active: isWishlist },
+    {
+      href: "/wishlist",
+      label: t.tabs.wishlist,
+      icon: Heart,
+      active: isWishlist,
+    },
   ];
   // The about page, outside the tabs, returns from search to the first one.
   const current = tabs.find((tab) => tab.active) ?? tabs[0];
 
   return (
     <>
-      <nav aria-label="Seções" className={styles.tabBar}>
+      <nav aria-label={t.tabs.sections} className={styles.tabBar}>
         {searching ? (
           <>
             <button
               type="button"
               className={styles.circle}
               onClick={() => setSearching(false)}
-              aria-label={`Voltar para ${current.label}`}
+              aria-label={t.tabs.backTo(current.label)}
             >
               <current.icon aria-hidden />
             </button>
             <SearchBox
-              placeholder="Buscar disco ou artista"
+              placeholder={t.search.site}
               className={styles.searchField}
               autoFocus
             />
@@ -177,7 +186,7 @@ export default function Header() {
               type="button"
               className={styles.circle}
               onClick={() => setSearching(true)}
-              aria-label="Buscar"
+              aria-label={t.search.label}
             >
               <Search aria-hidden />
             </button>

@@ -15,6 +15,7 @@ import Fuse from "fuse.js";
 import { Shuffle, X } from "lucide-react";
 
 import { SEARCH_PARAM, SearchBox } from "@/components/Header";
+import { useI18n } from "@/components/I18n";
 import SortMenu, { type ListView } from "@/components/SortMenu";
 import Skeleton from "@/components/Skeleton";
 import VinylDetails, { VinylDetailsSkeleton } from "@/components/VinylDetails";
@@ -111,7 +112,7 @@ function searchArtist(name: string) {
 }
 
 // Grid or list lives on <html> as data-view, set before the first paint by
-// the script in app/layout.tsx, and the CSS lays the records out from it, so
+// the script in app/[lang]/layout.tsx, and the CSS lays the records out from it, so
 // a saved list never shows as a grid first.
 const VIEW_EVENT = "viewchange";
 
@@ -154,6 +155,7 @@ interface ContentProps extends VinylListProps {
 }
 
 function VinylListContent(props: ContentProps) {
+  const { t } = useI18n();
   const found = search(props.list, props.query);
   const sections: { title?: string; records: (Want | Instance)[] }[] =
     props.groupedAt === undefined
@@ -162,7 +164,7 @@ function VinylListContent(props: ContentProps) {
             records: sortRecords(found, props.sortField, props.sortOrder),
           },
         ]
-      : groupByAcquisition(found, new Date(props.groupedAt));
+      : groupByAcquisition(found, new Date(props.groupedAt), t.list.sections);
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLLIElement>(null);
@@ -257,7 +259,7 @@ function VinylListContent(props: ContentProps) {
         <button
           type="button"
           className={styles.close}
-          aria-label="Fechar"
+          aria-label={t.close}
           onClick={() => setOpenKey(null)}
         >
           <X aria-hidden />
@@ -271,8 +273,8 @@ function VinylListContent(props: ContentProps) {
               {record.basic_information.title}
             </p>
             <p>
-              Não foi possível carregar este disco.{" "}
-              <Link href={createVinylLink(record)}>Abrir a página</Link>
+              {t.list.loadFailed}{" "}
+              <Link href={createVinylLink(record)}>{t.list.openPage}</Link>
             </p>
           </div>
         ) : (
@@ -321,7 +323,7 @@ function VinylListContent(props: ContentProps) {
                   {record.basic_information.cover_image && (
                     <Image
                       src={record.basic_information.cover_image}
-                      alt={`Capa do disco ${record.basic_information.title}`}
+                      alt={t.list.cover(record.basic_information.title)}
                       width={300}
                       height={300}
                       sizes="(width < 768px) 50vw, 220px"
@@ -339,7 +341,7 @@ function VinylListContent(props: ContentProps) {
                   <Link
                     href={`/artist/${slug(artist)}`}
                     className={styles.artist}
-                    title={`Ver os discos de ${artist}`}
+                    title={t.list.artistRecords(artist)}
                   >
                     {artist}
                   </Link>
@@ -348,7 +350,7 @@ function VinylListContent(props: ContentProps) {
                     type="button"
                     className={styles.artist}
                     onClick={() => searchArtist(artist)}
-                    title={`Buscar por ${artist}`}
+                    title={t.list.searchArtist(artist)}
                   >
                     {artist}
                   </button>
@@ -382,22 +384,22 @@ function VinylListContent(props: ContentProps) {
             // The random routes must never be prefetched (see AGENTS.md).
             prefetch={false}
             className={styles.shuffle}
-            aria-label="Abrir um disco aleatório"
-            title="Abrir um disco aleatório"
+            aria-label={t.list.random}
+            title={t.list.random}
           >
             <Shuffle aria-hidden />
           </Link>
           <SortMenu
             field={props.sortField}
             order={props.sortOrder}
-            dateLabel={isWishlist ? "Entrada na lista" : "Data de aquisição"}
+            dateLabel={isWishlist ? t.list.wishlistDate : t.list.acquiredDate}
             onChange={props.groupedAt === undefined ? updateSort : undefined}
             view={view}
             onViewChange={updateView}
           />
         </div>
         <SearchBox
-          placeholder={`Buscar em ${props.title}`}
+          placeholder={t.search.list(props.title)}
           className={styles.search}
         />
       </header>
@@ -407,8 +409,8 @@ function VinylListContent(props: ContentProps) {
       {found.length === 0 && (
         <p className={styles.empty}>
           {props.query !== ""
-            ? `Nenhum resultado para "${props.query}"`
-            : "Nenhum resultado."}
+            ? t.list.noResultsFor(props.query)
+            : t.list.noResults}
         </p>
       )}
 
@@ -459,8 +461,10 @@ export default function VinylList(props: VinylListProps) {
 // Shown while a list page loads: its toolbar and a grid of covers, with
 // placeholders where the text goes.
 export function VinylListSkeleton() {
+  const { t } = useI18n();
+
   return (
-    <section role="status" aria-label="Carregando discos">
+    <section role="status" aria-label={t.list.loading}>
       <div className={styles.toolbar} data-list-toolbar>
         <div className={styles.heading}>
           <Skeleton className={styles.titleSkeleton} />

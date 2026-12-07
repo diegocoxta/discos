@@ -26,8 +26,8 @@
   --font-body: 15px;
   --font-caption: 12px;
 
-  /* Set before the first paint by the script in app/layout.tsx: dark unless
-     the visitor picked light. */
+  /* Set before the first paint by the script in app/[lang]/layout.tsx: dark
+     unless the visitor picked light. */
   &[data-theme="dark"] {
     color-scheme: dark;
     --background-color: #1c1c1e;

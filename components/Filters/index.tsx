@@ -13,6 +13,8 @@ import {
   MicVocal,
 } from "lucide-react";
 
+import { useI18n } from "@/components/I18n";
+
 import { Folder } from "@/lib/types";
 import { getCustomFolders, SidebarItem } from "@/lib/utils";
 
@@ -27,7 +29,7 @@ export const FILTERS_SHEET_ID = "filtros";
 interface FiltersProps {
   folders: Folder[];
   // The page being shown, as a path ("/" or "/folder/ID"). It comes from the
-  // page: deriving it from usePathname left "Na coleção" unselected in
+  // page: deriving it from usePathname left "All" unselected in
   // the prerendered home page.
   current?: string;
   // Artists, genres, release and acquisition years.
@@ -69,20 +71,21 @@ function Counter(props: { count?: number }) {
 // The Library of the Music app: the Mac sidebar from 768px, and on phones the
 // rows of the Library tab, in a sheet opened from the page's top bar.
 export default function Filters(props: FiltersProps) {
+  const { t } = useI18n();
   const all = props.folders?.find(
     (folder) => folder.name.toLowerCase() === "all",
   );
 
   const allRecords: Item = {
     href: "/",
-    name: "Todos",
+    name: t.nav.all,
     count: all?.count,
     icon: Disc3,
   };
 
   const recent: Item = {
     href: "/recentes",
-    name: "Adicionados recentemente",
+    name: t.nav.recent,
     icon: Clock,
   };
 
@@ -90,7 +93,7 @@ export default function Filters(props: FiltersProps) {
   const lists: Item[] = [
     {
       href: "/wishlist",
-      name: "Lista de desejos",
+      name: t.nav.wishlist,
       count: props.wishlistCount,
       icon: Heart,
     },
@@ -124,15 +127,15 @@ export default function Filters(props: FiltersProps) {
   // Shown like the playlist folders of the Music sidebar: a row with a
   // disclosure arrow that opens its items below it.
   const groups = [
-    { title: "Artistas", items: props.groups.artists, icon: MicVocal },
-    { title: "Gêneros", items: props.groups.styles, icon: GuitarsIcon },
+    { title: t.nav.artists, items: props.groups.artists, icon: MicVocal },
+    { title: t.nav.genres, items: props.groups.styles, icon: GuitarsIcon },
     {
-      title: "Ano de lançamento",
+      title: t.nav.released,
       items: props.groups.released,
       icon: CalendarDays,
     },
     {
-      title: "Ano de aquisição",
+      title: t.nav.acquired,
       items: props.groups.years,
       icon: CalendarPlus,
     },
@@ -142,7 +145,7 @@ export default function Filters(props: FiltersProps) {
   // start open and collapse from their header.
   const sections = [
     {
-      title: "Coleção",
+      title: t.nav.collection,
       content: (
         <>
           {renderItem(allRecords)}
@@ -170,11 +173,11 @@ export default function Filters(props: FiltersProps) {
         </>
       ),
     },
-    { title: "Listas", content: lists.map(renderItem) },
+    { title: t.nav.lists, content: lists.map(renderItem) },
   ];
 
   return (
-    <nav className={styles.container} aria-label="Navegação">
+    <nav className={styles.container} aria-label={t.nav.label}>
       {sections.map((section) => (
         <details key={section.title} className={styles.section} open>
           <summary className={styles.title}>

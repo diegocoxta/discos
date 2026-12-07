@@ -16,13 +16,7 @@ interface VinylProps extends Pick<Vinylype, "cover" | "color"> {
 }
 
 export default function Vinyl(props: VinylProps) {
-  const {
-    cover,
-    color,
-    isPlaying = false,
-    size = 300,
-    coverAlt = "Capa do disco",
-  } = props;
+  const { cover, color, isPlaying = false, size = 300, coverAlt = "" } = props;
 
   return (
     <div

@@ -7,7 +7,7 @@
   grid-template-rows: auto 1fr;
   flex: 1;
   /* Clear of the notch in landscape, as the page reaches the screen edges
-     (viewportFit in app/layout.tsx). */
+     (viewportFit in app/[lang]/layout.tsx). */
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 
   @media (width >= 768px) {

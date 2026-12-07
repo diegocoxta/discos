@@ -3,10 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useRef, useEffect, MouseEvent } from "react";
 
+import { useI18n } from "@/components/I18n";
+
 import styles from "./styles.module.css";
 
 export default function Modal({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export default function Modal({ children }: { children: React.ReactNode }) {
         <button
           onClick={() => dialogRef.current?.close()}
           className={styles.closeBtn}
-          aria-label="Fechar"
+          aria-label={t.close}
         >
           ✕
         </button>

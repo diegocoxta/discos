@@ -5,14 +5,19 @@ import Library from "@/components/Library";
 import VinylList from "@/components/VinylList";
 
 import { getCollection, getCustomFields } from "@/lib/discogs";
+import { getI18n } from "@/lib/i18n/server";
 import { sortByAcquisition } from "@/lib/utils";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Adicionados recentemente",
-  description: "Os discos da coleção na ordem em que chegaram.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+
+  return {
+    title: t.pages.recent.title,
+    description: t.pages.recent.description,
+  };
+}
 
 async function getRecent() {
   const [collection, customFields] = await Promise.all([
@@ -25,22 +30,25 @@ async function getRecent() {
 
   return {
     list: sortByAcquisition(collection.releases, acquisitionFieldId),
-    // "Este mês" and the other sections count from when the page is built
+    // "This month" and the other sections count from when the page is built
     // (again every 5 minutes, see revalidate).
     builtAt: Date.now(),
   };
 }
 
 export default async function RecentPage() {
-  const { list, builtAt } = await getRecent();
+  const [{ list, builtAt }, { t }] = await Promise.all([
+    getRecent(),
+    getI18n(),
+  ]);
 
   return (
     <Container>
       <Library current="/recentes">
         <VinylList
           list={list}
-          title="Adicionados recentemente"
-          subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"} na coleção`}
+          title={t.pages.recent.title}
+          subtitle={t.pages.collection.subtitle(list.length)}
           groupedAt={builtAt}
         />
       </Library>

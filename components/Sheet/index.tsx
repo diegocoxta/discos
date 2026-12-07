@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
+
+import { useI18n, useLocalPathname } from "@/components/I18n";
 
 import styles from "./styles.module.css";
 
@@ -15,7 +16,8 @@ interface SheetProps {
 // On phones a sheet that slides up from the bottom, as in the Music app on
 // iOS. From 768px its content is shown in place, as if it weren't there.
 export default function Sheet(props: React.PropsWithChildren<SheetProps>) {
-  const pathname = usePathname();
+  const pathname = useLocalPathname();
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
 
   // Closes once a link inside has opened its page, so the row shows that it
@@ -46,7 +48,7 @@ export default function Sheet(props: React.PropsWithChildren<SheetProps>) {
           className={styles.close}
           popoverTarget={props.id}
           popoverTargetAction="hide"
-          aria-label="Fechar"
+          aria-label={t.close}
         >
           <X aria-hidden />
         </button>

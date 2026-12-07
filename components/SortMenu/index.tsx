@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ListFilter } from "lucide-react";
 
+import { useI18n } from "@/components/I18n";
+
 import { SortField, SortOrder } from "@/lib/utils";
 
 import styles from "./styles.module.css";
@@ -20,6 +22,7 @@ interface SortMenuProps {
 }
 
 export default function SortMenu(props: SortMenuProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -45,22 +48,22 @@ export default function SortMenu(props: SortMenuProps) {
   }, [isOpen]);
 
   const fields: { value: SortField; label: string }[] = [
-    { value: "artist", label: "Artista" },
-    { value: "title", label: "Título" },
-    { value: "year", label: "Ano" },
-    { value: "genre", label: "Gênero" },
+    { value: "artist", label: t.sort.artist },
+    { value: "title", label: t.sort.title },
+    { value: "year", label: t.sort.year },
+    { value: "genre", label: t.sort.genre },
     { value: "date", label: props.dateLabel },
   ];
 
   const onChange = props.onChange;
   const views: { value: ListView; label: string }[] = [
-    { value: "grid", label: "Grade" },
-    { value: "list", label: "Lista" },
+    { value: "grid", label: t.sort.grid },
+    { value: "list", label: t.sort.list },
   ];
 
   const orders: { value: SortOrder; label: string }[] = [
-    { value: "asc", label: "Crescente" },
-    { value: "desc", label: "Decrescente" },
+    { value: "asc", label: t.sort.ascending },
+    { value: "desc", label: t.sort.descending },
   ];
 
   function renderItem(label: string, checked: boolean, onSelect: () => void) {
@@ -84,8 +87,8 @@ export default function SortMenu(props: SortMenuProps) {
       <button
         type="button"
         className={`${styles.trigger} ${isOpen ? styles.open : ""}`}
-        aria-label="Ver e ordenar"
-        title="Ver e ordenar"
+        aria-label={t.sort.label}
+        title={t.sort.label}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
@@ -94,8 +97,8 @@ export default function SortMenu(props: SortMenuProps) {
       </button>
 
       {isOpen && (
-        <div role="menu" aria-label="Ver e ordenar" className={styles.menu}>
-          <p className={styles.label}>Ver como</p>
+        <div role="menu" aria-label={t.sort.label} className={styles.menu}>
+          <p className={styles.label}>{t.sort.viewAs}</p>
           {views.map((item) =>
             renderItem(item.label, props.view === item.value, () =>
               props.onViewChange(item.value),
@@ -104,7 +107,7 @@ export default function SortMenu(props: SortMenuProps) {
           {onChange && (
             <>
               <div className={styles.divider} role="separator" />
-              <p className={styles.label}>Ordenar por</p>
+              <p className={styles.label}>{t.sort.sortBy}</p>
               {fields.map((item) =>
                 renderItem(item.label, props.field === item.value, () =>
                   onChange(item.value, props.order),

@@ -10,6 +10,8 @@ import type {
 import type { GeometryCollection, Topology } from "topojson-specification";
 import countries from "world-atlas/countries-110m.json";
 
+import { INTL_LOCALES, LOCALES } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
 import { Folder } from "@/lib/types";
 import { getCustomFolders } from "@/lib/utils";
 
@@ -46,14 +48,11 @@ const NATURAL_EARTH_CODES: Record<string, string> = {
 
 type CountryFeature = Feature<Polygon | MultiPolygon, { name: string }>;
 
-const english = new Intl.DisplayNames(["en"], {
-  type: "region",
-  fallback: "none",
-});
-const portuguese = new Intl.DisplayNames(["pt-BR"], {
-  type: "region",
-  fallback: "none",
-});
+function regionNames(locale: string) {
+  return new Intl.DisplayNames([locale], { type: "region", fallback: "none" });
+}
+
+const english = regionNames("en");
 
 function normalize(name: string) {
   return name
@@ -118,14 +117,19 @@ const WORLD = (
     englishCodes.get(country.properties.name),
 }));
 
-// A folder takes a country of the map by its Portuguese or English name,
-// accents and case aside.
+// A folder takes a country of the map by its name in any of the site's
+// languages, accents and case aside. The first language to use a name
+// keeps it.
 const CODES_BY_NAME = new Map<string, string>();
+const NAMES = LOCALES.map((locale) => regionNames(INTL_LOCALES[locale]));
 for (const { code } of WORLD) {
   if (!code) continue;
 
-  for (const name of [portuguese.of(code), english.of(code)]) {
-    if (name) CODES_BY_NAME.set(normalize(name), code);
+  for (const names of NAMES) {
+    const name = names.of(code);
+    if (name && !CODES_BY_NAME.has(normalize(name))) {
+      CODES_BY_NAME.set(normalize(name), code);
+    }
   }
 }
 
@@ -149,7 +153,9 @@ export function getCountries(folders: Folder[]): Country[] {
 // The countries on a map: each filled by how many records it has, and a
 // bubble with the count, as the small ones (Cuba, Puerto Rico) are hard to
 // hit otherwise. Drawn on the server, so the page gets plain SVG.
-export default function WorldMap(props: { countries: Country[] }) {
+export default async function WorldMap(props: { countries: Country[] }) {
+  const { t, intl } = await getI18n();
+  const names = regionNames(intl);
   const places = props.countries;
 
   // Frames the countries in the collection.
@@ -179,13 +185,13 @@ export default function WorldMap(props: { countries: Country[] }) {
         className={styles.map}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label="Mapa dos países da coleção"
+        aria-label={t.stats.mapLabel}
       >
         {WORLD.map(({ country }, index) => (
           <path key={index} className={styles.land} d={path(country) ?? ""} />
         ))}
         {places.map(({ code, folder, country }) => {
-          const label = `${portuguese.of(code)} · ${folder.count} ${folder.count === 1 ? "disco" : "discos"}`;
+          const label = `${names.of(code)} · ${t.records(folder.count)}`;
           const [x, y] = projection(mainCentroid(country)) ?? [0, 0];
           const ratio = Math.sqrt(folder.count / max);
 
@@ -222,7 +228,7 @@ export default function WorldMap(props: { countries: Country[] }) {
               <span className={styles.flag} aria-hidden>
                 {flag(code)}
               </span>
-              <span className={styles.name}>{portuguese.of(code)}</span>
+              <span className={styles.name}>{names.of(code)}</span>
               <span className={styles.bar}>
                 <span style={{ width: `${(folder.count / max) * 100}%` }} />
               </span>

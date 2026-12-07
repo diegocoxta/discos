@@ -1,17 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+
+import { I18nProvider } from "@/components/I18n";
 
 import { getProfile } from "@/lib/discogs";
+import { LOCALES, isLocale } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
 
-import "./globals.css";
+import "@/app/globals.css";
+
+// Each page is built once per language; proxy.ts picks which one to serve.
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
-  const title = profile?.name
-    ? `discos. — a coleção de vinis de ${profile.name}`
-    : "discos. — minha coleção de vinis";
-  const description = profile?.name
-    ? `A coleção pessoal de discos de vinil de ${profile.name}: o que está na Coleção e o que ainda está na lista de desejos.`
-    : "Minha coleção pessoal de discos de vinil: o que está na Coleção e o que ainda está na lista de desejos.";
+  const [profile, { t, intl }] = await Promise.all([getProfile(), getI18n()]);
+  const title = t.site.title(profile?.name || undefined);
+  const description = t.site.description(profile?.name || undefined);
 
   return {
     metadataBase: process.env.SITE_URL
@@ -27,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       siteName: "discos.",
       type: "website",
-      locale: "pt_BR",
+      locale: intl.replace("-", "_"),
     },
     twitter: {
       card: "summary_large_image",
@@ -61,21 +67,22 @@ const PREFERENCES_SCRIPT = `(function () {
   if (read("welcome") === "hidden") root.dataset.welcome = "hidden";
 })();`;
 
-export default function RootLayout({
-  children,
-  modal,
-}: Readonly<{
-  children: React.ReactNode;
-  modal: React.ReactNode;
-}>) {
+export default async function RootLayout(props: LayoutProps<"/[lang]">) {
+  const { lang } = await props.params;
+  if (!isLocale(lang)) notFound();
+
+  const { intl } = await getI18n();
+
   return (
-    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
+    <html lang={intl} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body>
-        {modal}
-        {children}
+        <I18nProvider locale={lang}>
+          {props.modal}
+          {props.children}
+        </I18nProvider>
       </body>
     </html>
   );

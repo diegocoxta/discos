@@ -27,7 +27,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Installable** on the iPhone home screen, where it opens full screen like an app.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
-The interface is written in Brazilian Portuguese. There is no i18n layer, so strings live in the components.
+The interface is in English, Portuguese and Spanish. The language comes from the browser (English when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.
 
 ## Getting started
 
@@ -72,7 +72,7 @@ The site reads custom fields from your Discogs collection to add details Discogs
 
 #### `Acquisition Date`
 
-When you got the record. It drives every date in the collection: sorting by acquisition, the _Ano de aquisição_ group in the sidebar (`/acquired/2025`), the sections of _Adicionados recentemente_ (`/recentes`), the growth chart and the "Colecionando desde" year on `/sobre`. When the field is public, the detail panel also shows it as month and year. Records without it fall back to the date they were added to Discogs, which is fine for records added the day you bought them.
+When you got the record. It drives every date in the collection: sorting by acquisition, the _Year acquired_ group in the sidebar (`/acquired/2025`), the sections of _Recently Added_ (`/recentes`), the growth chart and the "Collecting since" year on `/sobre`. When the field is public, the detail panel also shows it as month and year. Records without it fall back to the date they were added to Discogs, which is fine for records added the day you bought them.
 
 Use `YYYY-MM-DD`. It's read as a calendar date in UTC, so it never shifts by a day; other formats, such as `14/03/2025`, aren't understood and leave the record out of the date features.
 
@@ -86,20 +86,20 @@ A short personal note about the record: where you found it, who gave it to you, 
 
 #### `Streaming`
 
-A link to the album on a streaming service, behind the _Ouvir_ button on the detail page. The button names the service for Apple Music, Spotify, YouTube Music, Tidal and Deezer, and says "streaming" for any other site. Without a valid URL, the button is hidden.
+A link to the album on a streaming service, behind the _Listen_ button on the detail page. The button names the service for Apple Music, Spotify, YouTube Music, Tidal and Deezer, and says "streaming" for any other site. Without a valid URL, the button is hidden.
 
 #### Visibility and other fields
 
-The site reads your collection with your own token, so these four fields work whether they are public or private in Discogs. Visibility only matters for the list of details on the detail page: every **public** field is listed there, except `Story` and `Streaming`, which have their own places. `Color`, `Acquisition Date`, `Acquisition Location`, `Sleeve Condition` and `Media Condition` get Portuguese labels; any other field is listed under its own name.
+The site reads your collection with your own token, so these four fields work whether they are public or private in Discogs. Visibility only matters for the list of details on the detail page: every **public** field is listed there, except `Story` and `Streaming`, which have their own places. `Color`, `Acquisition Date`, `Acquisition Location`, `Sleeve Condition` and `Media Condition` get translated labels; any other field is listed under its own name.
 
 ### Wishlist
 
-Wishlist items have no custom fields. Their notes show up on the wishlist cards, and the first URL in the notes becomes the _Ouvir_ button.
+Wishlist items have no custom fields. Their notes show up on the wishlist cards, and the first URL in the notes becomes the _Listen_ button.
 
 ### Profile and folders
 
-- **Bio:** shown in the welcome banner and at the top of `/sobre`. Write it under _Settings → Profile_ on Discogs. Without one, the site says hello with your name.
-- **Country folders:** folders named after a country, in Portuguese or English (`Argentina`, `Brasil`, `United States`), fill the world map on `/sobre`. Other folders are left out, and without any the section is hidden.
+- **Bio:** shown in the welcome banner and at the top of `/sobre`. Write it under _Settings → Profile_ on Discogs. It appears as written in every language. Without one, the site says hello with your name.
+- **Country folders:** folders named after a country, in English, Portuguese or Spanish (`Argentina`, `Brasil`, `Estados Unidos`), fill the world map on `/sobre`. Other folders are left out, and without any the section is hidden.
 
 ## Scripts
 
@@ -120,7 +120,7 @@ The project is a standard Next.js app and runs on [Vercel](https://vercel.com) w
 
 Everything about the collection comes from the environment variables and your Discogs account. A few things in the repository still point to the original project, so change them in your fork:
 
-- `repository.url` in [package.json](package.json): the "Código-fonte no GitHub" link at the end of `/sobre`.
+- `repository.url` in [package.json](package.json): the "Source code on GitHub" link at the end of `/sobre`.
 - `assignees` in [.github/dependabot.yml](.github/dependabot.yml): who Dependabot pull requests are assigned to.
 - The live link at the top of this README.
 

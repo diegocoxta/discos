@@ -1,5 +1,8 @@
+"use client";
+
 import { ChevronDown, ExternalLink, Play } from "lucide-react";
 
+import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
 import Sleeve from "@/components/Sleeve";
 
@@ -17,14 +20,6 @@ interface VinylDetailsProps {
   // Horizontal position of the arrow that points at the cover in the grid.
   notch?: string;
 }
-
-const FIELD_LABELS: Record<string, string> = {
-  Color: "Cor",
-  "Acquisition Date": "Data de aquisição",
-  "Acquisition Location": "Local de aquisição",
-  "Sleeve Condition": "Condição da capa",
-  "Media Condition": "Condição da mídia",
-};
 
 const STORY_FIELD = "Story";
 const STREAMING_FIELD = "Streaming";
@@ -100,6 +95,7 @@ function groupBySide(tracklist: Tracklist[]) {
 }
 
 export default function VinylDetails(props: VinylDetailsProps) {
+  const { t, intl } = useI18n();
   const notes = mergeNoteData(props.instance?.notes, props.customFields);
   const color = notes?.find((note) => note.name === "Color")?.value;
   const fields = notes
@@ -111,7 +107,8 @@ export default function VinylDetails(props: VinylDetailsProps) {
     notes?.find((note) => note.name === STREAMING_FIELD)?.value?.trim();
   const streamingService =
     streamingUrl && URL.canParse(streamingUrl)
-      ? (STREAMING_SERVICES[new URL(streamingUrl).hostname] ?? "streaming")
+      ? (STREAMING_SERVICES[new URL(streamingUrl).hostname] ??
+        t.record.streaming)
       : undefined;
 
   const release = props.release;
@@ -165,11 +162,11 @@ export default function VinylDetails(props: VinylDetailsProps) {
                   href={streamingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={`Ouvir no ${streamingService}`}
+                  title={t.record.listenOn(streamingService)}
                   className={styles.primary}
                 >
                   <Play size={12} fill="currentColor" aria-hidden />
-                  Ouvir
+                  {t.record.listen}
                 </a>
               )}
               <a
@@ -183,7 +180,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
               {props.showStores && (
                 <details className={styles.buy}>
                   <summary className={styles.primary}>
-                    Comprar
+                    {t.record.buy}
                     <ChevronDown size={12} aria-hidden />
                   </summary>
                   <ul className={styles.menu}>
@@ -210,10 +207,10 @@ export default function VinylDetails(props: VinylDetailsProps) {
           <ul className={styles.fields}>
             {fields.map((field) => (
               <li key={field.name}>
-                {FIELD_LABELS[field.name!] ?? field.name}{" "}
+                {t.record.fields[field.name!] ?? field.name}{" "}
                 <strong>
                   {field.name?.includes("Date")
-                    ? formatDate(field.value)
+                    ? formatDate(field.value, intl)
                     : field.value}
                 </strong>
               </li>
@@ -227,7 +224,9 @@ export default function VinylDetails(props: VinylDetailsProps) {
           <div className={styles.tracklist}>
             {sides.map((group, index) => (
               <section key={`${group.side}-${index}`} className={styles.side}>
-                <h3>{group.side ? `Lado ${group.side}` : "Faixas"}</h3>
+                <h3>
+                  {group.side ? t.record.side(group.side) : t.record.tracks}
+                </h3>
                 <ol>
                   {group.tracks.map((track, trackIndex) => (
                     <li key={trackIndex} className={styles.track}>
@@ -249,11 +248,13 @@ export default function VinylDetails(props: VinylDetailsProps) {
 // Shown while a record loads, in the shape of the panel: the opened sleeve,
 // the title lines and the tracklist.
 export function VinylDetailsSkeleton(props: { notch?: string }) {
+  const { t } = useI18n();
+
   return (
     <article
       className={styles.container}
       role="status"
-      aria-label="Carregando disco"
+      aria-label={t.record.loading}
     >
       {props.notch && (
         <span

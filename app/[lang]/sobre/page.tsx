@@ -13,6 +13,7 @@ import {
   getProfile,
   getWishlist,
 } from "@/lib/discogs";
+import { getI18n } from "@/lib/i18n/server";
 import {
   getCollectionGrowth,
   getCollectionStats,
@@ -21,11 +22,14 @@ import {
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Sobre a coleção",
-  description:
-    "Números e curiosidades da minha coleção de discos: artistas, estilos, décadas e países.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+
+  return {
+    title: t.pages.about.title,
+    description: t.pages.about.description,
+  };
+}
 
 export default async function AboutPage() {
   const [collection, wishlist, profile, customFields, folders] =

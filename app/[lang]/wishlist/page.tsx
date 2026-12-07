@@ -5,17 +5,22 @@ import Library from "@/components/Library";
 import VinylList from "@/components/VinylList";
 
 import { getWishlist } from "@/lib/discogs";
+import { getI18n } from "@/lib/i18n/server";
 import { sortAlphabetically } from "@/lib/utils";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Lista de desejos",
-  description: "Os discos que ainda estou procurando.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+
+  return {
+    title: t.pages.wishlist.title,
+    description: t.pages.wishlist.description,
+  };
+}
 
 export default async function WishlistPage() {
-  const wishlist = await getWishlist();
+  const [wishlist, { t }] = await Promise.all([getWishlist(), getI18n()]);
   const list = sortAlphabetically(wishlist.wants);
 
   return (
@@ -23,8 +28,8 @@ export default async function WishlistPage() {
       <Library current="/wishlist">
         <VinylList
           list={list}
-          title="Lista de desejos"
-          subtitle={`${list.length} ${list.length === 1 ? "disco que ainda não está" : "discos que ainda não estão"} na coleção`}
+          title={t.pages.wishlist.title}
+          subtitle={t.pages.wishlist.subtitle(list.length)}
           randomHref="/wishlist/random"
         />
       </Library>

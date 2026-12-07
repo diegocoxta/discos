@@ -9,10 +9,13 @@ import {
   Sun,
 } from "lucide-react";
 
+import { useI18n } from "@/components/I18n";
+import LanguagePicker from "@/components/LanguagePicker";
+
 import styles from "./styles.module.css";
 
 // The theme, sidebar and layout state live as data attributes on <html>, set
-// before the first paint by the script in app/layout.tsx, so the icons are
+// before the first paint by the script in app/[lang]/layout.tsx, so the icons are
 // swapped with CSS and no state has to be hydrated.
 export function savePreference(key: string, value: string | null) {
   try {
@@ -58,13 +61,15 @@ function toggleSidebar() {
 }
 
 export function ThemeButton(props: { className?: string }) {
+  const { t } = useI18n();
+
   return (
     <button
       type="button"
       className={props.className ?? styles.button}
       onClick={toggleTheme}
-      aria-label="Alternar entre tema claro e escuro"
-      title="Alternar entre tema claro e escuro"
+      aria-label={t.window.theme}
+      title={t.window.theme}
     >
       <Moon aria-hidden className={styles.whenLight} />
       <Sun aria-hidden className={styles.whenDark} />
@@ -75,26 +80,29 @@ export function ThemeButton(props: { className?: string }) {
 // The top row of the desktop sidebar, where the Music app has the window
 // buttons. With the sidebar hidden, only its toggle stays, over the page.
 export default function WindowControls() {
+  const { t } = useI18n();
+
   return (
     <div className={styles.container}>
       <button
         type="button"
         className={styles.button}
         onClick={toggleSidebar}
-        aria-label="Mostrar ou ocultar a barra lateral"
-        title="Mostrar ou ocultar a barra lateral"
+        aria-label={t.window.sidebar}
+        title={t.window.sidebar}
       >
         <PanelLeftClose aria-hidden className={styles.whenSidebarShown} />
         <PanelLeftOpen aria-hidden className={styles.whenSidebarHidden} />
       </button>
       <span className={styles.spacer} />
+      <LanguagePicker className={`${styles.button} ${styles.extra}`} />
       <ThemeButton className={`${styles.button} ${styles.extra}`} />
       <button
         type="button"
         className={`${styles.button} ${styles.extra}`}
         onClick={toggleLayout}
-        aria-label="Alternar entre janela centralizada e largura total"
-        title="Alternar entre janela centralizada e largura total"
+        aria-label={t.window.layout}
+        title={t.window.layout}
       >
         <Maximize2 aria-hidden className={styles.whenContained} />
         <Minimize2 aria-hidden className={styles.whenFull} />

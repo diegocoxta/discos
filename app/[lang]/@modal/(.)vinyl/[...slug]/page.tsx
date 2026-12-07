@@ -1,6 +1,6 @@
 import Modal from "@/components/Modal";
 
-import VinylPage from "@/app/vinyl/[...slug]/page";
+import VinylPage from "@/app/[lang]/vinyl/[...slug]/page";
 
 interface VinylModalProps {
   params: {

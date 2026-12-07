@@ -1,5 +1,6 @@
 import slugify from "slugify";
 import { Field, Folder, Instance, Note, Profile, Release, Want } from "./types";
+import type { Dictionary } from "./i18n";
 
 // The folders created by the owner: Discogs always has "All" and
 // "Uncategorized", so they don't count.
@@ -25,8 +26,9 @@ export function searchSlug(term: string) {
   return slugify(term, { lower: true, strict: true });
 }
 
-export function formatDate(date: string) {
-  return new Date(date).toLocaleDateString("pt-BR", {
+// Month and year, in the language of the page (an Intl tag).
+export function formatDate(date: string, locale: string) {
+  return new Date(date).toLocaleDateString(locale, {
     timeZone: "UTC",
     month: "long",
     year: "numeric",
@@ -58,6 +60,7 @@ export function sortByAcquisition(
 export function groupByAcquisition<T extends Want | Instance>(
   releases: T[],
   now: Date,
+  labels: Dictionary["list"]["sections"],
 ): { title: string; records: T[] }[] {
   const groups = new Map<string, T[]>();
   const sorted = releases.toSorted(
@@ -73,12 +76,13 @@ export function groupByAcquisition<T extends Want | Instance>(
       date.getUTCMonth();
 
     let title;
-    if (Number.isNaN(monthsAgo)) title = "Sem data";
-    else if (monthsAgo <= 0) title = "Este mês";
-    else if (monthsAgo < 3) title = "Últimos 3 meses";
-    else if (monthsAgo < 6) title = "Últimos 6 meses";
-    else if (date.getUTCFullYear() === now.getUTCFullYear()) title = "Este ano";
-    else title = String(date.getUTCFullYear());
+    if (Number.isNaN(monthsAgo)) title = labels.undated;
+    else if (monthsAgo <= 0) title = labels.thisMonth;
+    else if (monthsAgo < 3) title = labels.last3Months;
+    else if (monthsAgo < 6) title = labels.last6Months;
+    else if (date.getUTCFullYear() === now.getUTCFullYear()) {
+      title = labels.thisYear;
+    } else title = String(date.getUTCFullYear());
 
     groups.set(title, [...(groups.get(title) ?? []), release]);
   }
@@ -231,15 +235,14 @@ function endSentence(text: string) {
 
 // The text on the about page and in the welcome banner: the Discogs bio,
 // so it changes without a deploy, or a hello with the name without one.
-export function getBio(profile?: Profile | null) {
+export function getBio(
+  profile: Profile | null | undefined,
+  hello: (name: string) => string,
+) {
   const bio = profile?.profile?.trim();
 
   if (bio) return endSentence(bio);
-  return profile?.name ? `Oi, eu sou ${profile.name}.` : "";
-}
-
-export function formatDecade(decade: number) {
-  return `Anos ${decade < 2000 ? decade % 100 : decade}`;
+  return profile?.name ? hello(profile.name) : "";
 }
 
 // Records acquired in each month and the running total, from the first

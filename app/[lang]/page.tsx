@@ -4,16 +4,18 @@ import VinylList from "@/components/VinylList";
 import Welcome from "@/components/Welcome";
 
 import { getCollection, getCustomFields, getProfile } from "@/lib/discogs";
+import { getI18n } from "@/lib/i18n/server";
 
 import { sortAlphabetically, sortByAcquisition } from "@/lib/utils";
 
 export const revalidate = 300;
 
 export default async function RootPage() {
-  const [collection, customFields, profile] = await Promise.all([
+  const [collection, customFields, profile, { t }] = await Promise.all([
     getCollection("0"),
     getCustomFields(),
     getProfile(),
+    getI18n(),
   ]);
 
   const customFieldDateId = customFields.fields.find(
@@ -29,8 +31,8 @@ export default async function RootPage() {
       <Library current="/">
         <VinylList
           list={listItems}
-          title="Coleção"
-          subtitle={`${listItems.length} ${listItems.length === 1 ? "disco" : "discos"} na coleção`}
+          title={t.pages.collection.title}
+          subtitle={t.pages.collection.subtitle(listItems.length)}
           banner={<Welcome profile={profile} />}
         />
       </Library>

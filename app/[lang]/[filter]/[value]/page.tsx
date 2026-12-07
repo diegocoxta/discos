@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import VinylList from "@/components/VinylList";
 
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
+import type { Dictionary } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n/server";
 import { Instance } from "@/lib/types";
 import {
   cleanName,
@@ -14,23 +16,23 @@ import {
 export const revalidate = 300;
 export const dynamicParams = true;
 
-const FOLDER_NAMES: Record<string, string> = {
-  all: "Na coleção",
-  uncategorized: "Sem categoria",
-};
-
 function getAcquisitionYear(record: Instance) {
   return String(new Date(record.date_added).getUTCFullYear());
 }
 
 // Artist and style pages only have the slug, so the name comes from a record.
-function getFilterName(record: Instance, filter: string, value: string) {
+function getFilterName(
+  record: Instance,
+  filter: string,
+  value: string,
+  t: Dictionary,
+) {
   if (filter === "acquired") {
-    return `Adquiridos em ${value}`;
+    return t.pages.filter.acquired(value);
   }
 
   if (filter === "released") {
-    return `Lançados em ${value}`;
+    return t.pages.filter.released(value);
   }
 
   if (filter === "artist") {
@@ -101,6 +103,12 @@ export default async function FilterPage(props: FilterPageProps) {
       ? folders.folders.find((item) => item.id.toString() === value)
       : undefined;
   const customFields = await getCustomFields();
+  const { t } = await getI18n();
+  // The folders Discogs always has, under a name in the page's language.
+  const folderNames: Record<string, string> = {
+    all: t.pages.filter.folderAll,
+    uncategorized: t.pages.filter.folderUncategorized,
+  };
 
   const customFieldDateId = customFields.fields.find(
     (field) => field.name === "Acquisition Date",
@@ -145,10 +153,10 @@ export default async function FilterPage(props: FilterPageProps) {
       list={list}
       title={
         folder
-          ? (FOLDER_NAMES[folder.name.toLowerCase()] ?? folder.name)
-          : getFilterName(list[0], filter, value)
+          ? (folderNames[folder.name.toLowerCase()] ?? folder.name)
+          : getFilterName(list[0], filter, value, t)
       }
-      subtitle={`${list.length} ${list.length === 1 ? "disco" : "discos"}`}
+      subtitle={t.records(list.length)}
       randomHref={folder ? `/random?folder=${folder.id}` : undefined}
     />
   );

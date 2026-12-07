@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
+import { getI18n } from "@/lib/i18n/server";
 import { Profile } from "@/lib/types";
 import { getBio } from "@/lib/utils";
 
@@ -10,7 +11,9 @@ interface IntroProps {
   profile?: Profile | null;
 }
 
-export default function Intro(props: IntroProps) {
+export default async function Intro(props: IntroProps) {
+  const { t } = await getI18n();
+
   return (
     <section className={styles.container}>
       {props.profile?.avatar_url && (
@@ -23,8 +26,8 @@ export default function Intro(props: IntroProps) {
         />
       )}
       <div className={styles.body}>
-        <h1 className={styles.title}>Minha Coleção de discos</h1>
-        <p className={styles.text}>{getBio(props.profile)}</p>
+        <h1 className={styles.title}>{t.about.title}</h1>
+        <p className={styles.text}>{getBio(props.profile, t.about.hello)}</p>
       </div>
       {props.profile?.uri && (
         <a
@@ -33,7 +36,7 @@ export default function Intro(props: IntroProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Me siga no Discogs
+          {t.about.follow}
           <ArrowUpRight aria-hidden />
         </a>
       )}

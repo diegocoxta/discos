@@ -4,6 +4,7 @@ import { Menu, UserRound } from "lucide-react";
 
 import Filters, { FILTERS_SHEET_ID } from "@/components/Filters";
 import Header from "@/components/Header";
+import LanguagePicker from "@/components/LanguagePicker";
 import Sheet from "@/components/Sheet";
 import WindowControls, { ThemeButton } from "@/components/WindowControls";
 
@@ -14,6 +15,7 @@ import {
   getProfile,
   getWishlist,
 } from "@/lib/discogs";
+import { getI18n } from "@/lib/i18n/server";
 import { getSidebarGroups, sortByAcquisition } from "@/lib/utils";
 
 import styles from "./styles.module.css";
@@ -41,11 +43,12 @@ async function getGroups() {
 export default async function Library(
   props: React.PropsWithChildren<LibraryProps>,
 ) {
-  const [folders, groups, wishlist, profile] = await Promise.all([
+  const [folders, groups, wishlist, profile, { t }] = await Promise.all([
     getFolders(),
     getGroups(),
     getWishlist(),
     getProfile(),
+    getI18n(),
   ]);
   const isAbout = props.current === "/sobre";
 
@@ -77,19 +80,20 @@ export default async function Library(
                 type="button"
                 className={styles.menuButton}
                 popoverTarget={FILTERS_SHEET_ID}
-                aria-label="Navegar pela coleção"
+                aria-label={t.nav.browse}
               >
                 <Menu aria-hidden />
               </button>
               <h2>
                 <Link href="/">discos.</Link>
               </h2>
+              <LanguagePicker className={styles.titleButton} />
               <ThemeButton className={styles.titleButton} />
-              <Link href="/sobre" aria-label={profile?.name || "Sobre"}>
+              <Link href="/sobre" aria-label={profile?.name || t.nav.about}>
                 {avatar}
               </Link>
             </div>
-            <Sheet id={FILTERS_SHEET_ID} label="Navegar pela coleção">
+            <Sheet id={FILTERS_SHEET_ID} label={t.nav.browse}>
               <Filters
                 folders={folders.folders}
                 current={props.current}
@@ -104,7 +108,9 @@ export default async function Library(
                 aria-current={isAbout ? "page" : undefined}
               >
                 {avatar}
-                <span className={styles.name}>{profile?.name || "Sobre"}</span>
+                <span className={styles.name}>
+                  {profile?.name || t.nav.about}
+                </span>
               </Link>
             </div>
           </div>

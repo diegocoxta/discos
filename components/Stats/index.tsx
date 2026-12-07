@@ -3,8 +3,9 @@ import Link from "next/link";
 import GrowthChart, { type GrowthPoint } from "@/components/GrowthChart";
 import WorldMap, { getCountries } from "@/components/WorldMap";
 
+import { getI18n } from "@/lib/i18n/server";
 import { Folder } from "@/lib/types";
-import { formatDecade, slug } from "@/lib/utils";
+import { slug } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -70,22 +71,21 @@ function Ranking(props: {
   );
 }
 
-export default function Stats(props: StatsProps) {
+export default async function Stats(props: StatsProps) {
+  const { t } = await getI18n();
   const summary = [
-    { label: "Discos na Coleção", value: props.total },
-    { label: "Artistas diferentes", value: props.artistCount },
-    { label: "Na lista de desejos", value: props.wishlistCount },
+    { label: t.stats.total, value: props.total },
+    { label: t.stats.artists, value: props.artistCount },
+    { label: t.stats.wishlist, value: props.wishlistCount },
     ...(props.topDecade
       ? [
           {
-            label: "Década favorita",
-            value: formatDecade(props.topDecade.decade),
+            label: t.stats.favoriteDecade,
+            value: t.stats.decade(props.topDecade.decade),
           },
         ]
       : []),
-    ...(props.since
-      ? [{ label: "Colecionando desde", value: props.since }]
-      : []),
+    ...(props.since ? [{ label: t.stats.since, value: props.since }] : []),
   ];
 
   const topDecadeCount = props.topDecade?.count ?? 1;
@@ -103,7 +103,7 @@ export default function Stats(props: StatsProps) {
     <div className={styles.container}>
       <div className={styles.sections}>
         <section className={styles.section}>
-          <h2 className={styles.heading}>Resumo</h2>
+          <h2 className={styles.heading}>{t.stats.summary}</h2>
           <dl className={styles.summary}>
             {summary.map((item) => (
               <div key={item.label} className={styles.row}>
@@ -116,7 +116,7 @@ export default function Stats(props: StatsProps) {
 
         {props.growth.length > 1 && (
           <section className={styles.section}>
-            <h2 className={styles.heading}>Crescimento</h2>
+            <h2 className={styles.heading}>{t.stats.growth}</h2>
             <div className={styles.chart}>
               <GrowthChart points={props.growth} />
             </div>
@@ -126,10 +126,8 @@ export default function Stats(props: StatsProps) {
         {props.topStyles.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
             <div className={styles.headingRow}>
-              <h2 className={styles.heading}>Estilos</h2>
-              <span className={styles.note}>
-                um disco pode ter mais de um estilo
-              </span>
+              <h2 className={styles.heading}>{t.stats.styles}</h2>
+              <span className={styles.note}>{t.stats.stylesNote}</span>
             </div>
             <div className={styles.bar} aria-hidden>
               {props.topStyles.map((style, index) => (
@@ -152,20 +150,18 @@ export default function Stats(props: StatsProps) {
 
         {props.topDecade && (
           <section className={styles.section}>
-            <h2 className={styles.heading}>Décadas</h2>
+            <h2 className={styles.heading}>{t.stats.decades}</h2>
             <div className={styles.decadeCard}>
               <div className={styles.decadeHighlight}>
-                <span className={styles.decadeLabel}>
-                  Década com mais discos
-                </span>
+                <span className={styles.decadeLabel}>{t.stats.topDecade}</span>
                 <strong className={styles.decadeName}>
-                  {formatDecade(props.topDecade.decade)}
+                  {t.stats.decade(props.topDecade.decade)}
                 </strong>
                 <span className={styles.decadeShare}>
-                  {props.topDecade.count}{" "}
-                  {props.topDecade.count === 1 ? "disco" : "discos"} ·{" "}
-                  {Math.round((props.topDecade.count / props.total) * 100)}% da
-                  coleção
+                  {t.stats.decadeShare(
+                    props.topDecade.count,
+                    Math.round((props.topDecade.count / props.total) * 100),
+                  )}
                 </span>
               </div>
               <ol className={styles.decades}>
@@ -177,7 +173,7 @@ export default function Stats(props: StatsProps) {
                         ? styles.top
                         : undefined
                     }
-                    aria-label={`${formatDecade(decade)}: ${count} ${count === 1 ? "disco" : "discos"}`}
+                    aria-label={`${t.stats.decade(decade)}: ${t.records(count)}`}
                   >
                     <span className={styles.columnArea} aria-hidden>
                       <span
@@ -202,9 +198,9 @@ export default function Stats(props: StatsProps) {
         {props.topArtists.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
             <div className={styles.headingRow}>
-              <h2 className={styles.heading}>Artistas</h2>
+              <h2 className={styles.heading}>{t.stats.artistsTitle}</h2>
               <span className={styles.note}>
-                de {props.artistCount} artistas
+                {t.stats.artistsNote(props.artistCount)}
               </span>
             </div>
             <div className={styles.bar} aria-hidden>
@@ -233,10 +229,9 @@ export default function Stats(props: StatsProps) {
         {countries.length > 0 && (
           <section className={styles.section}>
             <div className={styles.headingRow}>
-              <h2 className={styles.heading}>Países</h2>
+              <h2 className={styles.heading}>{t.stats.countries}</h2>
               <span className={styles.note}>
-                {countries.length} {countries.length === 1 ? "país" : "países"}{" "}
-                · {countryRecords} {countryRecords === 1 ? "disco" : "discos"}
+                {t.stats.countriesNote(countries.length, countryRecords)}
               </span>
             </div>
             <WorldMap countries={countries} />
