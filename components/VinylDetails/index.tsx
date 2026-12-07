@@ -49,7 +49,20 @@ function getStoreLinks(release: ReleaseDetails) {
 
   const googleQuery = new URLSearchParams({ q: `${term} vinil` });
 
+  // Every vinyl pressing of the album, as the wishlist holds just one of
+  // them; the release itself when it has no master.
+  const discogsHref = release.master_id
+    ? `https://www.discogs.com/sell/list?${new URLSearchParams({
+        master_id: String(release.master_id),
+        format: "Vinyl",
+      })}`
+    : `https://www.discogs.com/sell/release/${release.id}`;
+
   return [
+    {
+      name: "Discogs Marketplace",
+      href: discogsHref,
+    },
     {
       name: "Google",
       href: `https://www.google.com/search?${googleQuery}`,
