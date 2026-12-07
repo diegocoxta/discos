@@ -229,23 +229,13 @@ function endSentence(text: string) {
   return /[.!?…]$/.test(text) ? text : `${text}.`;
 }
 
-// The text about the collection, the same on the about page and in the
-// welcome banner: the Discogs bio (or a hello with the name), then what the
-// collection is. The numbers are in the stats.
-export function describeCollection(profile?: Profile | null) {
+// The text on the about page and in the welcome banner: the Discogs bio,
+// so it changes without a deploy, or a hello with the name without one.
+export function getBio(profile?: Profile | null) {
   const bio = profile?.profile?.trim();
-  const greeting = bio
-    ? endSentence(bio)
-    : profile?.name
-      ? `Oi, eu sou ${profile.name}.`
-      : "";
 
-  return [
-    greeting,
-    "Esta é a minha coleção pessoal de vinis: cada disco aqui mora de verdade na minha estante e está catalogado no Discogs.",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  if (bio) return endSentence(bio);
+  return profile?.name ? `Oi, eu sou ${profile.name}.` : "";
 }
 
 export function formatDecade(decade: number) {

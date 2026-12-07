@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
 import { Profile } from "@/lib/types";
-import { describeCollection } from "@/lib/utils";
+import { getBio } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -24,7 +24,7 @@ export default function Intro(props: IntroProps) {
       )}
       <div className={styles.body}>
         <h1 className={styles.title}>Minha Coleção de discos</h1>
-        <p className={styles.text}>{describeCollection(props.profile)}</p>
+        <p className={styles.text}>{getBio(props.profile)}</p>
       </div>
       {props.profile?.uri && (
         <a

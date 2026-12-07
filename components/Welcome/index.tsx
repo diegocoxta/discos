@@ -7,7 +7,7 @@ import { ArrowRight, X } from "lucide-react";
 import { savePreference } from "@/components/WindowControls";
 
 import { Profile } from "@/lib/types";
-import { describeCollection } from "@/lib/utils";
+import { getBio } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -34,7 +34,7 @@ export default function Welcome(props: { profile?: Profile | null }) {
       )}
       <div className={styles.body}>
         <h2 className={styles.title}>Boas-vindas à minha coleção</h2>
-        <p className={styles.text}>{describeCollection(props.profile)}</p>
+        <p className={styles.text}>{getBio(props.profile)}</p>
         <Link href="/sobre" className={styles.more}>
           Sobre a coleção
           <ArrowRight aria-hidden />
