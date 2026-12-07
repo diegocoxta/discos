@@ -8,7 +8,7 @@ import {
   Clock,
   Disc3,
   Folder as FolderIcon,
-  Heart,
+  Gift,
   LoaderCircle,
   MicVocal,
 } from "lucide-react";
@@ -95,7 +95,7 @@ export default function Filters(props: FiltersProps) {
       href: "/wishlist",
       name: t.nav.wishlist,
       count: props.wishlistCount,
-      icon: Heart,
+      icon: Gift,
     },
     ...getCustomFolders(props.folders).map((folder) => ({
       href: `/folder/${folder.id}`,

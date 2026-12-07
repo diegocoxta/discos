@@ -3,7 +3,7 @@
 import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Heart, LibraryBig, Search, X } from "lucide-react";
+import { Gift, LibraryBig, Search, X } from "lucide-react";
 
 import { useI18n, useLocalPathname } from "@/components/I18n";
 
@@ -141,7 +141,7 @@ export default function Header() {
     {
       href: "/wishlist",
       label: t.tabs.wishlist,
-      icon: Heart,
+      icon: Gift,
       active: isWishlist,
     },
   ];
