@@ -81,7 +81,9 @@ export default async function Library(
               >
                 <Menu aria-hidden />
               </button>
-              <h2>discos.</h2>
+              <h2>
+                <Link href="/">discos.</Link>
+              </h2>
               <ThemeButton className={styles.titleButton} />
               <Link href="/sobre" aria-label={profile?.name || "Sobre"}>
                 {avatar}
