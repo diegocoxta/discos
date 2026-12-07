@@ -59,20 +59,13 @@
   }
 }
 
-/* The Library tab's large title on phones, with the profile picture on the
-   right, as in the Music app. */
-.largeTitle {
+/* The top row on phones: the menu on the left, the toggles and the profile
+   picture on the right, as in the Music app. */
+.topBar {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 4px;
-
-  h2 {
-    flex: 1;
-    font-size: var(--font-large-title);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
 
   .avatar {
     width: 36px;
@@ -92,7 +85,7 @@
   height: 36px;
   /* Lines the icon up with the page's left edge. */
   margin-left: -6px;
-  margin-right: -4px;
+  margin-right: auto;
   border: 0;
   border-radius: 50%;
   background: none;

@@ -14,7 +14,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 ## Features
 
 - **Collection and wishlist**, read live from the Discogs API and cached for 5 minutes.
-- **Apple Music-style layout:** a sidebar on desktop; on phones, a large title, a bottom sheet with the filters and a floating tab bar.
+- **Apple Music-style layout:** a sidebar on desktop; on phones, a top row of buttons, a bottom sheet with the filters and a floating tab bar.
 - **Grid or list view**, remembered in the browser like the light/dark theme.
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.

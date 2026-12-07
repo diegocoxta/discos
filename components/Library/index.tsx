@@ -68,14 +68,14 @@ export default async function Library(
     <>
       <Header />
       <div className={styles.container}>
-        {/* On phones only the large title shows, as the top of the Library
-            tab of the Music app. */}
+        {/* On phones only the top bar shows, with the buttons of the
+            sidebar. */}
         <aside className={styles.sidebar}>
           <div className={styles.sidebarContent}>
             {/* First, as it stays when the sidebar is hidden (see the
                 styles). */}
             <WindowControls />
-            <div className={styles.largeTitle}>
+            <div className={styles.topBar}>
               <button
                 type="button"
                 className={styles.menuButton}
@@ -84,9 +84,6 @@ export default async function Library(
               >
                 <Menu aria-hidden />
               </button>
-              <h2>
-                <Link href="/">discos.</Link>
-              </h2>
               <LanguagePicker className={styles.titleButton} />
               <ThemeButton className={styles.titleButton} />
               <Link href="/about" aria-label={profile?.name || t.nav.about}>
