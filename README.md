@@ -1,6 +1,6 @@
 # discos.
 
-A personal vinyl collection site powered by your [Discogs](https://www.discogs.com) account. It shows your collection and wishlist as a browsable shelf, with search, folders, a detail page for each record, and a "random record" button.
+A personal vinyl collection site powered by your [Discogs](https://www.discogs.com) account. It shows your collection and wishlist as a browsable shelf in an interface modeled on Apple Music, with search, folders, a detail page for each record, stats, and a "random record" button.
 
 Live at [discos.diegocoxta.com](https://discos.diegocoxta.com).
 
@@ -14,13 +14,18 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 ## Features
 
 - **Collection and wishlist**, read live from the Discogs API and cached for 5 minutes.
+- **Apple Music-style layout:** a sidebar on desktop; on phones, a large title, a bottom sheet with the filters and a floating tab bar.
+- **Grid or list view**, remembered in the browser like the light/dark theme.
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
-- **Record details** in a modal (or a full page when opened directly): tracklist, styles, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
+- **Recently added** (`/recentes`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year).
+- **Record details** in a modal (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
 - **Random record** at `/random` (optionally `/random?folder=ID`) and `/wishlist/random`. Handy as a QR code taped to your turntable.
-- **Stats page** (`/sobre`) with your top artists, styles and favorite decade.
-- Profile name, avatar and bio come from your Discogs profile.
+- **About page** (`/sobre`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
+- **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed.
+- **Installable** on the iPhone home screen, where it opens full screen like an app.
+- Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
 The interface is written in Brazilian Portuguese. There is no i18n layer, so strings live in the components.
 
@@ -54,17 +59,47 @@ yarn dev
 
 ## Using your Discogs data
 
-The site reads these custom fields from your Discogs collection, matched by exact name. Create them under _Collection → Edit fields_ in Discogs and mark them as public to show them on the detail page:
+### Custom fields
 
-| Field              | Used for                                                         |
-| ------------------ | ---------------------------------------------------------------- |
-| `Acquisition Date` | Sorting the collection and the "acquired on" date on each card.  |
-| `Color`            | Tinting the sleeve and vinyl in the record's color (a hex code). |
-| `Story`            | A short personal note, shown as a quote on the detail page.      |
+The site reads custom fields from your Discogs collection to add details Discogs doesn't track. Create them under _Collection → Edit fields_ in Discogs, then fill them in on each record in your collection. Names are matched exactly and in English, so renaming a field in Discogs turns its feature off. None is required: without them, everything still works, just with less detail.
 
-Other public fields (for example `Acquisition Location`, `Sleeve Condition` and `Media Condition`) are listed as they are. Without these fields, everything still works, just with less detail.
+| Field              | Type     | Format             | Example                              |
+| ------------------ | -------- | ------------------ | ------------------------------------ |
+| `Acquisition Date` | Textarea | Date, `YYYY-MM-DD` | `2025-03-14`                         |
+| `Color`            | Textarea | Hex color          | `#DEB5B9`                            |
+| `Story`            | Textarea | Free text          | `Presente do meu pai.`               |
+| `Streaming`        | Textarea | URL of the album   | `https://music.apple.com/br/album/…` |
 
-Notes on wishlist items show up on the wishlist cards.
+#### `Acquisition Date`
+
+When you got the record. It drives every date in the collection: sorting by acquisition, the _Ano de aquisição_ group in the sidebar (`/acquired/2025`), the sections of _Adicionados recentemente_ (`/recentes`), the growth chart and the "Colecionando desde" year on `/sobre`. When the field is public, the detail panel also shows it as month and year. Records without it fall back to the date they were added to Discogs, which is fine for records added the day you bought them.
+
+Use `YYYY-MM-DD`. It's read as a calendar date in UTC, so it never shifts by a day; other formats, such as `14/03/2025`, aren't understood and leave the record out of the date features.
+
+#### `Color`
+
+The color of the vinyl, as a hex code. It tints the record that slides out of the sleeve and the detail panel. Leave it empty for black vinyl. Any CSS color works, but hex is the safest.
+
+#### `Story`
+
+A short personal note about the record: where you found it, who gave it to you, why it matters. Shown as a quote on the detail page.
+
+#### `Streaming`
+
+A link to the album on a streaming service, behind the _Ouvir_ button on the detail page. The button names the service for Apple Music, Spotify, YouTube Music, Tidal and Deezer, and says "streaming" for any other site. Without a valid URL, the button is hidden.
+
+#### Visibility and other fields
+
+The site reads your collection with your own token, so these four fields work whether they are public or private in Discogs. Visibility only matters for the list of details on the detail page: every **public** field is listed there, except `Story` and `Streaming`, which have their own places. `Color`, `Acquisition Date`, `Acquisition Location`, `Sleeve Condition` and `Media Condition` get Portuguese labels; any other field is listed under its own name.
+
+### Wishlist
+
+Wishlist items have no custom fields. Their notes show up on the wishlist cards, and the first URL in the notes becomes the _Ouvir_ button.
+
+### Profile and folders
+
+- **Bio:** shown in the welcome banner and at the top of `/sobre`. Write it under _Settings → Profile_ on Discogs. Without one, the site says hello with your name.
+- **Country folders:** folders named after a country, in Portuguese or English (`Argentina`, `Brasil`, `United States`), fill the world map on `/sobre`. Other folders are left out, and without any the section is hidden.
 
 ## Scripts
 
@@ -81,9 +116,19 @@ The build fetches data from Discogs to pre-render folders, artists and styles, s
 
 The project is a standard Next.js app and runs on [Vercel](https://vercel.com) without extra setup. Set the environment variables above in your project settings. To refresh data right after you change something in Discogs, open `/rebuild?token=YOUR_REBUILD_TOKEN`.
 
+### Making it yours
+
+Everything about the collection comes from the environment variables and your Discogs account. A few things in the repository still point to the original project, so change them in your fork:
+
+- `repository.url` in [package.json](package.json): the "Código-fonte no GitHub" link at the end of `/sobre`.
+- `assignees` in [.github/dependabot.yml](.github/dependabot.yml): who Dependabot pull requests are assigned to.
+- The live link at the top of this README.
+
+The store links on wishlist records (Mercado Livre Brazil and Argentina, Amazon Brazil and US, and a Google search) are set in [components/VinylDetails/index.tsx](components/VinylDetails/index.tsx). Swap them for stores where you live.
+
 ## Tech stack
 
-[Next.js](https://nextjs.org) (App Router) with React 19 and the React Compiler, TypeScript, CSS Modules, [Fuse.js](https://www.fusejs.io) for search and [lucide-react](https://lucide.dev) for icons.
+[Next.js](https://nextjs.org) (App Router) with React 19 and the React Compiler, TypeScript, CSS Modules, [Fuse.js](https://www.fusejs.io) for search, [lucide-react](https://lucide.dev) for icons, and [d3-geo](https://d3js.org/d3-geo) with [world-atlas](https://github.com/topojson/world-atlas) for the map, drawn on the server.
 
 ## Contributing
 
