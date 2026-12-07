@@ -175,12 +175,12 @@ export default function VinylDetails(props: VinylDetailsProps) {
                 rel="noopener noreferrer"
                 className={styles.secondary}
               >
-                Discogs
+                {t.record.discogs}
               </a>
               {props.showStores && (
                 <details className={styles.buy}>
                   <summary className={styles.primary}>
-                    {t.record.buy}
+                    {t.record.find}
                     <ChevronDown size={12} aria-hidden />
                   </summary>
                   <ul className={styles.menu}>
