@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import VinylList from "@/components/VinylList";
@@ -136,6 +137,17 @@ async function getFilteredList(filter: string, value: string) {
       : getFilterName(list[0], filter, value, t),
     subtitle: t.records(list.length),
   };
+}
+
+export async function generateMetadata(
+  props: FilterPageProps,
+): Promise<Metadata> {
+  const { value, filter } = await props.params;
+  if (!FILTERS.includes(filter)) return {};
+
+  const filtered = await getFilteredList(filter, value);
+
+  return filtered ? { title: filtered.title } : {};
 }
 
 export default async function FilterPage(props: FilterPageProps) {
