@@ -6,7 +6,10 @@ import { createVinylLink } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const { wants } = await getWishlist();
+  const wants = await getWishlist().then(
+    (wishlist) => wishlist.wants,
+    () => [],
+  );
 
   if (wants.length === 0) {
     redirect("/wishlist");

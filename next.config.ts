@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
       { source: "/sobre", destination: "/about", permanent: true },
       { source: "/acerca", destination: "/about", permanent: true },
       {
+        source: "/wishlist/random",
+        destination: "/random/wishlist",
+        permanent: true,
+      },
+      {
         source: "/favicon.ico",
         destination: "/images/icon/32",
         permanent: false,
