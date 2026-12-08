@@ -32,8 +32,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything but Next's own files and the route handlers outside
-    // app/[lang].
-    "/((?!_next/|random|wishlist/random|rebuild).*)",
+    // Everything but Next's own files and the routes outside app/[lang]:
+    // the random record, the cache purge and the icons.
+    "/((?!_next/|random|wishlist/random|rebuild|icon/|apple-icon|maskable-icon).*)",
   ],
 };
