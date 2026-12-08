@@ -122,6 +122,11 @@ const en = {
   unavailableDescription:
     "The records come from Discogs, which is down or busy right now. Try again in a minute.",
   retry: "Try again",
+
+  notFoundTitle: "Page not found",
+  notFoundDescription:
+    "This address doesn't exist, or the record has left the collection.",
+  notFoundLink: "See the collection",
 };
 
 export type Dictionary = typeof en;

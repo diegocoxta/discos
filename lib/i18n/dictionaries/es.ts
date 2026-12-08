@@ -124,6 +124,11 @@ const es: Dictionary = {
   unavailableDescription:
     "Los discos vienen de Discogs, que está caído o saturado ahora. Vuelve a intentarlo en un minuto.",
   retry: "Reintentar",
+
+  notFoundTitle: "Página no encontrada",
+  notFoundDescription:
+    "Esta dirección no existe, o el disco salió de la colección.",
+  notFoundLink: "Ver la colección",
 };
 
 export default es;
