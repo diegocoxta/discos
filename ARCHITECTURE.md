@@ -45,7 +45,7 @@ Discogs allows about 60 authenticated requests per minute, and a 429 during a bu
 - **Server components** call `getI18n()` from [`lib/i18n/server.ts`](lib/i18n/server.ts), which reads `next/root-params`.
 - **Client components** call `useI18n()` from [`components/I18n`](components/I18n/index.tsx). They use its `useLocalPathname()` instead of `usePathname()`, which may include the locale.
 - **Dates and country names** go through `Intl` with `intl` (`pt-BR` for `pt`).
-- **What isn't translated.** Discogs data (bio, folder names) is shown as written, and so are `APP_NAME`, `APP_DESCRIPTION` and the manifest.
+- **What isn't translated.** Discogs data (bio, folder names) is shown as written, and so are `APP_NAME` and the manifest.
 - **Country folders** are the exception to Discogs data. A folder whose name starts with a flag emoji (`🇧🇷 Brasil`, read by `getFolderCountry` in [`lib/utils.ts`](lib/utils.ts)) shows the flag and the country's name in the visitor's language (`getFolderName`). Only those folders fill the world map.
 
 ## Routes

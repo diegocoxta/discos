@@ -11,7 +11,7 @@ export async function GET(
 ) {
   const { lang, slug } = await props.params;
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
-  const record = await getRecordImage(slug);
+  const record = await getRecordImage(slug, locale);
 
   if (!record) {
     const fallback = NextResponse.redirect(

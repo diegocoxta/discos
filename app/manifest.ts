@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 
-import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand/app";
+import { APP_NAME } from "@/lib/brand/app";
+import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_NAME,
     short_name: APP_NAME,
-    description: APP_DESCRIPTION,
+    description: getDictionary(DEFAULT_LOCALE).appDescription,
     lang: "en",
     start_url: "/",
     display: "standalone",

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { getCollection, getCustomFields, getProfile } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
-import { APP_DESCRIPTION } from "@/lib/brand/app";
 import {
   loadFonts,
   loadImage,
@@ -52,7 +51,7 @@ export async function GET(
 
   return new ImageResponse(
     <SiteShareImage
-      subtitle={APP_DESCRIPTION}
+      subtitle={t.appDescription}
       count={t.records(releases.length)}
       avatar={avatar}
       covers={covers.filter((cover): cover is string => cover !== undefined)}

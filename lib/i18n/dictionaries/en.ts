@@ -1,4 +1,5 @@
 const en = {
+  appDescription: "A vinyl record collection",
   records: (count: number) => `${count} ${count === 1 ? "record" : "records"}`,
   close: "Close",
 

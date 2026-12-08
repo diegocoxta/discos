@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 
 import { findRecord } from "@/lib/discogs";
+import { getDictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/config";
 import { cleanName, isCollectionSlug, mergeNoteData } from "@/lib/utils";
 
-import { APP_DESCRIPTION } from "./app";
 import { loadFonts, loadImage, type RecordImageProps } from "./images";
 
-export async function getRecordImage(slug: string[]) {
+export async function getRecordImage(slug: string[], locale: Locale) {
   const [id, instanceid] = slug;
   const found = await findRecord(
     id,
@@ -37,7 +38,7 @@ export async function getRecordImage(slug: string[]) {
     meta: [record.year || null, record.styles?.slice(0, 2).join(", ")]
       .filter(Boolean)
       .join(" · "),
-    footer: APP_DESCRIPTION,
+    footer: getDictionary(locale).appDescription,
     cover,
     color,
   };

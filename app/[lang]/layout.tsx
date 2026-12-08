@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { I18nProvider } from "@/components/I18n";
 
 import { ICON_SIZES } from "@/lib/brand/icon";
-import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand/app";
+import { APP_NAME } from "@/lib/brand/app";
 import { SPLASH_SCREENS } from "@/lib/brand/splash";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
@@ -16,9 +16,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale, intl } = await getI18n();
+  const { locale, t, intl } = await getI18n();
   const title = APP_NAME;
-  const description = APP_DESCRIPTION;
+  const description = t.appDescription;
 
   return {
     metadataBase: process.env.SITE_URL

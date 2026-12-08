@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import VinylDetails from "@/components/VinylDetails";
 
-import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand/app";
+import { APP_NAME } from "@/lib/brand/app";
 import { findRecord, getTracklist } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
 import { cleanName, isCollectionSlug } from "@/lib/utils";
@@ -26,7 +26,7 @@ export async function generateMetadata(
   props: VinylPageProps,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const [found, { locale, intl }] = await Promise.all([
+  const [found, { locale, t, intl }] = await Promise.all([
     findRecord(...getIds(slug)),
     getI18n(),
   ]);
@@ -43,7 +43,7 @@ export async function generateMetadata(
       siteName: APP_NAME,
       type: "website",
       locale: intl.replace("-", "_"),
-      description: APP_DESCRIPTION,
+      description: t.appDescription,
       images: [
         {
           url: `/${locale}/images/share/vinyl/${slug.map(encodeURIComponent).join("/")}`,
