@@ -13,19 +13,19 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 
 ## Features
 
-- **Collection and wishlist**, read live from the Discogs API and cached for 15 minutes.
-- **Apple Music-style layout:** a sidebar on desktop; on phones, a top row of buttons, a bottom sheet with the filters and a floating tab bar.
-- **Grid or list view**, remembered in the browser like the light/dark theme.
+- **Collection and wishlist**, read from the Discogs API. Changes on Discogs show up within 15 minutes.
+- **Apple Music-style layout:** a sidebar on desktop; on phones, a menu button beside each title, a bottom sheet with the filters and a floating tab bar.
+- **Grid or list view**, remembered in the browser like the light/dark theme (which follows the system until you pick one).
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
 - **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year).
-- **Record details** in a modal (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
+- **Record details** in a panel inside the list (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
 - **Random record** at `/random` (optionally `/random?folder=ID`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
 - **About page** (`/about`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
 - **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed.
 - **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon and launch screen.
-- **Share images** for the site (your newest covers) and for each record (its cover, with the vinyl in the record's `Color`), in the visitor's language. Each record also has an Instagram story image: swap `/vinyl/` in its address for `/images/story/vinyl/` (in the visitor's language, or pick one with `/pt/images/story/vinyl/`, `en` or `es`).
+- **Sharing:** each record has a share menu with its link and an Instagram story image. Links shared elsewhere show a preview image of the site (your newest covers) or of the record (its cover, with the vinyl in the record's `Color`), in the visitor's language.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
 The interface is in English, Portuguese and Spanish. The language comes from the browser (English when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.
@@ -47,7 +47,7 @@ Fill in `.env`:
 | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `DISCOGS_USERNAME` | yes      | The Discogs user whose collection and wishlist are shown. Must be public.                                                            |
 | `DISCOGS_TOKEN`    | yes      | A personal access token, generated at [discogs.com/settings/developers](https://www.discogs.com/settings/developers).                |
-| `SITE_URL`         | no       | Public URL of the site, used for absolute links in share previews.                                                                   |
+| `SITE_URL`         | no       | Public URL of the site, used for absolute links in share previews and shown on the share images.                                     |
 | `APP_NAME`         | no       | Name of the site in titles, share images, the launch screen and the installed app. Defaults to `discos.`.                            |
 | `APP_DESCRIPTION`  | no       | Description of the site in search engines, share images and previews and the installed app. Defaults to `A vinyl record collection`. |
 | `DISCOGS_API_URL`  | no       | Another address for the Discogs API, to test against a local mock without spending the rate limit.                                   |
@@ -102,7 +102,7 @@ Wishlist items have no custom fields. Their notes show up on the wishlist cards,
 ### Profile and folders
 
 - **Bio:** shown in the welcome banner and at the top of `/about`. Write it under _Settings → Profile_ on Discogs. It appears as written in every language. Without one, the site says hello with your name.
-- **Country folders:** folders named after a country, in English, Portuguese or Spanish (`Argentina`, `Brasil`, `Estados Unidos`), fill the world map on `/about`. Other folders are left out, and without any the section is hidden.
+- **Country folders:** start a folder's name with the country's flag emoji (`🇧🇷 Brasil`, `🇦🇷 Argentina`) to mark it as a country. It then shows the flag in the sidebar, takes the country's name in the visitor's language and fills the world map on `/about`. Folders without a flag stay as they are and are left off the map; without any country folder the section is hidden.
 
 ## Scripts
 
@@ -113,11 +113,11 @@ Wishlist items have no custom fields. Their notes show up on the wishlist cards,
 | `yarn start` | Serve the production build. |
 | `yarn lint`  | ESLint.                     |
 
-The build fetches data from Discogs to pre-render folders, artists and styles, so `DISCOGS_USERNAME` and `DISCOGS_TOKEN` must be set at build time too. Discogs limits authenticated requests to about 60 per minute. If Discogs fails during a build (a 429 when it hits the limit, or an outage), the build fails and the previous deploy stays up; run it again a minute later. On the live site a failed refresh keeps the last good version of each page.
+The build fetches data from Discogs, so `DISCOGS_USERNAME` and `DISCOGS_TOKEN` must be set at build time too. If Discogs fails during a build (it allows about 60 requests per minute), the build fails and the previous deploy stays up: run it again a minute later.
 
 ## Deploying
 
-The project is a standard Next.js app and runs on [Vercel](https://vercel.com) without extra setup. Set the environment variables above in your project settings. Changes in Discogs show up within 15 minutes.
+The project is a standard Next.js app and runs on [Vercel](https://vercel.com) without extra setup. Set the environment variables above in your project settings. Set `SITE_URL` too, so share previews and the sitemap get absolute links.
 
 ### Making it yours
 
@@ -129,10 +129,6 @@ Everything about the collection comes from the environment variables and your Di
 
 The store links on wishlist records (Mercado Livre Brazil and Argentina, Amazon Brazil and US, and a Google search) are set in [components/VinylDetails/index.tsx](components/VinylDetails/index.tsx). Swap them for stores where you live.
 
-## Tech stack
-
-[Next.js](https://nextjs.org) (App Router) with React 19 and the React Compiler, TypeScript, CSS Modules, [Fuse.js](https://www.fusejs.io) for search, [lucide-react](https://lucide.dev) for icons, and [d3-geo](https://d3js.org/d3-geo) with [world-atlas](https://github.com/topojson/world-atlas) for the map, drawn on the server.
-
 ## Contributing
 
 Issues and pull requests are welcome. This is a personal project, so I may decline changes that don't fit how I use it. Before opening a PR:
@@ -141,7 +137,15 @@ Issues and pull requests are welcome. This is a personal project, so I may decli
 - Use [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope): subject`).
 - Keep diffs small and match the style of the surrounding code.
 
-See [AGENTS.md](AGENTS.md) for an overview of how the code is organized.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is organized.
+
+## Credits
+
+- Record data and cover images from the [Discogs API](https://www.discogs.com/developers).
+- Built with [Next.js](https://nextjs.org), React and TypeScript.
+- Search by [Fuse.js](https://www.fusejs.io), icons by [Lucide](https://lucide.dev), and the world map drawn with [d3-geo](https://d3js.org/d3-geo) and [world-atlas](https://github.com/topojson/world-atlas).
+- Text in the share images set in [Geist](https://vercel.com/font), under the SIL Open Font License.
+- The interface is modeled on Apple Music.
 
 ## Disclaimer
 

@@ -1,0 +1,181 @@
+# Architecture
+
+How the code is organized and why. [README.md](README.md) covers what the site does and how to set it up. [AGENTS.md](AGENTS.md) has the rules for working on it.
+
+## Overview
+
+A read-only site over one person's [Discogs](https://www.discogs.com) account. There is no database and no auth. It is a Next.js App Router app: every page is rendered on the server from Discogs data and revalidated every 15 minutes. The UI is in English, Portuguese and Spanish.
+
+## Data layer
+
+[`lib/discogs.ts`](lib/discogs.ts) is the only place that talks to the Discogs API.
+
+- **Errors.** `getResource` returns `null` only for a 404. Any other failure (outage, rate limit, token) throws:
+  - a page that fails to revalidate keeps serving its last good version;
+  - a page with no good version shows [`error.tsx`](app/[lang]/error.tsx), which retries every minute;
+  - a build fails, and the previous deploy stays up;
+  - the route handlers catch it themselves: images answer 503 or fall back, `/random` goes home.
+- **Pagination.** `getAllPages` walks it.
+- **Caching.**
+  - Responses are cached for 15 minutes, and pages revalidate as often.
+  - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
+- **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
+- **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images make no request of their own.
+- **Profile.** The user comes from `DISCOGS_USERNAME`. The name, avatar and bio shown across the site come from the Discogs profile (`getProfile`), never from code. The bio is the whole text of the welcome banner and the `/about` header, so it changes without a deploy.
+
+`lib/discogs.ts` is plain server code, not a server action. The browser reaches it only through [`lib/actions.ts`](lib/actions.ts). That file holds the one server action, `loadTracklist`, which the record panel calls. Everything exported from a `"use server"` file is a public endpoint, so it must stay small.
+
+`findRecord` looks a record up in the collection (by id and instance) or the wishlist; the record page, its metadata and its images all go through it. A record shows everything from that list entry: title, artist, cover, styles, year, the copy's notes and the custom fields. Only the tracklist needs the release, and `getTracklist` fetches it only for a record `findRecord` found. So a made-up id, in a URL or in an action call, makes no request and gets a 404. When the release fails, the record still shows, with a notice where the tracklist would be.
+
+### Rate limit
+
+Discogs allows about 60 authenticated requests per minute, and a 429 during a build fails it.
+
+- **Builds.** The build runs in one worker (`experimental.cpus` in [`next.config.ts`](next.config.ts)), so every page shares the same 5 requests: profile, fields, folders, collection and wishlist. Nine workers each fetched them.
+- **After a 429.** `getResource` sends nothing for a minute.
+- **Testing.** Point `DISCOGS_API_URL` at a local mock to test without spending the limit.
+
+## i18n
+
+- **Locale.** [`proxy.ts`](proxy.ts) rewrites every page to `app/[lang]/…`. The locale comes from the `lang` cookie (set by [`LanguagePicker`](components/LanguagePicker/index.tsx)), else from `Accept-Language`, else it is `en`. It never shows in the URL, so links stay unprefixed (`/about`, `/vinyl/…`).
+- **Strings.** They live in [`lib/i18n/dictionaries/`](lib/i18n/dictionaries).
+  - `en.ts` is the source and its type (`Dictionary`); `pt.ts` and `es.ts` must match it.
+  - Each is one flat object, its keys in the order they appear on screen.
+  - There is one key per text: a label shown in several places is a single key.
+- **Server components** call `getI18n()` from [`lib/i18n/server.ts`](lib/i18n/server.ts), which reads `next/root-params`.
+- **Client components** call `useI18n()` from [`components/I18n`](components/I18n/index.tsx). They use its `useLocalPathname()` instead of `usePathname()`, which may include the locale.
+- **Dates and country names** go through `Intl` with `intl` (`pt-BR` for `pt`).
+- **What isn't translated.** Discogs data (bio, folder names) is shown as written, and so are `APP_NAME`, `APP_DESCRIPTION` and the manifest.
+- **Country folders** are the exception to Discogs data. A folder whose name starts with a flag emoji (`🇧🇷 Brasil`, read by `getFolderCountry` in [`lib/utils.ts`](lib/utils.ts)) shows the flag and the country's name in the visitor's language (`getFolderName`). Only those folders fill the world map.
+
+## Routes
+
+All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the manifest, [`sitemap.ts`](app/sitemap.ts) and [`robots.ts`](app/robots.ts) sit outside it; the proxy's matcher skips `.txt` and `.xml`.
+
+- **Top-level pages:**
+  - [`page.tsx`](app/[lang]/page.tsx): the whole collection, under a closable [`Welcome`](components/Welcome/index.tsx) banner (saved as `data-welcome` on `<html>`, like the theme).
+  - [`recent/`](app/[lang]/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
+  - [`wishlist/`](app/[lang]/wishlist/page.tsx).
+  - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx).
+- **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, artist, style, release-year and acquisition-year listings.
+  - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
+  - The page and its `generateMetadata` share `getFilteredList`.
+- **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
+  - The segment count tells the two cases apart: `id/instanceId/title` is a collection copy (shows your notes), `id/title` is a wishlist record (shows store links). `isCollectionSlug` in `lib/utils.ts` is the one place that decides.
+  - Inside the site, `VinylList` opens a record in place instead (see below). This page is what a reload, a shared link or a QR code reaches.
+  - Its [layout](app/[lang]/vinyl/[...slug]/layout.tsx) gives the record the header of its list (collection or wishlist, with the same count and search; Enter opens the list filtered) and selects that list in the sidebar.
+- **[`not-found.tsx`](app/[lang]/not-found.tsx):** the translated 404 inside the app shell. It serves `notFound()`, and any URL no route matches through the catch-all [`[...missing]/`](app/[lang]/[...missing]/page.tsx).
+- **[`random/`](app/[lang]/random/route.ts) and [`random/wishlist/`](app/[lang]/random/wishlist/route.ts):** dynamic redirects to a random record (`/random?folder=ID` limits it to a folder).
+  - They are meant to be printed as QR codes, so they stay uncached and out of `robots.txt`.
+  - The shuffle button inside the site doesn't use them. It picks from the list on screen, filter and search included.
+  - The old `/wishlist/random` redirects to the new one in `next.config.ts`.
+- **[`sitemap.ts`](app/sitemap.ts):** lists the pages, the filter paths and every record. It needs `SITE_URL` for absolute URLs and is empty without it.
+
+## Components
+
+### Library
+
+Each page wraps its content in [`Library`](components/Library/index.tsx), the app shell modeled on Apple Music.
+
+- **Desktop.** A sidebar with:
+  - the window controls;
+  - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, genres and years as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
+  - the Discogs profile pinned at the bottom, linking to `/about`.
+- **Phones.** It follows the iOS app:
+  - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.
+  - The sheet opens from the menu button beside each page's title in [`PageHeader`](components/PageHeader/index.tsx). It holds the language and theme buttons next to its close button.
+  - [`Header`](components/Header/index.tsx) is the floating tab bar, with the Discogs avatar linking to `/about`.
+
+### VinylList
+
+List pages add [`VinylList`](components/VinylList/index.tsx), a client component that owns search ([`SearchBox`](components/SearchBox/index.tsx), the only search field) and keeps the query in `?s=`.
+
+A record opens in a panel inside the list, on phones and desktop alike. The URL moves to the record's `/vinyl/…` with `history.pushState`, and Next keeps the list rendered. So back and forward close and reopen it, and a reload opens the record page.
+
+Its files:
+
+- [`index.tsx`](components/VinylList/index.tsx): the header (shuffle, sort and view menu, search), the sections, and where the panel goes in the grid (after the row of the open card, with a notch under it).
+- [`hooks/useOpenRecord.ts`](components/VinylList/hooks/useOpenRecord.ts): the open record, read from the URL. It also handles:
+  - opening and closing through history;
+  - Escape;
+  - focus: into the panel on open, back to the card on close;
+  - the tab title;
+  - loading the tracklist through `loadTracklist`. The rest of the panel shows at once from the list.
+- [`hooks/useListQuery.ts`](components/VinylList/hooks/useListQuery.ts): search and sort in the URL.
+- [`hooks/useListView.ts`](components/VinylList/hooks/useListView.ts): grid or list, saved like the theme as `data-view` on `<html>`.
+- [`components/RecordCard`](components/VinylList/components/RecordCard/index.tsx) and [`components/RecordPanel`](components/VinylList/components/RecordPanel/index.tsx): a card and the open panel.
+- [`search.ts`](components/VinylList/search.ts): the Fuse.js search.
+
+### Record visuals
+
+- [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. Its share menu has two items:
+  - the link, through the Web Share API or else copied to the clipboard;
+  - the story image.
+- [`Sleeve`](components/Sleeve/index.tsx) and [`Vinyl`](components/Vinyl/index.tsx) draw the record.
+
+## Custom fields
+
+The collection reads Discogs custom fields by their exact English name:
+
+| Field              | Use                                                      |
+| ------------------ | -------------------------------------------------------- |
+| `Acquisition Date` | Sorting and the "acquired on" date                       |
+| `Color`            | Record tint                                              |
+| `Story`            | Quote on the detail page                                 |
+| `Streaming`        | Album link behind the "Listen" button, hidden when empty |
+
+- **Wishlist.** Wishlist items have no custom fields, so their streaming link is the first URL in the want's notes.
+- **Renaming.** Renaming a field in Discogs turns its feature off without warning.
+- **Labels.** The labels on the detail page are translated in the dictionaries and mapped to the field names in `fieldLabels` in `VinylDetails`.
+
+## Icons and images
+
+All icons and images are drawn in code from [`lib/brand/`](lib/brand); there are no image files.
+
+- [`icon.ts`](lib/brand/icon.ts) has the SVG icon and record.
+- [`images.tsx`](lib/brand/images.tsx) has the share and splash layouts.
+
+They are served as route handlers in [`app/[lang]/images/`](app/[lang]/images), not as Next's metadata files.
+
+**The same in every language.** These are linked without a locale (`/images/icon/32`) and reach `app/[lang]` through `proxy.ts`:
+
+- [`icon/[size]/`](app/[lang]/images/icon/[size]/route.tsx): favicon and manifest sizes (`ICON_SIZES`);
+- [`apple-icon/`](app/[lang]/images/apple-icon/route.tsx);
+- [`maskable-icon/`](app/[lang]/images/maskable-icon/route.tsx), for Android;
+- [`splash/[size]/`](app/[lang]/images/splash/[size]/route.tsx): one iOS launch image per screen in [`lib/brand/splash.ts`](lib/brand/splash.ts).
+
+The layout's metadata links the icons and splashes; the manifest links the rest.
+
+**Translated.**
+
+- [`opengraph-image/`](app/[lang]/images/opengraph-image/route.tsx): the site's share image, linked from the layout.
+- [`share/vinyl/[...slug]/`](app/[lang]/images/share/vinyl/[...slug]/route.tsx): a record's share image, linked from the record page's `generateMetadata`, since Next allows no `opengraph-image` under a catch-all. When Discogs fails it redirects, uncached, to the site's image.
+- [`story/vinyl/[...slug]/`](app/[lang]/images/story/vinyl/[...slug]/route.tsx): the same record as an Instagram story, 1080×1920 and clear of the top and bottom 250px that Instagram covers.
+
+The share and story images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). They show the host of `SITE_URL` when it is set.
+
+**Fonts.** Text is Geist, regular and bold, from [`lib/brand/fonts/`](lib/brand/fonts) (OFL, license alongside), loaded by `loadFonts()`. The renderer only ships the regular weight.
+
+## Shared helpers
+
+[`lib/utils.ts`](lib/utils.ts) holds:
+
+- `createVinylLink`, the one place that builds `/vinyl/…` URLs;
+- `isCollectionSlug`;
+- `getFilterPaths`;
+- the slug and country-folder helpers;
+- the stats calculation.
+
+## Dependabot
+
+[`.github/workflows/dependabot.yml`](.github/workflows/dependabot.yml) runs `yarn lint` and `tsc` on Dependabot PRs and squash-merges the minor and patch ones. Majors stay manual.
+
+- **Update type.** An indirect (lockfile-only) dependency has no `update-type:` in its commit. Its type comes from comparing `from X to Y`: same major, and same minor when the major is 0.
+- **Schedule.**
+  - The cron runs Fridays at 20:17 Bahia time. Dependabot opens its weekly PRs on Monday, so their checks have the week to finish and a breaking merge lands on the weekend.
+  - It runs off the top of the hour, because GitHub delays or drops scheduled runs at `:00`.
+  - Minor and patch updates arrive grouped in one PR ([`.github/dependabot.yml`](.github/dependabot.yml)).
+- **Merging.** It doesn't use branch protection or `gh pr merge --auto`: the merge happens inside the job, after the checks.
+  - Before merging, the job waits for every other check on the PR (other workflows and Vercel). Only a failed one blocks; cancelled is fine.
+  - It lists them with `gh pr checks`, which is why the workflow declares `actions`, `checks` and `statuses` read permissions. Without them the step fails with "Resource not accessible by integration" and nothing is merged.
+- **TypeScript.** `typescript` major updates are ignored in `.github/dependabot.yml` until TypeScript 7.1 ships and typescript-eslint and Next support it.
