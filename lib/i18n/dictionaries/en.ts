@@ -122,6 +122,7 @@ const en = {
   unavailableDescription:
     "The records come from Discogs, which is down or busy right now. Try again in a minute.",
   retry: "Try again",
+  retryIn: (seconds: number) => `Trying again in ${seconds}s`,
 
   notFoundTitle: "Page not found",
   notFoundDescription:

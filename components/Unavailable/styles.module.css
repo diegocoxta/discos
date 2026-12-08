@@ -34,3 +34,9 @@
   color: var(--on-accent-color);
   cursor: pointer;
 }
+
+.countdown {
+  font-size: var(--font-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary-text-color);
+}

@@ -124,6 +124,7 @@ const es: Dictionary = {
   unavailableDescription:
     "Los discos vienen de Discogs, que está caído o saturado ahora. Vuelve a intentarlo en un minuto.",
   retry: "Reintentar",
+  retryIn: (seconds: number) => `Reintentando en ${seconds} s`,
 
   notFoundTitle: "Página no encontrada",
   notFoundDescription:

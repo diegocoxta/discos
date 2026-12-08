@@ -123,6 +123,7 @@ const pt: Dictionary = {
   unavailableDescription:
     "Os discos vêm do Discogs, que está fora do ar ou sobrecarregado agora. Tente de novo em um minuto.",
   retry: "Tentar de novo",
+  retryIn: (seconds: number) => `Tentando de novo em ${seconds} s`,
 
   notFoundTitle: "Página não encontrada",
   notFoundDescription: "Este endereço não existe, ou o disco saiu da coleção.",
