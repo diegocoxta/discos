@@ -136,13 +136,11 @@ const en = {
     mapLabel: "Map of the collection's countries",
   },
   about: {
-    title: "My record collection",
     follow: "Follow me on Discogs",
     hello: (name: string) => `Hi, I'm ${name}.`,
   },
   welcome: {
     label: "Welcome",
-    title: "Welcome to my collection",
     more: "About the collection",
     close: "Close the welcome message",
   },

@@ -33,7 +33,7 @@ export default function Welcome(props: { profile?: Profile | null }) {
         />
       )}
       <div className={styles.body}>
-        <h2 className={styles.title}>{t.welcome.title}</h2>
+        <h2 className={styles.title}>{t.pages.about.title}</h2>
         <p className={styles.text}>{getBio(props.profile, t.about.hello)}</p>
         <div className={styles.links}>
           <Link href="/about" className={styles.more}>

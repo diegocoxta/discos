@@ -27,7 +27,7 @@ export default async function Intro(props: IntroProps) {
         />
       )}
       <div className={styles.body}>
-        <h1 className={styles.title}>{t.about.title}</h1>
+        <h1 className={styles.title}>{t.pages.about.title}</h1>
         <p className={styles.text}>{getBio(props.profile, t.about.hello)}</p>
       </div>
       <div className={styles.actions}>

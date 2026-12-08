@@ -138,13 +138,11 @@ const pt: Dictionary = {
     mapLabel: "Mapa dos países da coleção",
   },
   about: {
-    title: "Minha Coleção de discos",
     follow: "Me siga no Discogs",
     hello: (name: string) => `Oi, eu sou ${name}.`,
   },
   welcome: {
     label: "Boas-vindas",
-    title: "Boas-vindas à minha coleção",
     more: "Sobre a coleção",
     close: "Fechar boas-vindas",
   },
