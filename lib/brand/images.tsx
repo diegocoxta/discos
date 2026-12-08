@@ -203,7 +203,8 @@ export function RecordShareImage(props: {
           alt=""
           style={{
             position: "absolute",
-            left: cover - vinyl / 2 + 20,
+            // Out of the sleeve by 160px, 60px short of the text.
+            left: cover - vinyl / 2 - 40,
             top: (cover - vinyl) / 2,
           }}
         />
@@ -266,6 +267,10 @@ export function SplashImage(props: { width: number; height: number }) {
   // Measured on the short side, so landscape iPads look the same.
   const unit = Math.min(width, height);
   const record = Math.round(unit * 1.3);
+  const title = Math.round(unit * 0.16);
+  // At most a third of the screen, so on a landscape iPad the record
+  // stays clear of the title, which is centered in the space above it.
+  const recordTop = height - Math.min(record * 0.38, height * 0.32);
 
   return (
     <div
@@ -278,10 +283,10 @@ export function SplashImage(props: { width: number; height: number }) {
         position: "relative",
         overflow: "hidden",
         background: BRAND.background,
-        paddingTop: height * 0.36,
+        paddingTop: Math.round((recordTop - title) / 2),
       }}
     >
-      <Wordmark size={Math.round(unit * 0.16)} />
+      <Wordmark size={title} />
       <img
         src={recordDataUri(record, BRAND.wine)}
         width={record}
@@ -290,7 +295,7 @@ export function SplashImage(props: { width: number; height: number }) {
         style={{
           position: "absolute",
           left: (width - record) / 2,
-          top: height - record * 0.38,
+          top: recordTop,
         }}
       />
     </div>
