@@ -24,7 +24,8 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Random record** at `/random` (optionally `/random?folder=ID`) and `/wishlist/random`. Handy as a QR code taped to your turntable.
 - **About page** (`/about`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
 - **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed.
-- **Installable** on the iPhone home screen, where it opens full screen like an app.
+- **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon and launch screen.
+- **Share images** for the site (your newest covers) and for each record (its cover, with the vinyl in the record's `Color`), in the visitor's language.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
 The interface is in English, Portuguese and Spanish. The language comes from the browser (English when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.

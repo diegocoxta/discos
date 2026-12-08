@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { I18nProvider } from "@/components/I18n";
 
+import { SPLASH_SCREENS } from "@/lib/brand/splash";
 import { getProfile } from "@/lib/discogs";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
@@ -44,6 +45,10 @@ export async function generateMetadata(): Promise<Metadata> {
       capable: true,
       title: "discos.",
       statusBarStyle: "black-translucent",
+      startupImage: SPLASH_SCREENS.map(({ size, media }) => ({
+        url: `/splash/${size}`,
+        media,
+      })),
     },
   };
 }
