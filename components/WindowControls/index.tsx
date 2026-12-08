@@ -64,8 +64,8 @@ export function ThemeButton(props: { className?: string }) {
       type="button"
       className={props.className ?? styles.button}
       onClick={toggleTheme}
-      aria-label={t.window.theme}
-      title={t.window.theme}
+      aria-label={t.theme}
+      title={t.theme}
     >
       <Moon aria-hidden className={styles.whenLight} />
       <Sun aria-hidden className={styles.whenDark} />
@@ -82,8 +82,8 @@ export default function WindowControls() {
         type="button"
         className={styles.button}
         onClick={toggleSidebar}
-        aria-label={t.window.sidebar}
-        title={t.window.sidebar}
+        aria-label={t.sidebar}
+        title={t.sidebar}
       >
         <PanelLeftClose aria-hidden className={styles.whenSidebarShown} />
         <PanelLeftOpen aria-hidden className={styles.whenSidebarHidden} />
@@ -95,8 +95,8 @@ export default function WindowControls() {
         type="button"
         className={`${styles.button} ${styles.extra}`}
         onClick={toggleLayout}
-        aria-label={t.window.layout}
-        title={t.window.layout}
+        aria-label={t.layout}
+        title={t.layout}
       >
         <Maximize2 aria-hidden className={styles.whenContained} />
         <Minimize2 aria-hidden className={styles.whenFull} />

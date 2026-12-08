@@ -22,7 +22,7 @@ export default function Welcome(props: { profile?: Profile | null }) {
   const homePage = getHomePage(props.profile?.home_page);
 
   return (
-    <aside className={styles.container} aria-label={t.welcome.label}>
+    <aside className={styles.container} aria-label={t.welcome}>
       {props.profile?.avatar_url && (
         <Image
           className={styles.avatar}
@@ -33,11 +33,11 @@ export default function Welcome(props: { profile?: Profile | null }) {
         />
       )}
       <div className={styles.body}>
-        <h2 className={styles.title}>{t.pages.about.title}</h2>
-        <p className={styles.text}>{getBio(props.profile, t.about.hello)}</p>
+        <h2 className={styles.title}>{t.about}</h2>
+        <p className={styles.text}>{getBio(props.profile, t.hello)}</p>
         <div className={styles.links}>
           <Link href="/about" className={styles.more}>
-            {t.welcome.more}
+            {t.about}
             <ArrowRight aria-hidden />
           </Link>
           {homePage && (
@@ -57,7 +57,7 @@ export default function Welcome(props: { profile?: Profile | null }) {
         type="button"
         className={styles.close}
         onClick={close}
-        aria-label={t.welcome.close}
+        aria-label={t.welcomeClose}
       >
         <X aria-hidden />
       </button>

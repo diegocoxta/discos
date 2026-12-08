@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
 
   return {
-    title: t.pages.recent.title,
-    description: t.pages.recent.description,
+    title: t.recent,
+    description: t.recentDescription,
   };
 }
 
@@ -45,8 +45,8 @@ export default async function RecentPage() {
       <Library current="/recent">
         <VinylList
           list={list}
-          title={t.pages.recent.title}
-          subtitle={t.pages.collection.subtitle(list.length)}
+          title={t.recent}
+          subtitle={t.collectionSubtitle(list.length)}
           groupedAt={builtAt}
         />
       </Library>

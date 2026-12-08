@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
 
   return {
-    title: t.pages.wishlist.title,
-    description: t.pages.wishlist.description,
+    title: t.wishlist,
+    description: t.wishlistDescription,
   };
 }
 
@@ -28,8 +28,8 @@ export default async function WishlistPage() {
       <Library current="/wishlist">
         <VinylList
           list={list}
-          title={t.pages.wishlist.title}
-          subtitle={t.pages.wishlist.subtitle(list.length)}
+          title={t.wishlist}
+          subtitle={t.wishlistSubtitle(list.length)}
           randomHref="/random/wishlist"
         />
       </Library>

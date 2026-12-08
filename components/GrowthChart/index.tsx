@@ -88,7 +88,7 @@ export default function GrowthChart(props: { points: GrowthPoint[] }) {
           className={styles.plot}
           tabIndex={0}
           role="group"
-          aria-label={t.stats.growthLabel}
+          aria-label={t.growthLabel}
           onPointerMove={pick}
           onPointerLeave={() => setActive(null)}
           onFocus={() => setActive(last)}
@@ -148,7 +148,7 @@ export default function GrowthChart(props: { points: GrowthPoint[] }) {
                 <strong>{formatMonth(point.month, intl)}</strong>
                 <span>{t.records(point.total)}</span>
                 <span className={styles.added}>
-                  {t.stats.addedInMonth(point.added)}
+                  {t.addedInMonth(point.added)}
                 </span>
               </span>
             </>

@@ -74,17 +74,17 @@ export default async function Library(
                 type="button"
                 className={styles.menuButton}
                 popoverTarget={FILTERS_SHEET_ID}
-                aria-label={t.nav.browse}
+                aria-label={t.browse}
               >
                 <Menu aria-hidden />
               </button>
               <LanguagePicker className={styles.titleButton} />
               <ThemeButton className={styles.titleButton} />
-              <Link href="/about" aria-label={profile?.name || t.nav.about}>
+              <Link href="/about" aria-label={profile?.name || t.aboutLink}>
                 {avatar}
               </Link>
             </div>
-            <Sheet id={FILTERS_SHEET_ID} label={t.nav.browse}>
+            <Sheet id={FILTERS_SHEET_ID} label={t.browse}>
               <Filters
                 folders={folders.folders}
                 current={props.current}
@@ -100,7 +100,7 @@ export default async function Library(
               >
                 {avatar}
                 <span className={styles.name}>
-                  {profile?.name || t.nav.about}
+                  {profile?.name || t.aboutLink}
                 </span>
               </Link>
             </div>

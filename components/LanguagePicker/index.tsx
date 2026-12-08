@@ -51,8 +51,8 @@ export default function LanguagePicker(props: { className: string }) {
       <button
         type="button"
         className={props.className}
-        aria-label={t.window.language}
-        title={t.window.language}
+        aria-label={t.language}
+        title={t.language}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
@@ -61,11 +61,7 @@ export default function LanguagePicker(props: { className: string }) {
       </button>
 
       {isOpen && (
-        <div
-          role="menu"
-          aria-label={t.window.language}
-          className={styles.menu}
-        >
+        <div role="menu" aria-label={t.language} className={styles.menu}>
           {LOCALES.map((item) => (
             <button
               key={item}

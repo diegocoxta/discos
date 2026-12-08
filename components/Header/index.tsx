@@ -67,7 +67,7 @@ function SearchField(props: SearchFieldProps & { query: string }) {
     >
       <Search aria-hidden className={styles.searchIcon} />
       <label htmlFor={id} className={styles.visuallyHidden}>
-        {t.search.label}
+        {t.search}
       </label>
       <input
         id={id}
@@ -81,7 +81,7 @@ function SearchField(props: SearchFieldProps & { query: string }) {
         <button
           type="button"
           className={styles.clear}
-          aria-label={t.search.clear}
+          aria-label={t.searchClear}
           onClick={() => updateSearch("")}
         >
           <X aria-hidden />
@@ -124,13 +124,13 @@ export default function Header() {
   const tabs = [
     {
       href: "/",
-      label: t.tabs.collection,
+      label: t.collection,
       icon: LibraryBig,
       active: !isWishlist && !isAbout,
     },
     {
       href: "/wishlist",
-      label: t.tabs.wishlist,
+      label: t.wishlistTab,
       icon: Gift,
       active: isWishlist,
     },
@@ -139,19 +139,19 @@ export default function Header() {
 
   return (
     <>
-      <nav aria-label={t.tabs.sections} className={styles.tabBar}>
+      <nav aria-label={t.sections} className={styles.tabBar}>
         {searching ? (
           <>
             <button
               type="button"
               className={styles.circle}
               onClick={() => setSearching(false)}
-              aria-label={t.tabs.backTo(current.label)}
+              aria-label={t.backTo(current.label)}
             >
               <current.icon aria-hidden />
             </button>
             <SearchBox
-              placeholder={t.search.site}
+              placeholder={t.searchSite}
               className={styles.searchField}
               autoFocus
             />
@@ -175,7 +175,7 @@ export default function Header() {
               type="button"
               className={styles.circle}
               onClick={() => setSearching(true)}
-              aria-label={t.search.label}
+              aria-label={t.search}
             >
               <Search aria-hidden />
             </button>

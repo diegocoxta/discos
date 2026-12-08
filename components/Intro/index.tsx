@@ -27,8 +27,8 @@ export default async function Intro(props: IntroProps) {
         />
       )}
       <div className={styles.body}>
-        <h1 className={styles.title}>{t.pages.about.title}</h1>
-        <p className={styles.text}>{getBio(props.profile, t.about.hello)}</p>
+        <h1 className={styles.title}>{t.about}</h1>
+        <p className={styles.text}>{getBio(props.profile, t.hello)}</p>
       </div>
       <div className={styles.actions}>
         {props.profile?.uri && (
@@ -38,7 +38,7 @@ export default async function Intro(props: IntroProps) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t.about.follow}
+            {t.follow}
             <ArrowUpRight aria-hidden />
           </a>
         )}

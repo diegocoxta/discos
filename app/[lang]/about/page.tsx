@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
 
   return {
-    title: t.pages.about.title,
-    description: t.pages.about.description,
+    title: t.about,
+    description: t.aboutDescription,
   };
 }
 

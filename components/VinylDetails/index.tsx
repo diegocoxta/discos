@@ -109,14 +109,20 @@ export default function VinylDetails(props: VinylDetailsProps) {
   const fields = notes
     ?.filter((field) => field.public && !HIDDEN_FIELDS.includes(field.name!))
     .sort((a, b) => a.position! - b.position!);
+  const fieldLabels: Record<string, string> = {
+    Color: t.color,
+    "Acquisition Date": t.acquiredDate,
+    "Acquisition Location": t.acquisitionLocation,
+    "Sleeve Condition": t.sleeveCondition,
+    "Media Condition": t.mediaCondition,
+  };
   const story = notes?.find((note) => note.name === STORY_FIELD)?.value;
   const streamingUrl =
     props.streamingUrl ??
     notes?.find((note) => note.name === STREAMING_FIELD)?.value?.trim();
   const streamingService =
     streamingUrl && URL.canParse(streamingUrl)
-      ? (STREAMING_SERVICES[new URL(streamingUrl).hostname] ??
-        t.record.streaming)
+      ? (STREAMING_SERVICES[new URL(streamingUrl).hostname] ?? t.streaming)
       : undefined;
 
   const release = props.release;
@@ -170,11 +176,11 @@ export default function VinylDetails(props: VinylDetailsProps) {
                   href={streamingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={t.record.listenOn(streamingService)}
+                  title={t.listenOn(streamingService)}
                   className={styles.primary}
                 >
                   <Play size={12} fill="currentColor" aria-hidden />
-                  {t.record.listen}
+                  {t.listen}
                 </a>
               )}
               <a
@@ -183,12 +189,12 @@ export default function VinylDetails(props: VinylDetailsProps) {
                 rel="noopener noreferrer"
                 className={styles.secondary}
               >
-                {t.record.discogs}
+                {t.viewOnDiscogs}
               </a>
               {props.showStores && (
                 <details className={styles.buy}>
                   <summary className={styles.primary}>
-                    {t.record.find}
+                    {t.search}
                     <ChevronDown size={12} aria-hidden />
                   </summary>
                   <ul className={styles.menu}>
@@ -215,7 +221,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
           <ul className={styles.fields}>
             {fields.map((field) => (
               <li key={field.name}>
-                {t.record.fields[field.name!] ?? field.name}{" "}
+                {fieldLabels[field.name!] ?? field.name}{" "}
                 <strong>
                   {field.name?.includes("Date")
                     ? formatDate(field.value, intl)
@@ -232,9 +238,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
           <div className={styles.tracklist}>
             {sides.map((group, index) => (
               <section key={`${group.side}-${index}`} className={styles.side}>
-                <h3>
-                  {group.side ? t.record.side(group.side) : t.record.tracks}
-                </h3>
+                <h3>{group.side ? t.side(group.side) : t.tracks}</h3>
                 <ol>
                   {group.tracks.map((track, trackIndex) => (
                     <li key={trackIndex} className={styles.track}>
@@ -260,7 +264,7 @@ export function VinylDetailsSkeleton(props: { notch?: string }) {
     <article
       className={styles.container}
       role="status"
-      aria-label={t.record.loading}
+      aria-label={t.loadingRecord}
     >
       {props.notch && (
         <span

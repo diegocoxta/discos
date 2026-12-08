@@ -9,10 +9,10 @@ export default function Unavailable(props: { onRetry: () => void }) {
 
   return (
     <main className={styles.container}>
-      <h1 className={styles.title}>{t.unavailable.title}</h1>
-      <p className={styles.description}>{t.unavailable.description}</p>
+      <h1 className={styles.title}>{t.unavailableTitle}</h1>
+      <p className={styles.description}>{t.unavailableDescription}</p>
       <button type="button" className={styles.retry} onClick={props.onRetry}>
-        {t.unavailable.retry}
+        {t.retry}
       </button>
     </main>
   );

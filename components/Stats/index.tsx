@@ -72,18 +72,18 @@ function Ranking(props: {
 export default async function Stats(props: StatsProps) {
   const { t } = await getI18n();
   const summary = [
-    { label: t.stats.total, value: props.total },
-    { label: t.stats.artists, value: props.artistCount },
-    { label: t.stats.wishlist, value: props.wishlistCount },
+    { label: t.total, value: props.total },
+    { label: t.differentArtists, value: props.artistCount },
+    { label: t.onWishlist, value: props.wishlistCount },
     ...(props.topDecade
       ? [
           {
-            label: t.stats.favoriteDecade,
-            value: t.stats.decade(props.topDecade.decade),
+            label: t.favoriteDecade,
+            value: t.decade(props.topDecade.decade),
           },
         ]
       : []),
-    ...(props.since ? [{ label: t.stats.since, value: props.since }] : []),
+    ...(props.since ? [{ label: t.since, value: props.since }] : []),
   ];
 
   const topDecadeCount = props.topDecade?.count ?? 1;
@@ -101,7 +101,7 @@ export default async function Stats(props: StatsProps) {
     <div className={styles.container}>
       <div className={styles.sections}>
         <section className={styles.section}>
-          <h2 className={styles.heading}>{t.stats.summary}</h2>
+          <h2 className={styles.heading}>{t.summary}</h2>
           <dl className={styles.summary}>
             {summary.map((item) => (
               <div key={item.label} className={styles.row}>
@@ -114,7 +114,7 @@ export default async function Stats(props: StatsProps) {
 
         {props.growth.length > 1 && (
           <section className={styles.section}>
-            <h2 className={styles.heading}>{t.stats.growth}</h2>
+            <h2 className={styles.heading}>{t.growth}</h2>
             <div className={styles.chart}>
               <GrowthChart points={props.growth} />
             </div>
@@ -124,8 +124,8 @@ export default async function Stats(props: StatsProps) {
         {props.topStyles.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
             <div className={styles.headingRow}>
-              <h2 className={styles.heading}>{t.stats.styles}</h2>
-              <span className={styles.note}>{t.stats.stylesNote}</span>
+              <h2 className={styles.heading}>{t.styles}</h2>
+              <span className={styles.note}>{t.stylesNote}</span>
             </div>
             <div className={styles.bar} aria-hidden>
               {props.topStyles.map((style, index) => (
@@ -148,15 +148,15 @@ export default async function Stats(props: StatsProps) {
 
         {props.topDecade && (
           <section className={styles.section}>
-            <h2 className={styles.heading}>{t.stats.decades}</h2>
+            <h2 className={styles.heading}>{t.decades}</h2>
             <div className={styles.decadeCard}>
               <div className={styles.decadeHighlight}>
-                <span className={styles.decadeLabel}>{t.stats.topDecade}</span>
+                <span className={styles.decadeLabel}>{t.topDecade}</span>
                 <strong className={styles.decadeName}>
-                  {t.stats.decade(props.topDecade.decade)}
+                  {t.decade(props.topDecade.decade)}
                 </strong>
                 <span className={styles.decadeShare}>
-                  {t.stats.decadeShare(
+                  {t.decadeShare(
                     props.topDecade.count,
                     Math.round((props.topDecade.count / props.total) * 100),
                   )}
@@ -171,7 +171,7 @@ export default async function Stats(props: StatsProps) {
                         ? styles.top
                         : undefined
                     }
-                    aria-label={`${t.stats.decade(decade)}: ${t.records(count)}`}
+                    aria-label={`${t.decade(decade)}: ${t.records(count)}`}
                   >
                     <span className={styles.columnArea} aria-hidden>
                       <span
@@ -196,9 +196,9 @@ export default async function Stats(props: StatsProps) {
         {props.topArtists.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
             <div className={styles.headingRow}>
-              <h2 className={styles.heading}>{t.stats.artistsTitle}</h2>
+              <h2 className={styles.heading}>{t.artists}</h2>
               <span className={styles.note}>
-                {t.stats.artistsNote(props.artistCount)}
+                {t.artistsNote(props.artistCount)}
               </span>
             </div>
             <div className={styles.bar} aria-hidden>
@@ -227,9 +227,9 @@ export default async function Stats(props: StatsProps) {
         {countries.length > 0 && (
           <section className={styles.section}>
             <div className={styles.headingRow}>
-              <h2 className={styles.heading}>{t.stats.countries}</h2>
+              <h2 className={styles.heading}>{t.countries}</h2>
               <span className={styles.note}>
-                {t.stats.countriesNote(countries.length, countryRecords)}
+                {t.countriesNote(countries.length, countryRecords)}
               </span>
             </div>
             <WorldMap countries={countries} />

@@ -15,20 +15,20 @@ export default async function Footer() {
   return (
     <div className={styles.container}>
       <p className={styles.text}>
-        {profile?.name ? `${t.footer.madeBy(profile.name)} ` : ""}
-        {t.footer.dataFrom}{" "}
+        {profile?.name ? `${t.madeBy(profile.name)} ` : ""}
+        {t.dataFrom}{" "}
         <a
           href={`https://www.discogs.com/user/${process.env.DISCOGS_USERNAME}`}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {t.footer.account}
+          {t.account}
         </a>
         .
       </p>
       <p className={styles.text}>
         <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">
-          {t.footer.source}
+          {t.source}
         </a>
       </p>
     </div>

@@ -29,11 +29,11 @@ function getFilterName(
   t: Dictionary,
 ) {
   if (filter === "acquired") {
-    return t.pages.filter.acquired(value);
+    return t.acquiredIn(value);
   }
 
   if (filter === "released") {
-    return t.pages.filter.released(value);
+    return t.releasedIn(value);
   }
 
   if (filter === "artist") {
@@ -108,8 +108,8 @@ export default async function FilterPage(props: FilterPageProps) {
   const customFields = await getCustomFields();
   const { t } = await getI18n();
   const folderNames: Record<string, string> = {
-    all: t.pages.filter.folderAll,
-    uncategorized: t.pages.filter.folderUncategorized,
+    all: t.inCollection,
+    uncategorized: t.uncategorized,
   };
 
   const customFieldDateId = customFields.fields.find(

@@ -169,7 +169,7 @@ export default async function WorldMap(props: { countries: Country[] }) {
         className={styles.map}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label={t.stats.mapLabel}
+        aria-label={t.mapLabel}
       >
         {WORLD.map(({ country }, index) => (
           <path key={index} className={styles.land} d={path(country) ?? ""} />

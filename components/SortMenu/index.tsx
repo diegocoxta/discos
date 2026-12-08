@@ -47,22 +47,22 @@ export default function SortMenu(props: SortMenuProps) {
   }, [isOpen]);
 
   const fields: { value: SortField; label: string }[] = [
-    { value: "artist", label: t.sort.artist },
-    { value: "title", label: t.sort.title },
-    { value: "year", label: t.sort.year },
-    { value: "genre", label: t.sort.genre },
+    { value: "artist", label: t.artist },
+    { value: "title", label: t.title },
+    { value: "year", label: t.year },
+    { value: "genre", label: t.genre },
     { value: "date", label: props.dateLabel },
   ];
 
   const onChange = props.onChange;
   const views: { value: ListView; label: string }[] = [
-    { value: "grid", label: t.sort.grid },
-    { value: "list", label: t.sort.list },
+    { value: "grid", label: t.grid },
+    { value: "list", label: t.list },
   ];
 
   const orders: { value: SortOrder; label: string }[] = [
-    { value: "asc", label: t.sort.ascending },
-    { value: "desc", label: t.sort.descending },
+    { value: "asc", label: t.ascending },
+    { value: "desc", label: t.descending },
   ];
 
   function renderItem(label: string, checked: boolean, onSelect: () => void) {
@@ -86,8 +86,8 @@ export default function SortMenu(props: SortMenuProps) {
       <button
         type="button"
         className={`${styles.trigger} ${isOpen ? styles.open : ""}`}
-        aria-label={t.sort.label}
-        title={t.sort.label}
+        aria-label={t.viewAndSort}
+        title={t.viewAndSort}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
@@ -96,8 +96,8 @@ export default function SortMenu(props: SortMenuProps) {
       </button>
 
       {isOpen && (
-        <div role="menu" aria-label={t.sort.label} className={styles.menu}>
-          <p className={styles.label}>{t.sort.viewAs}</p>
+        <div role="menu" aria-label={t.viewAndSort} className={styles.menu}>
+          <p className={styles.label}>{t.viewAs}</p>
           {views.map((item) =>
             renderItem(item.label, props.view === item.value, () =>
               props.onViewChange(item.value),
@@ -106,7 +106,7 @@ export default function SortMenu(props: SortMenuProps) {
           {onChange && (
             <>
               <div className={styles.divider} role="separator" />
-              <p className={styles.label}>{t.sort.sortBy}</p>
+              <p className={styles.label}>{t.sortBy}</p>
               {fields.map((item) =>
                 renderItem(item.label, props.field === item.value, () =>
                   onChange(item.value, props.order),

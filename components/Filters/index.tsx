@@ -69,21 +69,21 @@ export default function Filters(props: FiltersProps) {
 
   const allRecords: Item = {
     href: "/",
-    name: t.nav.all,
+    name: t.all,
     count: all?.count,
     icon: Disc3,
   };
 
   const recent: Item = {
     href: "/recent",
-    name: t.nav.recent,
+    name: t.recent,
     icon: Clock,
   };
 
   const lists: Item[] = [
     {
       href: "/wishlist",
-      name: t.nav.wishlist,
+      name: t.wishlist,
       count: props.wishlistCount,
       icon: Gift,
     },
@@ -115,15 +115,15 @@ export default function Filters(props: FiltersProps) {
   }
 
   const groups = [
-    { title: t.nav.artists, items: props.groups.artists, icon: MicVocal },
-    { title: t.nav.genres, items: props.groups.styles, icon: GuitarsIcon },
+    { title: t.artists, items: props.groups.artists, icon: MicVocal },
+    { title: t.genres, items: props.groups.styles, icon: GuitarsIcon },
     {
-      title: t.nav.released,
+      title: t.releaseYear,
       items: props.groups.released,
       icon: CalendarDays,
     },
     {
-      title: t.nav.acquired,
+      title: t.acquisitionYear,
       items: props.groups.years,
       icon: CalendarPlus,
     },
@@ -131,7 +131,7 @@ export default function Filters(props: FiltersProps) {
 
   const sections = [
     {
-      title: t.nav.collection,
+      title: t.collection,
       content: (
         <>
           {renderItem(allRecords)}
@@ -157,11 +157,11 @@ export default function Filters(props: FiltersProps) {
         </>
       ),
     },
-    { title: t.nav.lists, content: lists.map(renderItem) },
+    { title: t.lists, content: lists.map(renderItem) },
   ];
 
   return (
-    <nav className={styles.container} aria-label={t.nav.label}>
+    <nav className={styles.container} aria-label={t.navigation}>
       {sections.map((section) => (
         <details key={section.title} className={styles.section} open>
           <summary className={styles.title}>

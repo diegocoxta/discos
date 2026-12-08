@@ -52,7 +52,7 @@ export function sortByAcquisition(
 export function groupByAcquisition<T extends Want | Instance>(
   releases: T[],
   now: Date,
-  labels: Dictionary["list"]["sections"],
+  t: Dictionary,
 ): { title: string; records: T[] }[] {
   const groups = new Map<string, T[]>();
   const sorted = releases.toSorted(
@@ -68,12 +68,12 @@ export function groupByAcquisition<T extends Want | Instance>(
       date.getUTCMonth();
 
     let title;
-    if (Number.isNaN(monthsAgo)) title = labels.undated;
-    else if (monthsAgo <= 0) title = labels.thisMonth;
-    else if (monthsAgo < 3) title = labels.last3Months;
-    else if (monthsAgo < 6) title = labels.last6Months;
+    if (Number.isNaN(monthsAgo)) title = t.undated;
+    else if (monthsAgo <= 0) title = t.thisMonth;
+    else if (monthsAgo < 3) title = t.last3Months;
+    else if (monthsAgo < 6) title = t.last6Months;
     else if (date.getUTCFullYear() === now.getUTCFullYear()) {
-      title = labels.thisYear;
+      title = t.thisYear;
     } else title = String(date.getUTCFullYear());
 
     groups.set(title, [...(groups.get(title) ?? []), release]);

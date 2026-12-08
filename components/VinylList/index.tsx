@@ -156,7 +156,7 @@ function VinylListContent(props: ContentProps) {
             records: sortRecords(found, props.sortField, props.sortOrder),
           },
         ]
-      : groupByAcquisition(found, new Date(props.groupedAt), t.list.sections);
+      : groupByAcquisition(found, new Date(props.groupedAt), t);
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLLIElement>(null);
@@ -262,8 +262,8 @@ function VinylListContent(props: ContentProps) {
               {record.basic_information.title}
             </p>
             <p>
-              {t.list.loadFailed}{" "}
-              <Link href={createVinylLink(record)}>{t.list.openPage}</Link>
+              {t.loadFailed}{" "}
+              <Link href={createVinylLink(record)}>{t.openPage}</Link>
             </p>
           </div>
         ) : (
@@ -309,7 +309,7 @@ function VinylListContent(props: ContentProps) {
                   {record.basic_information.cover_image && (
                     <Image
                       src={record.basic_information.cover_image}
-                      alt={t.list.cover(record.basic_information.title)}
+                      alt={t.cover(record.basic_information.title)}
                       width={300}
                       height={300}
                       sizes="(width < 768px) 50vw, 220px"
@@ -325,7 +325,7 @@ function VinylListContent(props: ContentProps) {
                   <Link
                     href={`/artist/${slug(artist)}`}
                     className={styles.artist}
-                    title={t.list.artistRecords(artist)}
+                    title={t.artistRecords(artist)}
                   >
                     {artist}
                   </Link>
@@ -334,7 +334,7 @@ function VinylListContent(props: ContentProps) {
                     type="button"
                     className={styles.artist}
                     onClick={() => searchArtist(artist)}
-                    title={t.list.searchArtist(artist)}
+                    title={t.searchArtist(artist)}
                   >
                     {artist}
                   </button>
@@ -367,22 +367,22 @@ function VinylListContent(props: ContentProps) {
             href={props.randomHref ?? "/random"}
             prefetch={false}
             className={styles.shuffle}
-            aria-label={t.list.random}
-            title={t.list.random}
+            aria-label={t.random}
+            title={t.random}
           >
             <Shuffle aria-hidden />
           </Link>
           <SortMenu
             field={props.sortField}
             order={props.sortOrder}
-            dateLabel={isWishlist ? t.list.wishlistDate : t.list.acquiredDate}
+            dateLabel={isWishlist ? t.addedDate : t.acquiredDate}
             onChange={props.groupedAt === undefined ? updateSort : undefined}
             view={view}
             onViewChange={updateView}
           />
         </div>
         <SearchBox
-          placeholder={t.search.list(props.title)}
+          placeholder={t.searchIn(props.title)}
           className={styles.search}
         />
       </header>
@@ -391,9 +391,7 @@ function VinylListContent(props: ContentProps) {
 
       {found.length === 0 && (
         <p className={styles.empty}>
-          {props.query !== ""
-            ? t.list.noResultsFor(props.query)
-            : t.list.noResults}
+          {props.query !== "" ? t.noResultsFor(props.query) : t.noResults}
         </p>
       )}
 
@@ -445,7 +443,7 @@ export function VinylListSkeleton() {
   const { t } = useI18n();
 
   return (
-    <section role="status" aria-label={t.list.loading}>
+    <section role="status" aria-label={t.loadingRecords}>
       <div className={styles.toolbar} data-list-toolbar>
         <div className={styles.heading}>
           <Skeleton className={styles.titleSkeleton} />
