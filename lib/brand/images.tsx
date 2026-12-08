@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { BRAND, recordDataUri } from "./icon";
-import { APP_NAME } from "./app";
+import { APP_NAME, SITE_HOST } from "./app";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 export const STORY_SIZE = { width: 1080, height: 1920 };
@@ -53,6 +53,23 @@ function Wordmark(props: { size: number }) {
     >
       <span>{dot ? APP_NAME.slice(0, -1) : APP_NAME}</span>
       {dot && <span style={{ color: BRAND.salmon }}>.</span>}
+    </div>
+  );
+}
+
+function Host(props: { size: number }) {
+  if (!SITE_HOST) return null;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        fontSize: props.size,
+        fontWeight: 700,
+        color: BRAND.salmon,
+      }}
+    >
+      {SITE_HOST}
     </div>
   );
 }
@@ -132,6 +149,7 @@ export function SiteShareImage(props: {
         <div style={{ display: "flex", fontSize: 30, color: BRAND.salmon }}>
           {props.count}
         </div>
+        <Host size={30} />
       </div>
       <div
         style={{
@@ -174,6 +192,9 @@ export interface RecordImageProps {
 function Sleeve(props: { record: RecordImageProps; cover: number }) {
   const { cover } = props;
   const vinyl = Math.round(cover * 0.95);
+  const label = Math.round(vinyl * 0.36);
+  const hole = Math.round(vinyl * 0.05);
+  const center = cover - cover * 0.095;
 
   return (
     <div
@@ -191,10 +212,38 @@ function Sleeve(props: { record: RecordImageProps; cover: number }) {
         alt=""
         style={{
           position: "absolute",
-          left: cover - vinyl / 2 - cover * 0.095,
+          left: center - vinyl / 2,
           top: (cover - vinyl) / 2,
         }}
       />
+      {props.record.cover && (
+        <img
+          src={props.record.cover}
+          width={label}
+          height={label}
+          alt=""
+          style={{
+            position: "absolute",
+            left: center - label / 2,
+            top: (cover - label) / 2,
+            borderRadius: label / 2,
+            objectFit: "cover",
+          }}
+        />
+      )}
+      {props.record.cover && (
+        <div
+          style={{
+            position: "absolute",
+            left: center - hole / 2,
+            top: (cover - hole) / 2,
+            width: hole,
+            height: hole,
+            borderRadius: hole / 2,
+            background: BRAND.background,
+          }}
+        />
+      )}
       <Cover
         src={props.record.cover}
         size={cover}
@@ -265,6 +314,7 @@ function RecordFooter(props: { record: RecordImageProps; size: number }) {
       >
         {props.record.footer}
       </div>
+      <Host size={Math.round(props.size * 0.6)} />
     </div>
   );
 }
