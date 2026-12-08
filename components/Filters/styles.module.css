@@ -1,6 +1,3 @@
-/* Phones: the rows of the Library tab in the Music app on iOS, large text
-   with a red icon, an inset separator and a chevron. From 768px: the Mac
-   sidebar, compact rows with a gray selection. */
 .container {
   @media (width >= 768px) {
     flex: 1;
@@ -10,9 +7,6 @@
   }
 }
 
-/* Section headers: a large bold title on phones, as in iOS lists; on the Mac,
-   small bold gray text with the disclosure chevron on the right, shown only
-   on hover or focus. */
 .title {
   display: flex;
   align-items: center;
@@ -70,7 +64,6 @@
   }
 }
 
-/* On phones the first section starts at the top of the sheet. */
 .section:first-child .title {
   @media (width < 768px) {
     padding-top: 4px;
@@ -95,8 +88,6 @@
     display: none;
   }
 
-  /* The left padding leaves room for the disclosure arrow of the groups,
-     so every icon lines up, as in the Music sidebar. */
   @media (width >= 768px) {
     position: relative;
     gap: 9px;
@@ -107,7 +98,6 @@
   }
 }
 
-/* The separator starts at the text, as in iOS lists. */
 .name {
   flex: 1;
   min-width: 0;
@@ -180,7 +170,6 @@
   }
 }
 
-/* Items of a group have no icon; their names line up under the group's. */
 .children .item {
   padding-left: 40px;
   min-height: 44px;
@@ -193,8 +182,6 @@
   }
 }
 
-/* A plain gray number on phones, as in iOS lists; the Mac sidebar keeps
-   the red badge. */
 .counter {
   flex-shrink: 0;
   font-size: var(--font-headline);

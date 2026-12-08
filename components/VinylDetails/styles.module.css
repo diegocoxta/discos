@@ -17,9 +17,6 @@
   }
 }
 
-/* A clipped block rather than a border triangle, whose transparent sides
-   can leave a hairline where they meet. It reaches 3px into the panel, so no
-   gap opens between them at any zoom; 9px of it show above. */
 .notch {
   position: absolute;
   top: -9px;
@@ -256,8 +253,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The skeleton's opened sleeve: the record peeks out of the cover, as in
-   Sleeve with isOpened at 200px. */
 .coverSkeleton {
   position: relative;
   width: 300px;
@@ -279,7 +274,6 @@
   width: 180px;
   height: 180px;
   border-radius: 50%;
-  /* Only the part out of the sleeve, as the two are see-through. */
   clip-path: inset(0 0 0 90px);
 }
 

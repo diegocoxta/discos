@@ -1,5 +1,3 @@
-/* Avatar, text and the links in a row; on phones the links go under the
-   text. */
 .container {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -36,7 +34,6 @@
   }
 }
 
-/* In its column even when the avatar is missing. */
 .body {
   grid-column: 2;
 }
@@ -59,7 +56,6 @@
   color: var(--secondary-text-color);
 }
 
-/* The follow button with the Discogs home page under it. */
 .actions {
   grid-column: 2;
   display: flex;

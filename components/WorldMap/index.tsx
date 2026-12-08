@@ -20,8 +20,6 @@ import styles from "./styles.module.css";
 const WIDTH = 960;
 const HEIGHT = 540;
 
-// Natural Earth abbreviates some names, which then don't match the English
-// names Intl gives for ISO codes.
 const NATURAL_EARTH_CODES: Record<string, string> = {
   "Antigua and Barb.": "AG",
   "Bosnia and Herz.": "BA",
@@ -62,9 +60,6 @@ function normalize(name: string) {
     .trim();
 }
 
-// ISO codes by their English names, which match Natural Earth's except
-// for the abbreviated ones above. The first code wins, as deprecated ones
-// can share a name with a current one and come later (FX after FR).
 function getEnglishCodes() {
   const codes = new Map<string, string>();
 
@@ -85,8 +80,6 @@ function flag(code: string) {
   );
 }
 
-// The middle of a country's largest piece, so France points at Europe and
-// not between it and French Guiana.
 function mainCentroid(country: CountryFeature) {
   const geometry = country.geometry;
   const pieces: Polygon[] =
@@ -117,9 +110,6 @@ const WORLD = (
     englishCodes.get(country.properties.name),
 }));
 
-// A folder takes a country of the map by its name in any of the site's
-// languages, accents and case aside. The first language to use a name
-// keeps it.
 const CODES_BY_NAME = new Map<string, string>();
 const NAMES = LOCALES.map((locale) => regionNames(INTL_LOCALES[locale]));
 for (const { code } of WORLD) {
@@ -135,8 +125,6 @@ for (const { code } of WORLD) {
 
 export type Country = { code: string; folder: Folder; country: CountryFeature };
 
-// The Discogs folders named after a country, with records. Folders with
-// other names stay out.
 export function getCountries(folders: Folder[]): Country[] {
   const byCode = new Map<string, Folder>();
   for (const folder of getCustomFolders(folders)) {
@@ -150,15 +138,11 @@ export function getCountries(folders: Folder[]): Country[] {
   });
 }
 
-// The countries on a map: each filled by how many records it has, and a
-// bubble with the count, as the small ones (Cuba, Puerto Rico) are hard to
-// hit otherwise. Drawn on the server, so the page gets plain SVG.
 export default async function WorldMap(props: { countries: Country[] }) {
   const { t, intl } = await getI18n();
   const names = regionNames(intl);
   const places = props.countries;
 
-  // Frames the countries in the collection.
   const projection = geoEqualEarth().clipExtent([
     [0, 0],
     [WIDTH, HEIGHT],

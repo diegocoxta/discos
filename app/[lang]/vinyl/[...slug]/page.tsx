@@ -31,7 +31,6 @@ export async function generateMetadata(
 
   const title = `${details.release.title} — ${cleanName(details.release.artists[0].name)}`;
 
-  // Replaces the layout's openGraph as a whole, so it repeats what it needs.
   return {
     title,
     openGraph: {

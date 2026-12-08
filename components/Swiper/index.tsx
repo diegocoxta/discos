@@ -29,34 +29,27 @@ export default function Swiper({ records = [] }: SwiperProps) {
 
   const activeRecord = records[currentIndex];
 
-  // Função central que calcula a posição 3D de cada carta
   const getCardStyle = (index: number) => {
     const offset = index - currentIndex;
     const absOffset = Math.abs(offset);
 
-    // Se estiver muito longe (mais de 5 itens de distância), escondemos para poupar performance
     if (absOffset > 5) return { opacity: 0, pointerEvents: "none" };
 
     if (offset === 0) {
-      // ESTADO ATIVO (Frente e Centro)
       return {
         zIndex: 100,
         transform: "translateY(0) scale(1)",
         opacity: 1,
       };
     } else if (offset > 0) {
-      // PILHA DE CIMA / FUTURO (Atrás e deslocado para cima)
       return {
         zIndex: 100 - offset,
-        // Sobe 25px e diminui 4% da escala a cada item de distância
         transform: `translateY(-${offset * 25}px) scale(${1 - offset * 0.04})`,
-        opacity: 1 - offset * 0.05, // Escurece levemente os de trás
+        opacity: 1 - offset * 0.05,
       };
     } else {
-      // PILHA DE BAIXO / PASSADO (Atrás e deslocado totalmente para baixo)
       return {
         zIndex: 100 - absOffset,
-        // Cai para baixo da imagem ativa (280px) e cria uma lombada de 12px por item
         transform: `translateY(${200 + absOffset * 12}px) rotateX(-80deg) scale(${1 - absOffset * 0.02})`,
         opacity: 1,
       };
@@ -67,7 +60,6 @@ export default function Swiper({ records = [] }: SwiperProps) {
 
   return (
     <div className={styles.wrapper}>
-      {/* Container Principal da Animação */}
       <div className={styles.carouselContainer}>
         <button
           className={`${styles.arrowBtn} ${styles.prevBtn}`}
@@ -84,7 +76,6 @@ export default function Swiper({ records = [] }: SwiperProps) {
                 key={record.title || index}
                 className={styles.card}
                 style={getCardStyle(index) as React.CSSProperties}
-                // Permite clicar em um disco da pilha de cima para avançar direto pra ele
                 onClick={() => index > currentIndex && setCurrentIndex(index)}
               >
                 {record.cover && (
@@ -99,7 +90,6 @@ export default function Swiper({ records = [] }: SwiperProps) {
             ))}
           </div>
 
-          {/* Metadados do Disco Ativo */}
           {activeRecord && (
             <div className={styles.infoArea} key={activeRecord.title}>
               <p className={styles.artist}>{activeRecord.artist}</p>

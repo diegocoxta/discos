@@ -16,7 +16,6 @@ const LIST_PAGES =
 
 interface SearchFieldProps {
   placeholder: string;
-  // Lets the list toolbar restyle the field like the Apple Music one.
   className?: string;
   autoFocus?: boolean;
 }
@@ -27,10 +26,8 @@ function SearchField(props: SearchFieldProps & { query: string }) {
   const { t } = useI18n();
   const [value, setValue] = useState(props.query);
   const [lastQuery, setLastQuery] = useState(props.query);
-  // The phone header and the desktop sidebar both render a search field.
   const id = useId();
 
-  // Follows changes made elsewhere, like clicking an artist in the list.
   if (props.query !== lastQuery) {
     setLastQuery(props.query);
     setValue(props.query);
@@ -41,7 +38,6 @@ function SearchField(props: SearchFieldProps & { query: string }) {
   function updateSearch(next: string) {
     setValue(next);
 
-    // Pages without a list only search when the form is submitted.
     if (!isListPage) return;
 
     const url = new URL(window.location.href);
@@ -111,8 +107,6 @@ export function SearchBox(props: SearchFieldProps) {
   );
 }
 
-// Wishlist records live at /vinyl/id/title, collection copies at
-// /vinyl/id/instanceId/title (see createVinylLink).
 function isWishlistPage(pathname: string) {
   return (
     pathname === "/wishlist" ||
@@ -120,15 +114,11 @@ function isWishlistPage(pathname: string) {
   );
 }
 
-// Phones only, after the Music app on iOS: the floating tab bar with search
-// in its own round button, which turns the bar into a search field. From
-// 768px the sidebar in components/Library takes its place.
 export default function Header() {
   const pathname = useLocalPathname();
   const { t } = useI18n();
   const [searching, setSearching] = useState(false);
   const isWishlist = isWishlistPage(pathname);
-  // The about page opens from the profile picture, outside the tabs.
   const isAbout = pathname === "/about";
 
   const tabs = [
@@ -145,7 +135,6 @@ export default function Header() {
       active: isWishlist,
     },
   ];
-  // The about page, outside the tabs, returns from search to the first one.
   const current = tabs.find((tab) => tab.active) ?? tabs[0];
 
   return (

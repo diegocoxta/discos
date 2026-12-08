@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- these render to PNG, not HTML */
+/* eslint-disable @next/next/no-img-element */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -6,8 +6,6 @@ import { BRAND, recordDataUri } from "./icon";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 
-// Geist, as the renderer ships only its regular weight and the titles are
-// bold, as on the site. Passing fonts replaces the default, so both go in.
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700 }[]>;
 
 export function loadFonts() {
@@ -22,8 +20,6 @@ export function loadFonts() {
   return fonts;
 }
 
-// Covers and avatars go in as data, fetched (and cached) here: left to the
-// image renderer, some drop when many are drawn at once.
 export async function loadImage(url?: string) {
   if (!url) return undefined;
 
@@ -88,12 +84,10 @@ function Cover(props: {
   );
 }
 
-// The site: the owner, the record count and the newest covers in a fan.
 export function SiteShareImage(props: {
   subtitle: string;
   count: string;
   avatar?: string;
-  // Newest first.
   covers: string[];
 }) {
   const covers = props.covers.slice(0, 5).toReversed();
@@ -164,7 +158,6 @@ export function SiteShareImage(props: {
   );
 }
 
-// A record: its cover with the vinyl coming out of it, in the record's color.
 export function RecordShareImage(props: {
   title: string;
   artist: string;
@@ -203,7 +196,6 @@ export function RecordShareImage(props: {
           alt=""
           style={{
             position: "absolute",
-            // Out of the sleeve by 160px, 60px short of the text.
             left: cover - vinyl / 2 - 40,
             top: (cover - vinyl) / 2,
           }}
@@ -260,15 +252,9 @@ export function RecordShareImage(props: {
   );
 }
 
-// The launch screen of the app on the iPhone home screen: the title over a
-// record coming up from the bottom edge.
 export function SplashImage(props: { width: number; height: number }) {
   const { width, height } = props;
-  // Measured on the short side, so landscape iPads look the same.
   const unit = Math.min(width, height);
-  // The top 38% of the record shows, label included. On iPads it shrinks so
-  // that part stays under a third of the screen, clear of the title, which
-  // is centered in the space above it.
   const record = Math.round(Math.min(unit * 1.3, (height * 0.32) / 0.38));
   const title = Math.round(unit * 0.16);
   const recordTop = height - record * 0.38;

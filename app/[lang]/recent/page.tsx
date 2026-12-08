@@ -30,8 +30,6 @@ async function getRecent() {
 
   return {
     list: sortByAcquisition(collection.releases, acquisitionFieldId),
-    // "This month" and the other sections count from when the page is built
-    // (again every 5 minutes, see revalidate).
     builtAt: Date.now(),
   };
 }

@@ -12,8 +12,6 @@ import {
 } from "@/lib/brand/images";
 import { cleanName, mergeNoteData } from "@/lib/utils";
 
-// The share image of a record page (see its generateMetadata). Not an
-// opengraph-image file, which Next doesn't allow under a catch-all.
 export async function GET(
   request: Request,
   props: { params: Promise<{ lang: string; slug: string[] }> },
@@ -21,7 +19,6 @@ export async function GET(
   const { lang, slug } = await props.params;
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const t = getDictionary(locale);
-  // Same segments as the page: id/instanceId/title is a collection copy.
   const [id, instanceid] = slug;
   const [details, profile] = await Promise.all([
     getRecordDetails(id, slug.length > 2 ? instanceid : undefined),
@@ -29,8 +26,6 @@ export async function GET(
   ]);
   const release = details?.release;
 
-  // Discogs down or rate limited: the site's image for now, kept nowhere,
-  // so the next request tries the record again.
   if (!release) {
     const fallback = NextResponse.redirect(
       new URL(`/${locale}/opengraph-image`, request.url),
@@ -65,8 +60,6 @@ export async function GET(
     {
       ...SHARE_SIZE,
       fonts,
-      // A day, instead of the year ImageResponse sets: a record's cover or
-      // Color can change.
       headers: {
         "Cache-Control": "public, max-age=86400, s-maxage=86400",
       },

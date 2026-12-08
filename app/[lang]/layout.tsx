@@ -10,7 +10,6 @@ import { getI18n } from "@/lib/i18n/server";
 
 import "@/app/globals.css";
 
-// Each page is built once per language; proxy.ts picks which one to serve.
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
@@ -39,8 +38,6 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
     },
-    // Added to the iPhone home screen, it opens full screen with the page
-    // under the status bar (see the safe-area insets in the styles).
     appleWebApp: {
       capable: true,
       title: "discos.",
@@ -57,9 +54,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Runs before the first paint so the saved theme and sidebar state never
-// flash. The site is dark by default, whatever the system preference; light
-// only when the visitor picks it with the toggle.
 const PREFERENCES_SCRIPT = `(function () {
   var root = document.documentElement;
   function read(key) {

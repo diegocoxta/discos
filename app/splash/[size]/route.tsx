@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { loadFonts, SplashImage } from "@/lib/brand/images";
 import { SPLASH_SCREENS } from "@/lib/brand/splash";
 
-// Built once per screen; the list is in the layout's appleWebApp metadata.
 export const dynamic = "force-static";
 export const dynamicParams = false;
 

@@ -2,7 +2,6 @@
   margin: 0;
 }
 
-/* A gutter for the counts on the left, the plot, and the years below. */
 .chart {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
@@ -68,8 +67,6 @@
   overflow: visible;
 }
 
-/* The accent of each theme (accent-text-color), checked against both
-   surfaces. */
 .area {
   fill: var(--accent-text-color);
   fill-opacity: 0.1;
@@ -84,7 +81,6 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* 8px with a 2px ring of the surface around it. */
 .dot {
   position: absolute;
   width: 12px;
@@ -100,7 +96,6 @@
   }
 }
 
-/* Left of the last point, which sits on the right edge, near the top. */
 .endLabel {
   position: absolute;
   right: 12px;
@@ -118,7 +113,6 @@
   pointer-events: none;
 }
 
-/* At the top of the plot, beside the crosshair on its roomier side. */
 .tooltip {
   position: absolute;
   top: 0;

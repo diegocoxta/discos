@@ -18,16 +18,12 @@
   --backdrop: linear-gradient(#e6e8eb, #c9ccd1);
   --tabbar-height: 0px;
 
-  /* Type scale after Apple Music: the iOS app on phones, the Mac app from
-     768px. Same SF Pro system font, set on body below. */
   --font-large-title: 34px;
   --font-title: 22px;
   --font-headline: 17px;
   --font-body: 15px;
   --font-caption: 12px;
 
-  /* Set before the first paint by the script in app/[lang]/layout.tsx: dark
-     unless the visitor picked light. */
   &[data-theme="dark"] {
     color-scheme: dark;
     --background-color: #1c1c1e;
@@ -45,8 +41,6 @@
     --backdrop: linear-gradient(#2b2d31, #151618);
   }
 
-  /* Room for the floating tab bar on phones, so it never covers the end of
-     the page. */
   @media (width < 768px) {
     --tabbar-height: 92px;
   }
@@ -64,9 +58,6 @@ html {
   height: 100%;
 }
 
-/* clip, not hidden: hidden makes body a scroll container that never
-   scrolls, and every sticky element would stick to it instead of the
-   window. */
 html,
 body {
   max-width: 100vw;

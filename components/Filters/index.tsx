@@ -23,16 +23,11 @@ import styles from "./styles.module.css";
 
 type Icon = React.ComponentType<{ className?: string }>;
 
-// The sheet that holds them on phones (see components/Library).
 export const FILTERS_SHEET_ID = "filtros";
 
 interface FiltersProps {
   folders: Folder[];
-  // The page being shown, as a path ("/" or "/folder/ID"). It comes from the
-  // page: deriving it from usePathname left "All" unselected in
-  // the prerendered home page.
   current?: string;
-  // Artists, genres, release and acquisition years.
   groups: {
     artists: SidebarItem[];
     styles: SidebarItem[];
@@ -54,8 +49,6 @@ function renderCounter(count: number) {
   return count.toString();
 }
 
-// A row's count, which turns into a spinner while its page loads. Pages
-// already prefetched open without it.
 function Counter(props: { count?: number }) {
   const { pending } = useLinkStatus();
 
@@ -68,8 +61,6 @@ function Counter(props: { count?: number }) {
   return <span className={styles.counter}>{renderCounter(props.count)}</span>;
 }
 
-// The Library of the Music app: the Mac sidebar from 768px, and on phones the
-// rows of the Library tab, in a sheet opened from the page's top bar.
 export default function Filters(props: FiltersProps) {
   const { t } = useI18n();
   const all = props.folders?.find(
@@ -89,7 +80,6 @@ export default function Filters(props: FiltersProps) {
     icon: Clock,
   };
 
-  // The wishlist and the folders made in Discogs.
   const lists: Item[] = [
     {
       href: "/wishlist",
@@ -124,8 +114,6 @@ export default function Filters(props: FiltersProps) {
     );
   }
 
-  // Shown like the playlist folders of the Music sidebar: a row with a
-  // disclosure arrow that opens its items below it.
   const groups = [
     { title: t.nav.artists, items: props.groups.artists, icon: MicVocal },
     { title: t.nav.genres, items: props.groups.styles, icon: GuitarsIcon },
@@ -141,8 +129,6 @@ export default function Filters(props: FiltersProps) {
     },
   ].filter((group) => group.items.length > 0);
 
-  // Sections work like the Library and Playlists of the Music sidebar: they
-  // start open and collapse from their header.
   const sections = [
     {
       title: t.nav.collection,
@@ -154,8 +140,6 @@ export default function Filters(props: FiltersProps) {
             <li key={group.title}>
               <details
                 className={styles.group}
-                // A group opens by itself when the page shows one of its
-                // items.
                 open={group.items.some((item) => item.href === props.current)}
               >
                 <summary className={styles.item}>

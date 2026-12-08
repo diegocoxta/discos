@@ -1,5 +1,3 @@
-/* Floats inside the screen edges, as the sheets of iOS 26, and slides in
-   over a dimmed page. Tapping the page closes it (popover light dismiss). */
 .sheet {
   @media (width < 768px) {
     inset: auto 8px max(8px, env(safe-area-inset-bottom));
@@ -50,15 +48,12 @@
   }
 }
 
-/* The page behind stays put while the sheet scrolls. */
 @media (width < 768px) {
   :global(html):has(.sheet:popover-open) {
     overflow: hidden;
   }
 }
 
-/* No height, so the close button sits beside the first title and stays at
-   the top while the sheet scrolls. */
 .header {
   position: sticky;
   top: 0;

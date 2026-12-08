@@ -1,6 +1,3 @@
-// The app icon and the record drawn in the share and splash images, as SVG
-// so one drawing serves every size.
-
 export const BRAND = {
   background: "#1c1c1e",
   wine: "#781e0e",
@@ -15,8 +12,6 @@ function point(cx: number, cy: number, r: number, degrees: number) {
   return `${cx + r * Math.cos(radians)} ${cy + r * Math.sin(radians)}`;
 }
 
-// Grooves and a soft sheen when there is room for them, then the label and
-// the spindle hole.
 function record(
   cx: number,
   cy: number,
@@ -54,12 +49,8 @@ function toDataUri(svg: string) {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
-// A "d." whose bowl is a record, after the "discos." title. Android crops
-// its icons to a circle 80% wide, so the maskable one draws smaller.
 export function iconDataUri(size: number, options: { maskable?: boolean } = {}) {
   const s = size;
-  // Browser tabs show the square as it is, so small icons round their
-  // corners; home screens round the big ones themselves.
   const radius = s <= 64 ? s * 0.22 : 0;
   const scale = options.maskable ? 0.8 : 1;
   const offset = (s * (1 - scale)) / 2;
@@ -69,7 +60,6 @@ export function iconDataUri(size: number, options: { maskable?: boolean } = {}) 
       `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">`,
       `<rect width="${s}" height="${s}" rx="${radius}" fill="${BRAND.wine}"/>`,
       `<g transform="translate(${offset} ${offset}) scale(${scale})">`,
-      // Grooves turn to noise below 64px.
       record(
         s * 0.43,
         s * 0.58,
@@ -84,8 +74,6 @@ export function iconDataUri(size: number, options: { maskable?: boolean } = {}) 
   );
 }
 
-// A record alone, in the record's own color when it has one. The color is
-// the Color custom field, typed by hand, so only plain CSS colors get in.
 export function recordDataUri(size: number, label: string, color?: string) {
   const r = size / 2;
   const disc = color?.trim().match(/^[#\w(),.%\s-]+$/) ? color.trim() : undefined;

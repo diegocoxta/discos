@@ -16,7 +16,6 @@ function formatMonth(month: string, locale: string) {
   });
 }
 
-// A round top for the axis with at most four steps (0, 25, 50, 75, 100).
 function getTicks(max: number) {
   const step =
     [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(
@@ -27,10 +26,6 @@ function getTicks(max: number) {
   return Array.from({ length: top / step + 1 }, (_, index) => index * step);
 }
 
-// The running total of the collection month by month, as an area with a
-// line on top. The plot is SVG stretched to its box; the text, the end
-// marker and the hover layer are HTML laid over it by percentage, so they
-// keep their size at any width.
 export default function GrowthChart(props: { points: GrowthPoint[] }) {
   const points = props.points;
   const { t, intl } = useI18n();

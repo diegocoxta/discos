@@ -17,7 +17,6 @@ interface VinylDetailsProps {
   customFields?: Field[];
   showStores?: boolean;
   streamingUrl?: string;
-  // Horizontal position of the arrow that points at the cover in the grid.
   notch?: string;
 }
 
@@ -49,8 +48,6 @@ function getStoreLinks(release: ReleaseDetails) {
 
   const googleQuery = new URLSearchParams({ q: `${term} vinil` });
 
-  // Every vinyl pressing of the album, as the wishlist holds just one of
-  // them; the release itself when it has no master.
   const discogsHref = release.master_id
     ? `https://www.discogs.com/sell/list?${new URLSearchParams({
         master_id: String(release.master_id),
@@ -86,8 +83,6 @@ function getStoreLinks(release: ReleaseDetails) {
   ];
 }
 
-// Vinyl positions start with the side letter (A1, B2…). Anything else, like
-// a CD-style "1" or a heading row, falls into a group without a side.
 function groupBySide(tracklist: Tracklist[]) {
   const sides: { side: string; tracks: Tracklist[] }[] = [];
 
@@ -258,8 +253,6 @@ export default function VinylDetails(props: VinylDetailsProps) {
   );
 }
 
-// Shown while a record loads, in the shape of the panel: the opened sleeve,
-// the title lines and the tracklist.
 export function VinylDetailsSkeleton(props: { notch?: string }) {
   const { t } = useI18n();
 

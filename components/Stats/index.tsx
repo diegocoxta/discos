@@ -37,8 +37,6 @@ const RANKING_COLORS = [
   "#8e8e93",
 ];
 
-// A top 10 with a bar for each count, relative to the first, in the accent
-// or in a color per row.
 function Ranking(props: {
   items: RankingType;
   filter: "artist" | "style";

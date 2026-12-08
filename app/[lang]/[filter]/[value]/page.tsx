@@ -20,7 +20,6 @@ function getAcquisitionYear(record: Instance) {
   return String(new Date(record.date_added).getUTCFullYear());
 }
 
-// Artist and style pages only have the slug, so the name comes from a record.
 function getFilterName(
   record: Instance,
   filter: string,
@@ -104,7 +103,6 @@ export default async function FilterPage(props: FilterPageProps) {
       : undefined;
   const customFields = await getCustomFields();
   const { t } = await getI18n();
-  // The folders Discogs always has, under a name in the page's language.
   const folderNames: Record<string, string> = {
     all: t.pages.filter.folderAll,
     uncategorized: t.pages.filter.folderUncategorized,
@@ -114,8 +112,6 @@ export default async function FilterPage(props: FilterPageProps) {
     (field) => field.name === "Acquisition Date",
   )?.id;
 
-  // Filtered after sortByAcquisition, which puts the acquisition date in
-  // date_added, so the year filter sees it.
   const list = sortAlphabetically(
     sortByAcquisition(collection.releases, customFieldDateId).filter(
       (release) => {

@@ -1,4 +1,3 @@
-/* As tall as the list toolbar, so the buttons line up with it. */
 .container {
   flex-shrink: 0;
   display: none;

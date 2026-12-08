@@ -14,9 +14,6 @@ import LanguagePicker from "@/components/LanguagePicker";
 
 import styles from "./styles.module.css";
 
-// The theme, sidebar and layout state live as data attributes on <html>, set
-// before the first paint by the script in app/[lang]/layout.tsx, so the icons are
-// swapped with CSS and no state has to be hydrated.
 export function savePreference(key: string, value: string | null) {
   try {
     if (value) {
@@ -25,7 +22,6 @@ export function savePreference(key: string, value: string | null) {
       localStorage.removeItem(key);
     }
   } catch {
-    // Private browsing can block storage; the choice then lasts the visit.
   }
 }
 
@@ -77,8 +73,6 @@ export function ThemeButton(props: { className?: string }) {
   );
 }
 
-// The top row of the desktop sidebar, where the Music app has the window
-// buttons. With the sidebar hidden, only its toggle stays, over the page.
 export default function WindowControls() {
   const { t } = useI18n();
 

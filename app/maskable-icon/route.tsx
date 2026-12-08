@@ -2,8 +2,6 @@ import { ImageResponse } from "next/og";
 
 import { iconDataUri } from "@/lib/brand/icon";
 
-// The Android icon, in the manifest: drawn smaller so the circle it is
-// cropped to leaves it whole.
 export const dynamic = "force-static";
 
 export function GET() {

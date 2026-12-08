@@ -21,8 +21,6 @@ import { getSidebarGroups, sortByAcquisition } from "@/lib/utils";
 import styles from "./styles.module.css";
 
 interface LibraryProps {
-  // The page being shown, as a path ("/", "/folder/ID", "/wishlist",
-  // "/about"), to select its row in the sidebar.
   current?: string;
 }
 
@@ -68,12 +66,8 @@ export default async function Library(
     <>
       <Header />
       <div className={styles.container}>
-        {/* On phones only the top bar shows, with the buttons of the
-            sidebar. */}
         <aside className={styles.sidebar}>
           <div className={styles.sidebarContent}>
-            {/* First, as it stays when the sidebar is hidden (see the
-                styles). */}
             <WindowControls />
             <div className={styles.topBar}>
               <button

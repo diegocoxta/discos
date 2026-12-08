@@ -12,15 +12,11 @@ import { getBio, getHomePage } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
-// Closing is kept like the theme: data-welcome on <html>, set again before
-// the first paint by app/[lang]/layout.tsx, so the banner never flashes back.
 function close() {
   document.documentElement.dataset.welcome = "hidden";
   savePreference("welcome", "hidden");
 }
 
-// Above the collection on the home page, telling visitors whose records
-// these are, until they close it.
 export default function Welcome(props: { profile?: Profile | null }) {
   const { t } = useI18n();
   const homePage = getHomePage(props.profile?.home_page);

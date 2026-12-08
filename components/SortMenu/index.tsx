@@ -15,7 +15,6 @@ interface SortMenuProps {
   field: SortField;
   order: SortOrder;
   dateLabel: string;
-  // Without it the menu only switches the view, for lists in a fixed order.
   onChange?: (field: SortField, order: SortOrder) => void;
   view: ListView;
   onViewChange: (view: ListView) => void;

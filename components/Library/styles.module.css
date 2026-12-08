@@ -2,12 +2,8 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* On phones the large title keeps its height and the page takes the rest
-     of the screen, which would otherwise be shared between them. */
   grid-template-rows: auto 1fr;
   flex: 1;
-  /* Clear of the notch in landscape, as the page reaches the screen edges
-     (viewportFit in app/[lang]/layout.tsx). */
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 
   @media (width >= 768px) {
@@ -16,8 +12,6 @@
   }
 }
 
-/* On phones it keeps only the large title in view, and the sheet with the
-   filters, which needs a rendered parent to open. */
 .sidebar {
   @media (width < 768px) {
     padding: max(16px, env(safe-area-inset-top)) 16px 12px;
@@ -30,11 +24,6 @@
   }
 }
 
-/* Pinned to the viewport, so the profile stays at the bottom of the screen
-   however far the page scrolls. In the centered window the first 32px are
-   the margin above it, so it grows into them as that margin scrolls away.
-   dvh, as 100vh on iPad Safari is taller than the space under its toolbars
-   and would push the profile off the screen. */
 .sidebarContent {
   @media (width >= 768px) {
     position: sticky;
@@ -59,8 +48,6 @@
   }
 }
 
-/* The top row on phones: the menu on the left, the toggles and the profile
-   picture on the right, as in the Music app. */
 .topBar {
   display: flex;
   align-items: center;
@@ -83,7 +70,6 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  /* Lines the icon up with the page's left edge. */
   margin-left: -6px;
   margin-right: auto;
   border: 0;
@@ -188,9 +174,6 @@ svg.avatar {
   }
 }
 
-/* The Music app hides the sidebar completely and keeps only its toggle at
-   the top left, so the column collapses and the toggle floats over the
-   page, which makes room for it. */
 @media (width >= 768px) {
   :global(html[data-sidebar="hidden"]) {
     .container {

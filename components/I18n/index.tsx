@@ -15,9 +15,6 @@ const LOCALE_PREFIX = new RegExp(`^/(${LOCALES.join("|")})(?=/|$)`);
 
 const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
 
-// Gives Client Components the page's language. The dictionaries have
-// functions, so they can't be passed from the server; each one is imported
-// here instead.
 export function I18nProvider(
   props: React.PropsWithChildren<{ locale: Locale }>,
 ) {
@@ -34,8 +31,6 @@ export function useI18n() {
   return { locale, t: getDictionary(locale), intl: INTL_LOCALES[locale] };
 }
 
-// The path as the visitor sees it. Pages are rendered at /pt/about and
-// served at /about (see proxy.ts), and usePathname can give either.
 export function useLocalPathname() {
   return usePathname().replace(LOCALE_PREFIX, "") || "/";
 }

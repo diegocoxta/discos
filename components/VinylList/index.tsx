@@ -40,11 +40,7 @@ interface VinylListProps {
   title: string;
   subtitle?: string;
   randomHref?: string;
-  // Splits the list into sections by acquisition date, relative to this
-  // time, instead of following the sort menu. It comes from the server, so
-  // the page hydrates with the same sections it was rendered with.
   groupedAt?: number;
-  // Shown between the toolbar and the records, except while searching.
   banner?: React.ReactNode;
 }
 
@@ -73,7 +69,6 @@ function search(
   return results.map((result) => result.item);
 }
 
-// URL values are in Portuguese, like the rest of the site.
 const SORT_PARAM = "ordenar";
 const ORDER_PARAM = "ordem";
 const SORT_FIELDS: Record<string, SortField> = {
@@ -111,9 +106,6 @@ function searchArtist(name: string) {
   window.history.replaceState(null, "", url);
 }
 
-// Grid or list lives on <html> as data-view, set before the first paint by
-// the script in app/[lang]/layout.tsx, and the CSS lays the records out from it, so
-// a saved list never shows as a grid first.
 const VIEW_EVENT = "viewchange";
 
 function subscribeView(onChange: () => void) {
@@ -183,10 +175,7 @@ function VinylListContent(props: ContentProps) {
     const element = listRef.current;
     if (!element) return;
 
-    // ResizeObserver also fires once when it starts observing.
     const observer = new ResizeObserver(() => {
-      // Every section has the same columns; the first one may come and go
-      // with the search.
       const grid = element.querySelector("ul");
       if (grid) {
         setColumns(
@@ -197,7 +186,6 @@ function VinylListContent(props: ContentProps) {
     observer.observe(element);
 
     return () => observer.disconnect();
-    // The view changes the columns without resizing the list.
   }, [view]);
 
   useEffect(() => {
@@ -217,7 +205,6 @@ function VinylListContent(props: ContentProps) {
     event: React.MouseEvent<HTMLAnchorElement>,
     record: Want | Instance,
   ) {
-    // Phones, new tabs and modified clicks keep following the link.
     if (
       event.button !== 0 ||
       event.metaKey ||
@@ -288,7 +275,6 @@ function VinylListContent(props: ContentProps) {
     const openIndex = records.findIndex(
       (record) => recordKey(record) === openKey,
     );
-    // The panel goes right after the last record of the clicked row.
     const panelAfter =
       openIndex < 0
         ? -1
@@ -297,8 +283,6 @@ function VinylListContent(props: ContentProps) {
             (Math.floor(openIndex / columns) + 1) * columns - 1,
           );
     const column = openIndex % columns;
-    // In the list the notch points at the cover, 8px of row padding and half
-    // of its 40px in.
     const notch =
       view === "list"
         ? "28px"
@@ -335,8 +319,6 @@ function VinylListContent(props: ContentProps) {
                 </span>
               </Link>
               <p className={styles.meta}>
-                {/* Artist pages only list the collection, so a wishlist
-                    artist searches the wishlist instead. */}
                 {isCollection ? (
                   <Link
                     href={`/artist/${slug(artist)}`}
@@ -381,7 +363,6 @@ function VinylListContent(props: ContentProps) {
         <div className={styles.tools}>
           <Link
             href={props.randomHref ?? "/random"}
-            // The random routes must never be prefetched (see AGENTS.md).
             prefetch={false}
             className={styles.shuffle}
             aria-label={t.list.random}
@@ -458,8 +439,6 @@ export default function VinylList(props: VinylListProps) {
   );
 }
 
-// Shown while a list page loads: its toolbar and a grid of covers, with
-// placeholders where the text goes.
 export function VinylListSkeleton() {
   const { t } = useI18n();
 

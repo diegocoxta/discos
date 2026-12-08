@@ -32,8 +32,6 @@
   dominant-baseline: central;
   pointer-events: none;
 
-  /* Too small to read once the map shrinks to a phone; the list below has
-     the numbers. */
   @media (width < 768px) {
     display: none;
   }
@@ -57,8 +55,6 @@
   }
 }
 
-/* Beside the ranking once the stats (components/Stats, the nearest
-   container) have room for two columns. */
 .layout {
   @container (width >= 680px) {
     display: grid;

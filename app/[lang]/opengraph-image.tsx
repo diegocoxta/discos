@@ -14,8 +14,6 @@ import { sortByAcquisition } from "@/lib/utils";
 export const alt = "discos.";
 export const size = SHARE_SIZE;
 export const contentType = "image/png";
-// Hourly, so the newest covers show up and a build that hit the Discogs
-// rate limit heals.
 export const revalidate = 3600;
 
 export default async function Image(props: {

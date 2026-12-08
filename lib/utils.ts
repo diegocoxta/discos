@@ -2,8 +2,6 @@ import slugify from "slugify";
 import { Field, Folder, Instance, Note, Profile, Release, Want } from "./types";
 import type { Dictionary } from "./i18n";
 
-// The folders created by the owner: Discogs always has "All" and
-// "Uncategorized", so they don't count.
 export function getCustomFolders(folders: Folder[] = []) {
   return folders
     .filter(
@@ -26,7 +24,6 @@ export function searchSlug(term: string) {
   return slugify(term, { lower: true, strict: true });
 }
 
-// Month and year, in the language of the page (an Intl tag).
 export function formatDate(date: string, locale: string) {
   return new Date(date).toLocaleDateString(locale, {
     timeZone: "UTC",
@@ -52,11 +49,6 @@ export function sortByAcquisition(
     );
 }
 
-// Splits records by when they were acquired, as the Recently Added view of
-// the Music app: this month, the last 3 and 6 months, the rest of this year,
-// then each earlier year, newest first. Dates are read in UTC, like
-// formatDate. The records must already carry the acquisition date
-// (sortByAcquisition).
 export function groupByAcquisition<T extends Want | Instance>(
   releases: T[],
   now: Date,
@@ -95,7 +87,6 @@ const collator = new Intl.Collator("pt-BR", {
   numeric: true,
 });
 
-// Leading punctuation is dropped so "¿Será Posible El Sur?" sorts under S.
 function sortKey(value: string) {
   return value.replace(/^[^\p{L}\p{N}]+/u, "");
 }
@@ -187,9 +178,6 @@ function countBy(values: string[]) {
 
 export type SidebarItem = { href: string; name: string; count: number };
 
-// Artists, styles, release years and acquisition years of the collection,
-// for the sidebar.
-// The releases must already carry the acquisition date (sortByAcquisition).
 export function getSidebarGroups(releases: Instance[]) {
   const byName = (a: SidebarItem, b: SidebarItem) =>
     collator.compare(sortKey(a.name), sortKey(b.name));
@@ -228,13 +216,10 @@ export function getSidebarGroups(releases: Instance[]) {
   return { artists, styles, released, years };
 }
 
-// "Anos 70" for 1970, "Anos 2010" for 2010.
 function endSentence(text: string) {
   return /[.!?…]$/.test(text) ? text : `${text}.`;
 }
 
-// The text on the about page and in the welcome banner: the Discogs bio,
-// so it changes without a deploy, or a hello with the name without one.
 export function getBio(
   profile: Profile | null | undefined,
   hello: (name: string) => string,
@@ -245,7 +230,6 @@ export function getBio(
   return profile?.name ? hello(profile.name) : "";
 }
 
-// The home page set on the Discogs profile, which may lack the protocol.
 export function getHomePage(value?: string) {
   const trimmed = value?.trim();
   if (!trimmed) return null;
@@ -260,10 +244,6 @@ export function getHomePage(value?: string) {
   }
 }
 
-// Records acquired in each month and the running total, from the first
-// month with a record to the last one, months without any included. Dates
-// are read in UTC, like formatDate. The releases must already carry the
-// acquisition date (sortByAcquisition).
 export function getCollectionGrowth(releases: Instance[]) {
   const added = new Map<string, number>();
 
@@ -313,8 +293,6 @@ export function getCollectionStats(releases: Instance[]) {
   const starts = decadeCounts.map(({ name }) => Number(name));
   const first = Math.min(...starts);
 
-  // Every decade from the oldest record to the newest, empty ones included,
-  // so the chart reads as a timeline.
   const length = starts.length ? (Math.max(...starts) - first) / 10 + 1 : 0;
   const decades = Array.from({ length }, (_, i) => {
     const decade = first + i * 10;

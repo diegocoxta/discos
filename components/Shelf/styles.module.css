@@ -45,15 +45,11 @@
   }
 }
 
-/* =========================================
-   TOOLTIP DO TÍTULO
-========================================= */
 
 .tooltip {
   position: absolute;
   top: -70px;
   left: 50%;
-  /* Centraliza no eixo X e desce um pouquinho para o efeito de entrada */
   transform: translateX(-50%) translateY(10px);
   color: #000;
   font-size: 14px;
@@ -61,7 +57,6 @@
   pointer-events: none; /* Importante: Impede que o tooltip roube o mouse do hover */
   text-align: center;
 
-  /* Escondido por padrão */
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);

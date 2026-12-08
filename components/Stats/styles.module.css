@@ -5,9 +5,6 @@
   container-type: inline-size;
 }
 
-/* With room for two columns, the styles and the artists sit side by side.
-   Dense placement pulls the artists up beside the styles, past the decades,
-   so the order stays as written on phones and in the markup. */
 .sections {
   @container (width >= 680px) {
     display: grid;
@@ -105,8 +102,6 @@
   }
 }
 
-/* The share of each style or top artist, colored like its row in the
-   ranking below; for the artists, the rest of the collection follows. */
 .bar {
   display: flex;
   height: 20px;
@@ -192,7 +187,6 @@
   }
 }
 
-/* Auto, not 1: under the name on phones a zero basis would take its height. */
 .track {
   flex: auto;
   height: 4px;
@@ -275,7 +269,6 @@
   }
 }
 
-/* The padding keeps room for the count that sits on top of the tallest bar. */
 .columnArea {
   flex: 1;
   min-height: 0;

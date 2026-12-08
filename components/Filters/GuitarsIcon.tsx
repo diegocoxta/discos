@@ -1,5 +1,3 @@
-// Two guitars, for genres: lucide only has one, and the Music sidebar shows a
-// group of instruments. Drawn on lucide's 24px grid so it matches the others.
 export default function GuitarsIcon(props: { className?: string }) {
   return (
     <svg

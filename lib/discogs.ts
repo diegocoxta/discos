@@ -171,7 +171,6 @@ export type RecordDetails = {
   streamingUrl?: string;
 };
 
-// A collection copy has an instance id; a wishlist record doesn't.
 export async function getRecordDetails(
   id: string,
   instanceid?: string,
@@ -193,7 +192,6 @@ export async function getRecordDetails(
     };
   }
 
-  // Wishlist items have no custom fields, so their link lives in the notes.
   const want = (await getWishlist()).wants.find(
     (want) => String(want.id) === id,
   );

@@ -56,8 +56,8 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   `styles.module.css`). No global CSS beyond `app/globals.css`.
 - Match the style of surrounding code; keep diffs minimal.
 - Don't add dependencies without a clear need.
-- Only comment corner cases that would otherwise be hard to understand from
-  reading the code alone.
+- No comments in code (TypeScript, CSS, workflows): the code explains itself.
+  Only `eslint-disable` directives, which change what the linter does.
 - **Git commits:** [Conventional Commits](https://www.conventionalcommits.org/)
   (`type(scope): subject`).
   - Never add a `Co-Authored-By` trailer (or any other AI attribution) to
