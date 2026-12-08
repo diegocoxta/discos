@@ -13,7 +13,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 
 ## Features
 
-- **Collection and wishlist**, read live from the Discogs API and cached for 5 minutes.
+- **Collection and wishlist**, read live from the Discogs API and cached for 15 minutes.
 - **Apple Music-style layout:** a sidebar on desktop; on phones, a top row of buttons, a bottom sheet with the filters and a floating tab bar.
 - **Grid or list view**, remembered in the browser like the light/dark theme.
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
@@ -21,11 +21,11 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year).
 - **Record details** in a modal (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
-- **Random record** at `/random` (optionally `/random?folder=ID`) and `/wishlist/random`. Handy as a QR code taped to your turntable.
+- **Random record** at `/random` (optionally `/random?folder=ID`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
 - **About page** (`/about`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
 - **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed.
 - **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon and launch screen.
-- **Share images** for the site (your newest covers) and for each record (its cover, with the vinyl in the record's `Color`), in the visitor's language.
+- **Share images** for the site (your newest covers) and for each record (its cover, with the vinyl in the record's `Color`), in the visitor's language. Each record also has an Instagram story image: swap `/vinyl/` in its address for `/images/story/vinyl/` (in the visitor's language, or pick one with `/pt/images/story/vinyl/`, `en` or `es`).
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
 The interface is in English, Portuguese and Spanish. The language comes from the browser (English when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.
@@ -47,8 +47,8 @@ Fill in `.env`:
 | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------- |
 | `DISCOGS_USERNAME` | yes      | The Discogs user whose collection and wishlist are shown. Must be public.                                             |
 | `DISCOGS_TOKEN`    | yes      | A personal access token, generated at [discogs.com/settings/developers](https://www.discogs.com/settings/developers). |
-| `REBUILD_TOKEN`    | no       | Secret that enables `/rebuild?token=…`, which clears the Discogs cache on demand.                                     |
 | `SITE_URL`         | no       | Public URL of the site, used for absolute links in share previews.                                                    |
+| `DISCOGS_API_URL`  | no       | Another address for the Discogs API, to test against a local mock without spending the rate limit.                    |
 
 Then start the dev server:
 
@@ -111,11 +111,11 @@ Wishlist items have no custom fields. Their notes show up on the wishlist cards,
 | `yarn start` | Serve the production build. |
 | `yarn lint`  | ESLint.                     |
 
-The build fetches data from Discogs to pre-render folders, artists and styles, so `DISCOGS_USERNAME` and `DISCOGS_TOKEN` must be set at build time too. Discogs limits authenticated requests to about 60 per minute. If a build hits the limit (HTTP 429), the affected pages render empty until the cache refreshes. Re-run the build or call `/rebuild`.
+The build fetches data from Discogs to pre-render folders, artists and styles, so `DISCOGS_USERNAME` and `DISCOGS_TOKEN` must be set at build time too. Discogs limits authenticated requests to about 60 per minute. If Discogs fails during a build (a 429 when it hits the limit, or an outage), the build fails and the previous deploy stays up; run it again a minute later. On the live site a failed refresh keeps the last good version of each page.
 
 ## Deploying
 
-The project is a standard Next.js app and runs on [Vercel](https://vercel.com) without extra setup. Set the environment variables above in your project settings. To refresh data right after you change something in Discogs, open `/rebuild?token=YOUR_REBUILD_TOKEN`.
+The project is a standard Next.js app and runs on [Vercel](https://vercel.com) without extra setup. Set the environment variables above in your project settings. Changes in Discogs show up within 15 minutes.
 
 ### Making it yours
 
