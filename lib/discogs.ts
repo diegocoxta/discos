@@ -31,34 +31,30 @@ async function getResource<T>(
   url: string,
   revalidate = 900,
 ): Promise<T | null> {
-  if (Date.now() < pausedUntil) return null;
-
-  try {
-    const request = await fetch(`${API_URL}/${url}`, {
-      headers: {
-        Authorization: `Discogs token=${process.env.DISCOGS_TOKEN}`,
-      },
-      next: { revalidate },
-    });
-
-    if (request.status === 429) {
-      pausedUntil = Date.now() + 60_000;
-      console.error(`[discogs] 429, pausing for a minute — ${url}`);
-      return null;
-    }
-
-    if (!request.ok) {
-      console.error(
-        `[discogs] ${request.status} ${request.statusText} — ${url}`,
-      );
-      return null;
-    }
-
-    return (await request.json()) as T;
-  } catch (error) {
-    console.error(error);
-    return null;
+  if (Date.now() < pausedUntil) {
+    throw new Error(`[discogs] paused after a 429 — ${url}`);
   }
+
+  const request = await fetch(`${API_URL}/${url}`, {
+    headers: {
+      Authorization: `Discogs token=${process.env.DISCOGS_TOKEN}`,
+    },
+    next: { revalidate },
+  });
+
+  if (request.status === 404) return null;
+
+  if (request.status === 429) {
+    pausedUntil = Date.now() + 60_000;
+  }
+
+  if (!request.ok) {
+    throw new Error(
+      `[discogs] ${request.status} ${request.statusText} — ${url}`,
+    );
+  }
+
+  return (await request.json()) as T;
 }
 
 async function getAllPages<K extends string, I>(

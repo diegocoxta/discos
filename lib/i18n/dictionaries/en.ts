@@ -164,6 +164,12 @@ const en = {
     account: "my Discogs account",
     source: "Source code on GitHub",
   },
+  unavailable: {
+    title: "Discogs isn't answering",
+    description:
+      "The records come from Discogs, which is down or busy right now. Try again in a minute.",
+    retry: "Try again",
+  },
 };
 
 export type Dictionary = typeof en;

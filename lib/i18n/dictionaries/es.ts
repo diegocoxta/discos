@@ -167,6 +167,12 @@ const es: Dictionary = {
     account: "mi cuenta de Discogs",
     source: "Código fuente en GitHub",
   },
+  unavailable: {
+    title: "Discogs no responde",
+    description:
+      "Los discos vienen de Discogs, que está caído o saturado ahora. Vuelve a intentarlo en un minuto.",
+    retry: "Reintentar",
+  },
 };
 
 export default es;

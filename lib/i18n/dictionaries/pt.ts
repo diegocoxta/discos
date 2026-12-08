@@ -166,6 +166,12 @@ const pt: Dictionary = {
     account: "minha conta no Discogs",
     source: "Código-fonte no GitHub",
   },
+  unavailable: {
+    title: "O Discogs não está respondendo",
+    description:
+      "Os discos vêm do Discogs, que está fora do ar ou sobrecarregado agora. Tente de novo em um minuto.",
+    retry: "Tentar de novo",
+  },
 };
 
 export default pt;

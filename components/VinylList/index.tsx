@@ -231,9 +231,11 @@ function VinylListContent(props: ContentProps) {
       getRecordDetails(
         String(record.id),
         "instance_id" in record ? String(record.instance_id) : undefined,
-      ).then((result) =>
-        setDetails((previous) => ({ ...previous, [key]: result })),
-      );
+      )
+        .catch(() => null)
+        .then((result) =>
+          setDetails((previous) => ({ ...previous, [key]: result })),
+        );
     }
   }
 
