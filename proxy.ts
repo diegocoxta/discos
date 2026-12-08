@@ -25,6 +25,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/|random|wishlist/random|rebuild|icon/|apple-icon|maskable-icon|splash/).*)",
+    "/((?!_next/|random|wishlist/random|rebuild).*)",
   ],
 };

@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 
 import { loadFonts, SplashImage } from "@/lib/brand/images";
 import { SPLASH_SCREENS } from "@/lib/brand/splash";
+import { LOCALES } from "@/lib/i18n/config";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return SPLASH_SCREENS.map(({ size }) => ({ size }));
+  return LOCALES.flatMap((lang) =>
+    SPLASH_SCREENS.map(({ size }) => ({ lang, size })),
+  );
 }
 
 export async function GET(

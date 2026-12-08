@@ -1,3 +1,5 @@
+export const ICON_SIZES = [32, 192, 512];
+
 export const BRAND = {
   background: "#1c1c1e",
   wine: "#781e0e",

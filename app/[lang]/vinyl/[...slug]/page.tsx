@@ -41,7 +41,7 @@ export async function generateMetadata(
       description: t.site.shareImage(profile?.name || undefined),
       images: [
         {
-          url: `/${locale}/share/vinyl/${slug.map(encodeURIComponent).join("/")}`,
+          url: `/${locale}/images/share/vinyl/${slug.map(encodeURIComponent).join("/")}`,
           width: 1200,
           height: 630,
           alt: title,

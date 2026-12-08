@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { I18nProvider } from "@/components/I18n";
 
+import { ICON_SIZES } from "@/lib/brand/icon";
 import { SPLASH_SCREENS } from "@/lib/brand/splash";
 import { getProfile } from "@/lib/discogs";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
@@ -15,7 +16,10 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [profile, { t, intl }] = await Promise.all([getProfile(), getI18n()]);
+  const [profile, { locale, t, intl }] = await Promise.all([
+    getProfile().catch(() => null),
+    getI18n(),
+  ]);
   const title = t.site.title(profile?.name || undefined);
   const description = t.site.description(profile?.name || undefined);
 
@@ -28,12 +32,28 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | discos.",
     },
     description,
+    icons: {
+      icon: ICON_SIZES.map((size) => ({
+        url: `/images/icon/${size}`,
+        sizes: `${size}x${size}`,
+        type: "image/png",
+      })),
+      apple: { url: "/images/apple-icon", sizes: "180x180", type: "image/png" },
+    },
     openGraph: {
       title,
       description,
       siteName: "discos.",
       type: "website",
       locale: intl.replace("-", "_"),
+      images: [
+        {
+          url: `/${locale}/images/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: "discos.",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
@@ -43,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "discos.",
       statusBarStyle: "black-translucent",
       startupImage: SPLASH_SCREENS.map(({ size, media }) => ({
-        url: `/splash/${size}`,
+        url: `/images/splash/${size}`,
         media,
       })),
     },

@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
+import { notFound } from "next/navigation";
 
 import { getCollection, getCustomFields, getProfile } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
-import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
+import { isLocale } from "@/lib/i18n/config";
 import {
   loadFonts,
   loadImage,
@@ -11,21 +12,31 @@ import {
 } from "@/lib/brand/images";
 import { sortByAcquisition } from "@/lib/utils";
 
-export const alt = "discos.";
-export const size = SHARE_SIZE;
-export const contentType = "image/png";
-export const revalidate = 3600;
-
-export default async function Image(props: {
-  params: Promise<{ lang: string }>;
-}) {
+export async function GET(
+  _request: Request,
+  props: { params: Promise<{ lang: string }> },
+) {
   const { lang } = await props.params;
-  const t = getDictionary(isLocale(lang) ? lang : DEFAULT_LOCALE);
-  const [profile, collection, customFields] = await Promise.all([
+  if (!isLocale(lang)) notFound();
+
+  const t = getDictionary(lang);
+  const data = await Promise.all([
     getProfile(),
     getCollection("0"),
     getCustomFields(),
-  ]);
+  ]).catch((error) => {
+    console.error(error);
+    return null;
+  });
+
+  if (!data) {
+    return new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+    });
+  }
+
+  const [profile, collection, customFields] = data;
   const releases = sortByAcquisition(
     collection.releases,
     customFields.fields.find((field) => field.name === "Acquisition Date")?.id,
@@ -45,6 +56,12 @@ export default async function Image(props: {
       avatar={avatar}
       covers={covers.filter((cover): cover is string => cover !== undefined)}
     />,
-    { ...size, fonts },
+    {
+      ...SHARE_SIZE,
+      fonts,
+      headers: {
+        "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      },
+    },
   );
 }

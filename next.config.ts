@@ -23,7 +23,11 @@ const nextConfig: NextConfig = {
       { source: "/recientes", destination: "/recent", permanent: true },
       { source: "/sobre", destination: "/about", permanent: true },
       { source: "/acerca", destination: "/about", permanent: true },
-      { source: "/favicon.ico", destination: "/icon/32", permanent: false },
+      {
+        source: "/favicon.ico",
+        destination: "/images/icon/32",
+        permanent: false,
+      },
     ];
   },
 };

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { BRAND, recordDataUri } from "./icon";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
+export const STORY_SIZE = { width: 1080, height: 1920 };
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700 }[]>;
 
@@ -158,17 +159,137 @@ export function SiteShareImage(props: {
   );
 }
 
-export function RecordShareImage(props: {
+export interface RecordImageProps {
   title: string;
   artist: string;
   meta: string;
   footer: string;
   cover?: string;
   color?: string;
-}) {
-  const cover = 420;
-  const vinyl = 400;
+}
 
+function Sleeve(props: { record: RecordImageProps; cover: number }) {
+  const { cover } = props;
+  const vinyl = Math.round(cover * 0.95);
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "relative",
+        width: cover * 1.52,
+        height: cover,
+      }}
+    >
+      <img
+        src={recordDataUri(vinyl, BRAND.wine, props.record.color)}
+        width={vinyl}
+        height={vinyl}
+        alt=""
+        style={{
+          position: "absolute",
+          left: cover - vinyl / 2 - cover * 0.095,
+          top: (cover - vinyl) / 2,
+        }}
+      />
+      <Cover
+        src={props.record.cover}
+        size={cover}
+        style={{ position: "absolute", left: 0, top: 0 }}
+      />
+    </div>
+  );
+}
+
+function RecordTitle(props: { record: RecordImageProps; size: number }) {
+  const { record, size } = props;
+  const title = Math.round(record.title.length > 40 ? size * 0.82 : size);
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: Math.round(size / 4),
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          fontSize: title,
+          fontWeight: 700,
+          lineHeight: 1.08,
+          letterSpacing: "-0.02em",
+          color: BRAND.text,
+          maxHeight: Math.ceil(title * 1.08 * 3),
+          overflow: "hidden",
+        }}
+      >
+        {record.title}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          fontSize: Math.round(size * 0.64),
+          color: BRAND.salmon,
+        }}
+      >
+        {record.artist}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          fontSize: Math.round(size * 0.46),
+          color: BRAND.secondary,
+        }}
+      >
+        {record.meta}
+      </div>
+    </div>
+  );
+}
+
+function RecordFooter(props: { record: RecordImageProps; size: number }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <Wordmark size={props.size} />
+      <div
+        style={{
+          display: "flex",
+          fontSize: Math.round(props.size * 0.6),
+          color: BRAND.secondary,
+        }}
+      >
+        {props.record.footer}
+      </div>
+    </div>
+  );
+}
+
+export function RecordStoryImage(props: RecordImageProps) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        overflow: "hidden",
+        background: BRAND.background,
+        padding: "290px 100px 270px",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 80 }}>
+        <Sleeve record={props} cover={600} />
+        <RecordTitle record={props} size={80} />
+      </div>
+      <RecordFooter record={props} size={56} />
+    </div>
+  );
+}
+
+export function RecordShareImage(props: RecordImageProps) {
   return (
     <div
       style={{
@@ -181,31 +302,7 @@ export function RecordShareImage(props: {
         padding: "0 70px",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          position: "relative",
-          width: 640,
-          height: cover,
-        }}
-      >
-        <img
-          src={recordDataUri(vinyl, BRAND.wine, props.color)}
-          width={vinyl}
-          height={vinyl}
-          alt=""
-          style={{
-            position: "absolute",
-            left: cover - vinyl / 2 - 40,
-            top: (cover - vinyl) / 2,
-          }}
-        />
-        <Cover
-          src={props.cover}
-          size={cover}
-          style={{ position: "absolute", left: 0, top: 0 }}
-        />
-      </div>
+      <Sleeve record={props} cover={420} />
       <div
         style={{
           display: "flex",
@@ -213,40 +310,11 @@ export function RecordShareImage(props: {
           justifyContent: "space-between",
           width: 420,
           height: 470,
+          marginLeft: 2,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: props.title.length > 40 ? 46 : 56,
-              fontWeight: 700,
-              lineHeight: 1.08,
-              letterSpacing: "-0.02em",
-              color: BRAND.text,
-              maxHeight: 200,
-              overflow: "hidden",
-            }}
-          >
-            {props.title}
-          </div>
-          <div style={{ display: "flex", fontSize: 36, color: BRAND.salmon }}>
-            {props.artist}
-          </div>
-          <div
-            style={{ display: "flex", fontSize: 26, color: BRAND.secondary }}
-          >
-            {props.meta}
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <Wordmark size={40} />
-          <div
-            style={{ display: "flex", fontSize: 24, color: BRAND.secondary }}
-          >
-            {props.footer}
-          </div>
-        </div>
+        <RecordTitle record={props} size={56} />
+        <RecordFooter record={props} size={40} />
       </div>
     </div>
   );
