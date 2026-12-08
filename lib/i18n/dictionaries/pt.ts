@@ -3,18 +3,6 @@ import type { Dictionary } from "./en";
 const pt: Dictionary = {
   records: (count: number) => `${count} ${count === 1 ? "disco" : "discos"}`,
   close: "Fechar",
-  site: {
-    title: (name?: string) =>
-      name
-        ? `discos. — a coleção de vinis de ${name}`
-        : "discos. — minha coleção de vinis",
-    description: (name?: string) =>
-      name
-        ? `A coleção pessoal de discos de vinil de ${name}: o que está na Coleção e o que ainda está na lista de desejos.`
-        : "Minha coleção pessoal de discos de vinil: o que está na Coleção e o que ainda está na lista de desejos.",
-    shareImage: (name?: string) =>
-      name ? `A coleção de vinis de ${name}` : "Minha coleção de vinis",
-  },
   pages: {
     collection: {
       title: "Coleção",

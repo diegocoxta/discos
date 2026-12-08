@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { BRAND, recordDataUri } from "./icon";
+import { APP_NAME } from "./app";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 export const STORY_SIZE = { width: 1080, height: 1920 };
@@ -37,6 +38,8 @@ export async function loadImage(url?: string) {
 }
 
 function Wordmark(props: { size: number }) {
+  const dot = APP_NAME.endsWith(".");
+
   return (
     <div
       style={{
@@ -48,8 +51,8 @@ function Wordmark(props: { size: number }) {
         lineHeight: 1,
       }}
     >
-      <span>discos</span>
-      <span style={{ color: BRAND.salmon }}>.</span>
+      <span>{dot ? APP_NAME.slice(0, -1) : APP_NAME}</span>
+      {dot && <span style={{ color: BRAND.salmon }}>.</span>}
     </div>
   );
 }

@@ -1,18 +1,14 @@
 import { ImageResponse } from "next/og";
 
-import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { RecordStoryImage, STORY_SIZE } from "@/lib/brand/images";
 import { getRecordImage, RECORD_IMAGE_CACHE } from "@/lib/brand/record";
 
 export async function GET(
   _request: Request,
-  props: { params: Promise<{ lang: string; slug: string[] }> },
+  props: { params: Promise<{ slug: string[] }> },
 ) {
-  const { lang, slug } = await props.params;
-  const record = await getRecordImage(
-    isLocale(lang) ? lang : DEFAULT_LOCALE,
-    slug,
-  );
+  const { slug } = await props.params;
+  const record = await getRecordImage(slug);
 
   if (!record) {
     return new Response(null, {

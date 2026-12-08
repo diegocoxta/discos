@@ -1,19 +1,12 @@
 import { notFound } from "next/navigation";
 
-import {
-  getCollection,
-  getCustomFields,
-  getProfile,
-  getWishlist,
-} from "@/lib/discogs";
-import { getDictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/config";
+import { getCollection, getCustomFields, getWishlist } from "@/lib/discogs";
 import { cleanName, mergeNoteData } from "@/lib/utils";
 
+import { APP_DESCRIPTION } from "./app";
 import { loadFonts, loadImage, type RecordImageProps } from "./images";
 
-export async function getRecordImage(locale: Locale, slug: string[]) {
-  const t = getDictionary(locale);
+export async function getRecordImage(slug: string[]) {
   const [id, instanceid] = slug;
   const isCollection = slug.length > 2;
   const data = await Promise.all([
@@ -21,14 +14,13 @@ export async function getRecordImage(locale: Locale, slug: string[]) {
       ? getCollection("0").then((collection) => collection.releases)
       : getWishlist().then((wishlist) => wishlist.wants),
     isCollection ? getCustomFields() : undefined,
-    getProfile(),
   ]).catch((error) => {
     console.error(error);
     return null;
   });
   if (!data) return null;
 
-  const [items, customFields, profile] = data;
+  const [items, customFields] = data;
 
   const item = items.find((item) =>
     isCollection && "instance_id" in item
@@ -55,7 +47,7 @@ export async function getRecordImage(locale: Locale, slug: string[]) {
     meta: [record.year || null, record.styles?.slice(0, 2).join(", ")]
       .filter(Boolean)
       .join(" · "),
-    footer: t.site.shareImage(profile?.name || undefined),
+    footer: APP_DESCRIPTION,
     cover,
     color,
   };

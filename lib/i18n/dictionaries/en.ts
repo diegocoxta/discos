@@ -1,18 +1,6 @@
 const en = {
   records: (count: number) => `${count} ${count === 1 ? "record" : "records"}`,
   close: "Close",
-  site: {
-    title: (name?: string) =>
-      name
-        ? `discos. — ${name}'s vinyl collection`
-        : "discos. — my vinyl collection",
-    description: (name?: string) =>
-      name
-        ? `${name}'s personal vinyl collection: the records in the Collection and the ones still on the wishlist.`
-        : "My personal vinyl collection: the records in the Collection and the ones still on the wishlist.",
-    shareImage: (name?: string) =>
-      name ? `${name}'s vinyl collection` : "My vinyl collection",
-  },
   pages: {
     collection: {
       title: "Collection",

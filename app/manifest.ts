@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
 
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand/app";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "discos.",
-    short_name: "discos.",
-    description: "A vinyl record collection.",
+    name: APP_NAME,
+    short_name: APP_NAME,
+    description: APP_DESCRIPTION,
     lang: "en",
     start_url: "/",
     display: "standalone",

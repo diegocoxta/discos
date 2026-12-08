@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { I18nProvider } from "@/components/I18n";
 
 import { ICON_SIZES } from "@/lib/brand/icon";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand/app";
 import { SPLASH_SCREENS } from "@/lib/brand/splash";
-import { getProfile } from "@/lib/discogs";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -16,12 +16,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [profile, { locale, t, intl }] = await Promise.all([
-    getProfile().catch(() => null),
-    getI18n(),
-  ]);
-  const title = t.site.title(profile?.name || undefined);
-  const description = t.site.description(profile?.name || undefined);
+  const { locale, intl } = await getI18n();
+  const title = APP_NAME;
+  const description = APP_DESCRIPTION;
 
   return {
     metadataBase: process.env.SITE_URL
@@ -29,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       : undefined,
     title: {
       default: title,
-      template: "%s | discos.",
+      template: `%s | ${APP_NAME}`,
     },
     description,
     icons: {
@@ -43,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      siteName: "discos.",
+      siteName: APP_NAME,
       type: "website",
       locale: intl.replace("-", "_"),
       images: [
@@ -51,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: `/${locale}/images/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: "discos.",
+          alt: APP_NAME,
         },
       ],
     },
@@ -60,7 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     appleWebApp: {
       capable: true,
-      title: "discos.",
+      title: APP_NAME,
       statusBarStyle: "black-translucent",
       startupImage: SPLASH_SCREENS.map(({ size, media }) => ({
         url: `/images/splash/${size}`,

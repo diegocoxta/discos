@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 
 import VinylDetails from "@/components/VinylDetails";
 
-import { getProfile, getRecordDetails } from "@/lib/discogs";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand/app";
+import { getRecordDetails } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
 import { cleanName } from "@/lib/utils";
 
@@ -21,9 +22,8 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { slug } = await props.params;
   const [id, instanceid] = slug;
-  const [details, profile, { locale, t, intl }] = await Promise.all([
+  const [details, { locale, intl }] = await Promise.all([
     getRecordDetails(id, slug.length > 2 ? instanceid : undefined),
-    getProfile(),
     getI18n(),
   ]);
 
@@ -35,10 +35,10 @@ export async function generateMetadata(
     title,
     openGraph: {
       title,
-      siteName: "discos.",
+      siteName: APP_NAME,
       type: "website",
       locale: intl.replace("-", "_"),
-      description: t.site.shareImage(profile?.name || undefined),
+      description: APP_DESCRIPTION,
       images: [
         {
           url: `/${locale}/images/share/vinyl/${slug.map(encodeURIComponent).join("/")}`,
