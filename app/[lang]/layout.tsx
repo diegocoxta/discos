@@ -76,7 +76,13 @@ const PREFERENCES_SCRIPT = `(function () {
   function read(key) {
     try { return localStorage.getItem(key); } catch (error) { return null; }
   }
-  root.dataset.theme = read("theme") === "light" ? "light" : "dark";
+  var light = window.matchMedia("(prefers-color-scheme: light)");
+  function applyTheme() {
+    var saved = read("theme");
+    root.dataset.theme = saved === "light" || saved === "dark" ? saved : light.matches ? "light" : "dark";
+  }
+  applyTheme();
+  light.addEventListener("change", applyTheme);
   if (read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
   if (read("layout") === "full") root.dataset.layout = "full";
   if (read("view") === "list") root.dataset.view = "list";
