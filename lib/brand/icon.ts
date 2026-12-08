@@ -51,7 +51,10 @@ function toDataUri(svg: string) {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
-export function iconDataUri(size: number, options: { maskable?: boolean } = {}) {
+export function iconDataUri(
+  size: number,
+  options: { maskable?: boolean } = {},
+) {
   const s = size;
   const radius = s <= 64 ? s * 0.22 : 0;
   const scale = options.maskable ? 0.8 : 1;
@@ -78,7 +81,9 @@ export function iconDataUri(size: number, options: { maskable?: boolean } = {}) 
 
 export function recordDataUri(size: number, label: string, color?: string) {
   const r = size / 2;
-  const disc = color?.trim().match(/^[#\w(),.%\s-]+$/) ? color.trim() : undefined;
+  const disc = color?.trim().match(/^[#\w(),.%\s-]+$/)
+    ? color.trim()
+    : undefined;
 
   return toDataUri(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${record(r, r, r, { disc, label, hole: BRAND.background }, true)}</svg>`,

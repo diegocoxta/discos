@@ -2,8 +2,8 @@ name: Dependabot
 
 on:
   schedule:
-    - cron: '17 20 * * 5'
-      timezone: 'America/Bahia'
+    - cron: "17 20 * * 5"
+      timezone: "America/Bahia"
   workflow_dispatch:
 
 permissions: {}
@@ -52,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         pr: ${{ fromJSON(needs.list.outputs.prs) }}
-    name: 'verify #${{ matrix.pr.number }}'
+    name: "verify #${{ matrix.pr.number }}"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -82,7 +82,7 @@ jobs:
       fail-fast: false
       matrix:
         pr: ${{ fromJSON(needs.list.outputs.prs) }}
-    name: 'merge #${{ matrix.pr.number }}'
+    name: "merge #${{ matrix.pr.number }}"
     steps:
       - name: Check verify result
         run: |

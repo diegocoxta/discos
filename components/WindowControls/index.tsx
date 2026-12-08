@@ -21,8 +21,7 @@ export function savePreference(key: string, value: string | null) {
     } else {
       localStorage.removeItem(key);
     }
-  } catch {
-  }
+  } catch {}
 }
 
 function toggleTheme() {

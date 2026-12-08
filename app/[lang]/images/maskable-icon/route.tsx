@@ -7,7 +7,12 @@ export const dynamic = "force-static";
 export function GET() {
   return new ImageResponse(
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={iconDataUri(512, { maskable: true })} width={512} height={512} alt="" />,
+    <img
+      src={iconDataUri(512, { maskable: true })}
+      width={512}
+      height={512}
+      alt=""
+    />,
     { width: 512, height: 512 },
   );
 }

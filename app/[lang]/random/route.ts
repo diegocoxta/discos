@@ -7,7 +7,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const folder = new URL(request.url).searchParams.get("folder") ?? "";
-  const releases = await getCollection(/^\d+$/.test(folder) ? folder : "0").then(
+  const releases = await getCollection(
+    /^\d+$/.test(folder) ? folder : "0",
+  ).then(
     (collection) => collection.releases,
     () => [],
   );
