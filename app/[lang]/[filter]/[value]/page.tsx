@@ -16,6 +16,8 @@ import {
 export const revalidate = 900;
 export const dynamicParams = true;
 
+const FILTERS = ["folder", "artist", "style", "acquired", "released"];
+
 function getAcquisitionYear(record: Instance) {
   return String(new Date(record.date_added).getUTCFullYear());
 }
@@ -95,6 +97,8 @@ export async function generateStaticParams() {
 
 export default async function FilterPage(props: FilterPageProps) {
   const { value, filter } = await props.params;
+  if (!FILTERS.includes(filter)) notFound();
+
   const collection = await getCollection(filter === "folder" ? value : "0");
   const folders = await getFolders();
   const folder =
