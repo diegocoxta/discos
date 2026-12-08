@@ -89,9 +89,12 @@ export default function GrowthChart(props: { points: GrowthPoint[] }) {
           tabIndex={0}
           role="group"
           aria-label={t.growthLabel}
+          onPointerDown={pick}
           onPointerMove={pick}
-          onPointerLeave={() => setActive(null)}
-          onFocus={() => setActive(last)}
+          onPointerLeave={(event) => {
+            if (event.pointerType !== "touch") setActive(null);
+          }}
+          onFocus={() => setActive((current) => current ?? last)}
           onBlur={() => setActive(null)}
           onKeyDown={move}
         >
