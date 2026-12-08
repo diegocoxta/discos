@@ -1,16 +1,11 @@
 import { getImageProps } from "next/image";
 
-import Vinyl, { Vinylype } from "@/components/Vinyl";
+import Vinyl, { VinylProps } from "@/components/Vinyl";
 
 import styles from "./styles.module.css";
 
-interface SleeveProps extends Pick<Vinylype, "cover" | "color"> {
-  size?: number;
-  isOpened?: boolean;
-}
-
-export default function Sleeve(props: SleeveProps) {
-  const { cover, color, size = 300, isOpened } = props;
+export default function Sleeve(props: VinylProps) {
+  const { cover, color, size = 300 } = props;
 
   let src = "";
 
@@ -18,8 +13,8 @@ export default function Sleeve(props: SleeveProps) {
     const { props } = getImageProps({
       alt: "",
       src: cover,
-      width: size || 300,
-      height: size || 300,
+      width: size,
+      height: size,
       fetchPriority: "high",
     });
 
@@ -29,26 +24,20 @@ export default function Sleeve(props: SleeveProps) {
   return (
     <div
       className={styles.container}
-      data-opened={isOpened}
-      style={
-        {
-          "--sleeve-opened-effect": `translateX(${size * 0.5}px) rotate(-10deg)`,
-          width: `${isOpened ? size * 1.5 : size}px`,
-          height: `${size}px`,
-        } as React.CSSProperties
-      }
+      style={{ width: `${size * 1.5}px`, height: `${size}px` }}
     >
       <div
         className={styles.sleeve}
-        style={
-          {
-            backgroundImage: `url(${src})`,
-            width: `${size}px`,
-            height: `${size}px`,
-          } as React.CSSProperties
-        }
+        style={{
+          backgroundImage: `url(${src})`,
+          width: `${size}px`,
+          height: `${size}px`,
+        }}
       />
-      <div className={styles.vinyl}>
+      <div
+        className={styles.vinyl}
+        style={{ transform: `translateX(${size * 0.5}px) rotate(-10deg)` }}
+      >
         <Vinyl cover={cover} size={size - 20} color={color} />
       </div>
     </div>

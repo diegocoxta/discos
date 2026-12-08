@@ -1,5 +1,3 @@
-"use server";
-
 import {
   ApiResponse,
   Field,
@@ -8,10 +6,9 @@ import {
   Pagination,
   Profile,
   ReleaseDetails,
+  Tracklist,
   Want,
 } from "@/lib/types";
-
-import { cleanName } from "@/lib/utils";
 
 const PER_PAGE = 100;
 const USERNAME = process.env.DISCOGS_USERNAME;
@@ -65,7 +62,9 @@ async function getAllPages<K extends string, I>(
 
   const separator = url.includes("?") ? "&" : "?";
   const getPage = (page: number) =>
-    getResource<PageType>(`${url}${separator}per_page=${PER_PAGE}&page=${page}`);
+    getResource<PageType>(
+      `${url}${separator}per_page=${PER_PAGE}&page=${page}`,
+    );
 
   const first = await getPage(1);
 
@@ -87,11 +86,6 @@ async function getAllPages<K extends string, I>(
 
 type GetCollectionType = ApiResponse & {
   releases: Instance[];
-  filters: {
-    artists: string[];
-    styles: string[];
-    genres: string[];
-  };
 };
 
 export async function getCollection(
@@ -101,37 +95,14 @@ export async function getCollection(
     `users/${USERNAME}/collection/folders/0/releases?sort=added&sort_order=desc`,
     "releases",
   );
-  const data =
-    folderid === "0"
-      ? all
-      : {
-          ...all,
-          releases: all.releases.filter(
-            (release) => String(release.folder_id) === folderid,
-          ),
-        };
+
+  if (folderid === "0") return all;
 
   return {
-    ...data,
-    filters: {
-      artists: [
-        ...new Set(
-          data.releases.flatMap((release) =>
-            release.basic_information.artists.map((a) => cleanName(a.name)),
-          ),
-        ),
-      ],
-      styles: [
-        ...new Set(
-          data.releases.flatMap((release) => release.basic_information.styles),
-        ),
-      ],
-      genres: [
-        ...new Set(
-          data.releases.flatMap((release) => release.basic_information.genres),
-        ),
-      ],
-    },
+    ...all,
+    releases: all.releases.filter(
+      (release) => String(release.folder_id) === folderid,
+    ),
   };
 }
 
@@ -156,7 +127,7 @@ export async function getFolders(): Promise<GetFoldersType> {
   return data ?? { folders: [] };
 }
 
-export async function getRelease(id: string): Promise<ReleaseDetails | null> {
+async function getRelease(id: string): Promise<ReleaseDetails | null> {
   return getResource<ReleaseDetails>(`releases/${id}`, 60 * 60 * 24 * 30);
 }
 
@@ -174,42 +145,42 @@ export async function getProfile(): Promise<Profile | null> {
   return getResource<Profile>(`users/${USERNAME}`);
 }
 
-export type RecordDetails = {
-  release: ReleaseDetails;
-  instance?: Instance;
-  customFields?: Field[];
-  streamingUrl?: string;
+export type RecordData = {
+  record: Instance | Want;
+  customFields: Field[];
 };
 
-export async function getRecordDetails(
+export async function findRecord(
   id: string,
   instanceid?: string,
-): Promise<RecordDetails | null> {
-  const release = await getRelease(id);
-
-  if (!release) return null;
-
+): Promise<RecordData | null> {
   if (instanceid) {
     const [collection, customFields] = await Promise.all([
       getCollection("0"),
       getCustomFields(),
     ]);
+    const record = collection.releases.find(
+      (item) =>
+        String(item.id) === id && String(item.instance_id) === instanceid,
+    );
 
-    return {
-      release,
-      instance: collection.releases.find(
-        (item) => String(item.instance_id) === instanceid,
-      ),
-      customFields: customFields.fields,
-    };
+    return record ? { record, customFields: customFields.fields } : null;
   }
 
-  const want = (await getWishlist()).wants.find(
-    (want) => String(want.id) === id,
+  const record = (await getWishlist()).wants.find(
+    (item) => String(item.id) === id,
   );
 
-  return {
-    release,
-    streamingUrl: want?.notes?.match(/https?:\/\/\S+/)?.[0],
-  };
+  return record ? { record, customFields: [] } : null;
+}
+
+export async function getTracklist(
+  id: string,
+  instanceid?: string,
+): Promise<Tracklist[] | null> {
+  if (!(await findRecord(id, instanceid))) return null;
+
+  const release = await getRelease(id);
+
+  return release?.tracklist ?? null;
 }

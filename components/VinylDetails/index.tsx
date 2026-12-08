@@ -1,23 +1,35 @@
 "use client";
 
-import { ChevronDown, ExternalLink, Play } from "lucide-react";
+import { useState } from "react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Image as ImageIcon,
+  Link,
+  Play,
+} from "lucide-react";
 
-import { useI18n } from "@/components/I18n";
+import { useI18n, useLocalPathname } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
 import Sleeve from "@/components/Sleeve";
 
-import { Field, Instance, ReleaseDetails, Tracklist } from "@/lib/types";
-import { cleanName, formatDate, mergeNoteData, searchSlug } from "@/lib/utils";
+import {
+  BasicInformation,
+  Field,
+  Instance,
+  Tracklist,
+  Want,
+} from "@/lib/types";
+import { cleanName, formatDate, mergeNoteData, slug } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
 interface VinylDetailsProps {
-  release: ReleaseDetails;
-  instance?: Instance;
+  record: Want | Instance;
   customFields?: Field[];
-  showStores?: boolean;
-  streamingUrl?: string;
+  tracklist?: Tracklist[] | null;
   notch?: string;
+  as?: "h1" | "h2";
 }
 
 const STORY_FIELD = "Story";
@@ -32,9 +44,9 @@ const STREAMING_SERVICES: Record<string, string> = {
   "www.deezer.com": "Deezer",
 };
 
-function getStoreLinks(release: ReleaseDetails) {
+function getStoreLinks(release: BasicInformation) {
   const term = `${cleanName(release.artists[0].name)} ${release.title}`;
-  const termSlug = searchSlug(term);
+  const termSlug = slug(term);
 
   const amazonQuery = new URLSearchParams({
     k: term,
@@ -102,9 +114,72 @@ function groupBySide(tracklist: Tracklist[]) {
   return sides;
 }
 
+function ShareMenu(props: { title: string }) {
+  const { t } = useI18n();
+  const pathname = useLocalPathname();
+  const [copied, setCopied] = useState(false);
+
+  async function share(event: React.MouseEvent<HTMLButtonElement>) {
+    const url = `${window.location.origin}${pathname}`;
+
+    if (typeof navigator.share === "function") {
+      event.currentTarget.closest("details")?.removeAttribute("open");
+      await navigator.share({ title: props.title, url }).catch(() => {});
+      return;
+    }
+
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <details className={styles.buy}>
+      <summary className={styles.secondary}>
+        {t.share}
+        <ChevronDown size={12} aria-hidden />
+      </summary>
+      <ul className={`${styles.menu} ${styles.shareMenu}`}>
+        <li>
+          <button type="button" onClick={share}>
+            <Link size={14} aria-hidden />
+            {copied ? t.linkCopied : t.shareLink}
+          </button>
+        </li>
+        <li>
+          <a
+            href={`/images/story${pathname}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ImageIcon size={14} aria-hidden />
+            {t.storyImage}
+          </a>
+        </li>
+      </ul>
+    </details>
+  );
+}
+
+function TracklistSkeleton() {
+  return (
+    <div className={styles.tracklist}>
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} className={styles.track}>
+          <Skeleton className={styles.trackSkeleton} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function VinylDetails(props: VinylDetailsProps) {
   const { t, intl } = useI18n();
-  const notes = mergeNoteData(props.instance?.notes, props.customFields);
+  const { record } = props;
+  const isCollection = "instance_id" in record;
+  const notes = isCollection
+    ? mergeNoteData(record.notes, props.customFields)
+    : undefined;
   const color = notes?.find((note) => note.name === "Color")?.value;
   const fields = notes
     ?.filter((field) => field.public && !HIDDEN_FIELDS.includes(field.name!))
@@ -117,19 +192,21 @@ export default function VinylDetails(props: VinylDetailsProps) {
     "Media Condition": t.mediaCondition,
   };
   const story = notes?.find((note) => note.name === STORY_FIELD)?.value;
-  const streamingUrl =
-    props.streamingUrl ??
-    notes?.find((note) => note.name === STREAMING_FIELD)?.value?.trim();
+  const streamingUrl = isCollection
+    ? notes?.find((note) => note.name === STREAMING_FIELD)?.value?.trim()
+    : record.notes?.match(/https?:\/\/\S+/)?.[0];
   const streamingService =
     streamingUrl && URL.canParse(streamingUrl)
       ? (STREAMING_SERVICES[new URL(streamingUrl).hostname] ?? t.streaming)
       : undefined;
 
-  const release = props.release;
-  const meta = [release?.styles?.join(", "), release?.year || undefined]
+  const release = record.basic_information;
+  const artist = cleanName(release.artists[0].name);
+  const Title = props.as ?? "h2";
+  const meta = [release.styles?.join(", "), release.year || undefined]
     .filter(Boolean)
     .join(" · ");
-  const sides = groupBySide(release?.tracklist ?? []);
+  const sides = groupBySide(props.tracklist ?? []);
 
   return (
     <article
@@ -151,70 +228,62 @@ export default function VinylDetails(props: VinylDetailsProps) {
         />
       )}
       <div className={styles.cover}>
-        <Sleeve
-          isOpened
-          size={200}
-          cover={release?.images?.[0]?.uri}
-          color={color}
-        />
+        <Sleeve size={200} cover={release.cover_image} color={color} />
       </div>
 
       <div className={styles.details}>
         <div className={styles.top}>
           <div>
-            <h2 className={styles.title}>{release?.title}</h2>
-            <p className={styles.artist}>
-              {cleanName(release?.artists[0].name)}
-            </p>
+            <Title className={styles.title}>{release.title}</Title>
+            <p className={styles.artist}>{artist}</p>
             {meta && <p className={styles.meta}>{meta}</p>}
           </div>
 
-          {release && (
-            <div className={styles.actions}>
-              {streamingService && (
-                <a
-                  href={streamingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={t.listenOn(streamingService)}
-                  className={styles.primary}
-                >
-                  <Play size={12} fill="currentColor" aria-hidden />
-                  {t.listen}
-                </a>
-              )}
+          <div className={styles.actions}>
+            {streamingService && (
               <a
-                href={release.uri}
+                href={streamingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.secondary}
+                title={t.listenOn(streamingService)}
+                className={styles.primary}
               >
-                {t.viewOnDiscogs}
+                <Play size={12} fill="currentColor" aria-hidden />
+                {t.listen}
               </a>
-              {props.showStores && (
-                <details className={styles.buy}>
-                  <summary className={styles.primary}>
-                    {t.search}
-                    <ChevronDown size={12} aria-hidden />
-                  </summary>
-                  <ul className={styles.menu}>
-                    {getStoreLinks(release).map((store) => (
-                      <li key={store.name}>
-                        <a
-                          href={store.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {store.name}
-                          <ExternalLink size={12} aria-hidden />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </div>
-          )}
+            )}
+            <a
+              href={`https://www.discogs.com/release/${release.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.secondary}
+            >
+              {t.viewOnDiscogs}
+            </a>
+            <ShareMenu title={`${release.title} — ${artist}`} />
+            {!isCollection && (
+              <details className={styles.buy}>
+                <summary className={styles.primary}>
+                  {t.search}
+                  <ChevronDown size={12} aria-hidden />
+                </summary>
+                <ul className={styles.menu}>
+                  {getStoreLinks(release).map((store) => (
+                    <li key={store.name}>
+                      <a
+                        href={store.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {store.name}
+                        <ExternalLink size={12} aria-hidden />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
         </div>
 
         {fields && fields.length > 0 && (
@@ -234,23 +303,33 @@ export default function VinylDetails(props: VinylDetailsProps) {
 
         {story && <blockquote className={styles.story}>{story}</blockquote>}
 
-        {sides.length > 0 && (
-          <div className={styles.tracklist}>
-            {sides.map((group, index) => (
-              <section key={`${group.side}-${index}`} className={styles.side}>
-                <h3>{group.side ? t.side(group.side) : t.tracks}</h3>
-                <ol>
-                  {group.tracks.map((track, trackIndex) => (
-                    <li key={trackIndex} className={styles.track}>
-                      <span className={styles.position}>{track.position}</span>
-                      <span className={styles.trackTitle}>{track.title}</span>
-                      <span className={styles.duration}>{track.duration}</span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ))}
-          </div>
+        {props.tracklist === undefined ? (
+          <TracklistSkeleton />
+        ) : props.tracklist === null ? (
+          <p className={styles.tracksFailed}>{t.tracksFailed}</p>
+        ) : (
+          sides.length > 0 && (
+            <div className={styles.tracklist}>
+              {sides.map((group, index) => (
+                <section key={`${group.side}-${index}`} className={styles.side}>
+                  <h3>{group.side ? t.side(group.side) : t.tracks}</h3>
+                  <ol>
+                    {group.tracks.map((track, trackIndex) => (
+                      <li key={trackIndex} className={styles.track}>
+                        <span className={styles.position}>
+                          {track.position}
+                        </span>
+                        <span className={styles.trackTitle}>{track.title}</span>
+                        <span className={styles.duration}>
+                          {track.duration}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
+            </div>
+          )
         )}
       </div>
     </article>
@@ -281,13 +360,7 @@ export function VinylDetailsSkeleton(props: { notch?: string }) {
         <Skeleton className={styles.titleSkeleton} />
         <Skeleton className={styles.lineSkeleton} />
         <Skeleton className={`${styles.lineSkeleton} ${styles.short}`} />
-        <div className={styles.tracklist}>
-          {Array.from({ length: 8 }, (_, index) => (
-            <div key={index} className={styles.track}>
-              <Skeleton className={styles.trackSkeleton} />
-            </div>
-          ))}
-        </div>
+        <TracklistSkeleton />
       </div>
     </article>
   );

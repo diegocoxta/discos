@@ -38,18 +38,7 @@
   grid-column: 2;
 }
 
-.title {
-  font-size: var(--font-headline);
-  font-weight: 700;
-
-  @media (width >= 768px) {
-    font-size: var(--font-large-title);
-    letter-spacing: -0.01em;
-  }
-}
-
 .text {
-  margin-top: 6px;
   max-width: 560px;
   font-size: var(--font-body);
   line-height: 1.5;

@@ -10,6 +10,7 @@ import {
   Folder as FolderIcon,
   Gift,
   LoaderCircle,
+  Menu,
   MicVocal,
 } from "lucide-react";
 
@@ -49,6 +50,21 @@ type Item = {
   icon?: Icon;
   flag?: string;
 };
+
+export function FiltersButton() {
+  const { t } = useI18n();
+
+  return (
+    <button
+      type="button"
+      className={styles.menuButton}
+      popoverTarget={FILTERS_SHEET_ID}
+      aria-label={t.browse}
+    >
+      <Menu aria-hidden />
+    </button>
+  );
+}
 
 function renderCounter(count: number) {
   if (count > 999) return "1K+";

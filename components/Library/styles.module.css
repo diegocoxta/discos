@@ -13,10 +13,6 @@
 }
 
 .sidebar {
-  @media (width < 768px) {
-    padding: max(16px, env(safe-area-inset-top)) 16px 12px;
-  }
-
   @media (width >= 768px) {
     display: block;
     background-color: var(--sidebar-color);
@@ -48,43 +44,7 @@
   }
 }
 
-.topBar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 4px;
-
-  .avatar {
-    width: 36px;
-    height: 36px;
-  }
-
-  @media (width >= 768px) {
-    display: none;
-  }
-}
-
-.menuButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-left: -6px;
-  margin-right: auto;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--text-color);
-  cursor: pointer;
-
-  svg {
-    width: 26px;
-    height: 26px;
-  }
-}
-
-.titleButton {
+.sheetButton {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -167,7 +127,7 @@ svg.avatar {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px 16px;
 
   @media (width >= 768px) {
     padding: 24px;
@@ -195,7 +155,7 @@ svg.avatar {
       }
     }
 
-    .main:not(:has([data-list-toolbar])) {
+    .main:not(:has([data-page-header])) {
       padding-top: 60px;
     }
   }

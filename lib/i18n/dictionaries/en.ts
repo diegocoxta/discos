@@ -22,15 +22,14 @@ const en = {
 
   sections: "Sections",
   wishlistTab: "Wishlist",
-  backTo: (tab: string) => `Back to ${tab}`,
   search: "Search",
   searchClear: "Clear search",
-  searchSite: "Search records or artists",
   searchIn: (title: string) => `Search ${title}`,
 
   welcome: "Welcome",
   welcomeClose: "Close the welcome message",
   about: "About the collection",
+  moreInfo: "More information",
   hello: (name: string) => `Hi, I'm ${name}.`,
 
   collectionSubtitle: (count: number) =>
@@ -72,16 +71,19 @@ const en = {
   addedDate: "Date added",
   noResults: "No results.",
   noResultsFor: (query: string) => `No results for “${query}”`,
-  loadFailed: "This record couldn't be loaded.",
-  openPage: "Open its page",
 
   loadingRecord: "Loading record",
   listen: "Listen",
   listenOn: (service: string) => `Listen on ${service}`,
   streaming: "streaming",
   viewOnDiscogs: "View on Discogs",
+  share: "Share",
+  shareLink: "Link",
+  linkCopied: "Link copied",
+  storyImage: "Image",
   tracks: "Tracks",
   side: (side: string) => `Side ${side}`,
+  tracksFailed: "The tracklist couldn't be loaded.",
   color: "Color",
   acquisitionLocation: "Acquired at",
   sleeveCondition: "Sleeve condition",

@@ -60,6 +60,7 @@
   z-index: 1;
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   height: 0;
 
   @media (width >= 768px) {
@@ -78,6 +79,11 @@
   background-color: var(--field-color);
   color: var(--text-color);
   cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
 
   svg {
     width: 18px;

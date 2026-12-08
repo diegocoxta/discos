@@ -30,7 +30,6 @@ export default async function WishlistPage() {
           list={list}
           title={t.wishlist}
           subtitle={t.wishlistSubtitle(list.length)}
-          randomHref="/random/wishlist"
         />
       </Library>
     </Container>

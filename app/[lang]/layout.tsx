@@ -101,10 +101,7 @@ export default async function RootLayout(props: LayoutProps<"/[lang]">) {
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body>
-        <I18nProvider locale={lang}>
-          {props.modal}
-          {props.children}
-        </I18nProvider>
+        <I18nProvider locale={lang}>{props.children}</I18nProvider>
       </body>
     </html>
   );

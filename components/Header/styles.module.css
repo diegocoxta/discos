@@ -13,8 +13,7 @@
 }
 
 .tabs,
-.circle,
-.searchField.searchField {
+.profile {
   height: 60px;
   border: 1px solid rgb(from var(--text-color) r g b / 10%);
   border-radius: 30px;
@@ -51,14 +50,21 @@
   color: var(--accent-text-color);
 }
 
-.circle {
+.profile {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 60px;
+  padding: 4px;
   color: var(--text-color);
-  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
 
   svg {
     width: 24px;
@@ -66,92 +72,10 @@
   }
 }
 
-.searchField.searchField {
-  flex: 1;
-  padding: 0 18px;
+.current {
+  color: var(--accent-text-color);
 
-  input {
-    font-size: 17px;
+  img {
+    box-shadow: 0 0 0 2px var(--accent-color);
   }
-
-  svg:first-child {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 10px;
-  background-color: var(--field-color);
-
-  @media (width >= 768px) {
-    height: 26px;
-    padding: 0 8px;
-    border-radius: 4px;
-    background-color: var(--surface-color);
-    border: 1px solid var(--border-color);
-  }
-
-  input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: none;
-    background: none;
-    color: var(--text-color);
-    font: inherit;
-    font-size: 16px;
-
-    @media (width >= 768px) {
-      font-size: var(--font-body);
-    }
-
-    &::placeholder {
-      color: var(--secondary-text-color);
-    }
-
-    &::-webkit-search-cancel-button {
-      display: none;
-    }
-  }
-
-  &:focus-within {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 1px;
-  }
-}
-
-.searchIcon {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  color: var(--secondary-text-color);
-}
-
-.clear {
-  display: flex;
-  border: 0;
-  background: none;
-  color: var(--secondary-text-color);
-  cursor: pointer;
-
-  svg {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

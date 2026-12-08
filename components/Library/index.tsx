@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 
 import Filters, { FILTERS_SHEET_ID } from "@/components/Filters";
 import Header from "@/components/Header";
@@ -64,27 +64,24 @@ export default async function Library(
 
   return (
     <>
-      <Header />
+      <Header
+        name={profile?.name || t.aboutLink}
+        avatar={profile?.avatar_url}
+      />
       <div className={styles.container}>
         <aside className={styles.sidebar}>
           <div className={styles.sidebarContent}>
             <WindowControls />
-            <div className={styles.topBar}>
-              <button
-                type="button"
-                className={styles.menuButton}
-                popoverTarget={FILTERS_SHEET_ID}
-                aria-label={t.browse}
-              >
-                <Menu aria-hidden />
-              </button>
-              <LanguagePicker className={styles.titleButton} />
-              <ThemeButton className={styles.titleButton} />
-              <Link href="/about" aria-label={profile?.name || t.aboutLink}>
-                {avatar}
-              </Link>
-            </div>
-            <Sheet id={FILTERS_SHEET_ID} label={t.browse}>
+            <Sheet
+              id={FILTERS_SHEET_ID}
+              label={t.browse}
+              actions={
+                <>
+                  <LanguagePicker className={styles.sheetButton} />
+                  <ThemeButton className={styles.sheetButton} />
+                </>
+              }
+            >
               <Filters
                 folders={folders.folders}
                 current={props.current}

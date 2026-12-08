@@ -1,26 +1,18 @@
 import Image from "next/image";
 import styles from "./styles.module.css";
 
-export interface Vinylype {
+export interface VinylProps {
   cover?: string;
-  title: string;
-  artist: string;
-  year: string;
   color?: string;
-}
-
-interface VinylProps extends Pick<Vinylype, "cover" | "color"> {
-  isPlaying?: boolean;
   size?: number;
-  coverAlt?: string;
 }
 
 export default function Vinyl(props: VinylProps) {
-  const { cover, color, isPlaying = false, size = 300, coverAlt = "" } = props;
+  const { cover, color, size = 300 } = props;
 
   return (
     <div
-      className={`${styles.container} ${isPlaying ? styles.playing : ""}`}
+      className={styles.container}
       style={{
         width: `${size}px`,
         height: `${size}px`,
@@ -33,7 +25,7 @@ export default function Vinyl(props: VinylProps) {
             width={size}
             height={size}
             src={cover}
-            alt={coverAlt}
+            alt=""
             className={styles.cover}
           />
         )}

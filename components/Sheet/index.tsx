@@ -10,6 +10,7 @@ import styles from "./styles.module.css";
 interface SheetProps {
   id: string;
   label: string;
+  actions?: React.ReactNode;
 }
 
 export default function Sheet(props: React.PropsWithChildren<SheetProps>) {
@@ -37,6 +38,7 @@ export default function Sheet(props: React.PropsWithChildren<SheetProps>) {
       }}
     >
       <div className={styles.header}>
+        {props.actions}
         <button
           type="button"
           className={styles.close}

@@ -4,6 +4,7 @@ import Container from "@/components/Container";
 import Footer from "@/components/Footer";
 import Library from "@/components/Library";
 import Intro from "@/components/Intro";
+import PageHeader from "@/components/PageHeader";
 import Stats from "@/components/Stats";
 
 import {
@@ -32,13 +33,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [collection, wishlist, profile, customFields, folders] =
+  const [collection, wishlist, profile, customFields, folders, { t }] =
     await Promise.all([
       getCollection("0"),
       getWishlist(),
       getProfile(),
       getCustomFields(),
       getFolders(),
+      getI18n(),
     ]);
   const stats = getCollectionStats(collection.releases);
 
@@ -53,6 +55,7 @@ export default async function AboutPage() {
   return (
     <Container>
       <Library current="/about">
+        <PageHeader title={t.about} />
         <Intro profile={profile} />
         <Stats
           {...stats}

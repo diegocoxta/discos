@@ -30,12 +30,13 @@ async function getRecent() {
 
   return {
     list: sortByAcquisition(collection.releases, acquisitionFieldId),
+    customFields: customFields.fields,
     builtAt: Date.now(),
   };
 }
 
 export default async function RecentPage() {
-  const [{ list, builtAt }, { t }] = await Promise.all([
+  const [{ list, customFields, builtAt }, { t }] = await Promise.all([
     getRecent(),
     getI18n(),
   ]);
@@ -45,6 +46,7 @@ export default async function RecentPage() {
       <Library current="/recent">
         <VinylList
           list={list}
+          customFields={customFields}
           title={t.recent}
           subtitle={t.collectionSubtitle(list.length)}
           groupedAt={builtAt}

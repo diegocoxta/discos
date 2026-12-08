@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import VinylDetails from "@/components/VinylDetails";
 
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand/app";
-import { getRecordDetails } from "@/lib/discogs";
+import { findRecord, getTracklist } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
-import { cleanName } from "@/lib/utils";
+import { cleanName, isCollectionSlug } from "@/lib/utils";
 
 export const revalidate = 900;
 export const dynamicParams = true;
@@ -17,19 +17,24 @@ interface VinylPageProps {
   };
 }
 
+function getIds(slug: string[]) {
+  const [id, instanceid] = slug;
+  return [id, isCollectionSlug(slug) ? instanceid : undefined] as const;
+}
+
 export async function generateMetadata(
   props: VinylPageProps,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const [id, instanceid] = slug;
-  const [details, { locale, intl }] = await Promise.all([
-    getRecordDetails(id, slug.length > 2 ? instanceid : undefined),
+  const [found, { locale, intl }] = await Promise.all([
+    findRecord(...getIds(slug)),
     getI18n(),
   ]);
 
-  if (!details) return {};
+  if (!found) return {};
 
-  const title = `${details.release.title} — ${cleanName(details.release.artists[0].name)}`;
+  const record = found.record.basic_information;
+  const title = `${record.title} — ${cleanName(record.artists[0].name)}`;
 
   return {
     title,
@@ -53,17 +58,21 @@ export async function generateMetadata(
 
 export default async function VinylPage(props: VinylPageProps) {
   const { slug } = await props.params;
-  const [id, instanceid] = slug;
-  const isCollection = slug.length > 2;
+  const ids = getIds(slug);
+  const found = await findRecord(...ids);
 
-  const details = await getRecordDetails(
-    id,
-    isCollection ? instanceid : undefined,
-  );
-
-  if (!details) {
+  if (!found) {
     notFound();
   }
 
-  return <VinylDetails {...details} showStores={!isCollection} />;
+  const tracklist = await getTracklist(...ids).catch(() => null);
+
+  return (
+    <VinylDetails
+      record={found.record}
+      customFields={found.customFields}
+      tracklist={tracklist}
+      as="h1"
+    />
+  );
 }

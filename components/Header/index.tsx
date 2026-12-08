@@ -1,123 +1,31 @@
 "use client";
 
-import { Suspense, useId, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Gift, LibraryBig, Search, X } from "lucide-react";
+import { Gift, LibraryBig, UserRound } from "lucide-react";
 
 import { useI18n, useLocalPathname } from "@/components/I18n";
 
+import { isCollectionSlug } from "@/lib/utils";
+
 import styles from "./styles.module.css";
 
-export const SEARCH_PARAM = "s";
-
-const LIST_PAGES =
-  /^\/($|wishlist$|recent$|folder\/|artist\/|style\/|acquired\/|released\/)/;
-
-interface SearchFieldProps {
-  placeholder: string;
-  className?: string;
-  autoFocus?: boolean;
-}
-
-function SearchField(props: SearchFieldProps & { query: string }) {
-  const pathname = useLocalPathname();
-  const router = useRouter();
-  const { t } = useI18n();
-  const [value, setValue] = useState(props.query);
-  const [lastQuery, setLastQuery] = useState(props.query);
-  const id = useId();
-
-  if (props.query !== lastQuery) {
-    setLastQuery(props.query);
-    setValue(props.query);
-  }
-
-  const isListPage = LIST_PAGES.test(pathname);
-
-  function updateSearch(next: string) {
-    setValue(next);
-
-    if (!isListPage) return;
-
-    const url = new URL(window.location.href);
-
-    if (next.trim()) {
-      url.searchParams.set(SEARCH_PARAM, next);
-    } else {
-      url.searchParams.delete(SEARCH_PARAM);
-    }
-
-    window.history.replaceState(null, "", url);
-  }
-
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!isListPage && value.trim()) {
-      router.push(`/?${new URLSearchParams({ [SEARCH_PARAM]: value })}`);
-    }
-  }
-
-  return (
-    <form
-      role="search"
-      className={`${styles.search} ${props.className ?? ""}`}
-      onSubmit={submit}
-    >
-      <Search aria-hidden className={styles.searchIcon} />
-      <label htmlFor={id} className={styles.visuallyHidden}>
-        {t.search}
-      </label>
-      <input
-        id={id}
-        type="search"
-        value={value}
-        placeholder={props.placeholder}
-        autoFocus={props.autoFocus}
-        onChange={(e) => updateSearch(e.currentTarget.value)}
-      />
-      {value !== "" && (
-        <button
-          type="button"
-          className={styles.clear}
-          aria-label={t.searchClear}
-          onClick={() => updateSearch("")}
-        >
-          <X aria-hidden />
-        </button>
-      )}
-    </form>
-  );
-}
-
-function SearchFieldWithParams(props: SearchFieldProps) {
-  const searchParams = useSearchParams();
-
-  return (
-    <SearchField query={searchParams.get(SEARCH_PARAM) ?? ""} {...props} />
-  );
-}
-
-export function SearchBox(props: SearchFieldProps) {
-  return (
-    <Suspense fallback={<SearchField query="" {...props} />}>
-      <SearchFieldWithParams {...props} />
-    </Suspense>
-  );
+interface HeaderProps {
+  name: string;
+  avatar?: string;
 }
 
 function isWishlistPage(pathname: string) {
   return (
     pathname === "/wishlist" ||
-    (pathname.startsWith("/vinyl/") && pathname.split("/").length === 4)
+    (pathname.startsWith("/vinyl/") &&
+      !isCollectionSlug(pathname.split("/").slice(2)))
   );
 }
 
-export default function Header() {
+export default function Header(props: HeaderProps) {
   const pathname = useLocalPathname();
   const { t } = useI18n();
-  const [searching, setSearching] = useState(false);
   const isWishlist = isWishlistPage(pathname);
   const isAbout = pathname === "/about";
 
@@ -135,53 +43,34 @@ export default function Header() {
       active: isWishlist,
     },
   ];
-  const current = tabs.find((tab) => tab.active) ?? tabs[0];
 
   return (
-    <>
-      <nav aria-label={t.sections} className={styles.tabBar}>
-        {searching ? (
-          <>
-            <button
-              type="button"
-              className={styles.circle}
-              onClick={() => setSearching(false)}
-              aria-label={t.backTo(current.label)}
-            >
-              <current.icon aria-hidden />
-            </button>
-            <SearchBox
-              placeholder={t.searchSite}
-              className={styles.searchField}
-              autoFocus
-            />
-          </>
+    <nav aria-label={t.sections} className={styles.tabBar}>
+      <div className={styles.tabs}>
+        {tabs.map((tab) => (
+          <Link
+            key={tab.label}
+            href={tab.href}
+            className={`${styles.tab} ${tab.active ? styles.active : ""}`}
+            aria-current={tab.active ? "page" : undefined}
+          >
+            <tab.icon aria-hidden />
+            <span>{tab.label}</span>
+          </Link>
+        ))}
+      </div>
+      <Link
+        href="/about"
+        className={`${styles.profile} ${isAbout ? styles.current : ""}`}
+        aria-label={props.name}
+        aria-current={isAbout ? "page" : undefined}
+      >
+        {props.avatar ? (
+          <Image src={props.avatar} alt="" width={104} height={104} />
         ) : (
-          <>
-            <div className={styles.tabs}>
-              {tabs.map((tab) => (
-                <Link
-                  key={tab.label}
-                  href={tab.href}
-                  className={`${styles.tab} ${tab.active ? styles.active : ""}`}
-                  aria-current={tab.active ? "page" : undefined}
-                >
-                  <tab.icon aria-hidden />
-                  <span>{tab.label}</span>
-                </Link>
-              ))}
-            </div>
-            <button
-              type="button"
-              className={styles.circle}
-              onClick={() => setSearching(true)}
-              aria-label={t.search}
-            >
-              <Search aria-hidden />
-            </button>
-          </>
+          <UserRound aria-hidden />
         )}
-      </nav>
-    </>
+      </Link>
+    </nav>
   );
 }

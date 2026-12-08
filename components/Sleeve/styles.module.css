@@ -1,15 +1,6 @@
 .container {
   position: relative;
   display: block;
-  transition: transform 0.3s ease;
-
-  &:hover .vinyl {
-    transform: var(--sleeve-opened-effect);
-  }
-
-  &[data-opened="true"] .vinyl {
-    transform: var(--sleeve-opened-effect);
-  }
 }
 
 .sleeve {
@@ -26,18 +17,8 @@
   position: absolute;
   top: 0px;
   left: 0px;
-  transition: transform 0.5s ease-out;
   z-index: 1;
   height: 100%;
   display: flex;
   align-items: center;
-  transform: var(--sleeve-opened-effect);
-
-  > div {
-    box-shadow: 6 0 10px -5 rgba(0, 0, 0, 0.8);
-  }
-
-  @media (min-width: 575px) {
-    transform: none;
-  }
 }

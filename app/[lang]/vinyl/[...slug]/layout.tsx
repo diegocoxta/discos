@@ -1,14 +1,49 @@
 import Container from "@/components/Container";
 import Library from "@/components/Library";
+import PageHeader from "@/components/PageHeader";
+import SearchBox from "@/components/SearchBox";
 
-export default function FolderLayoutPage({
+import { getCollection, getWishlist } from "@/lib/discogs";
+import { getI18n } from "@/lib/i18n/server";
+import { isCollectionSlug } from "@/lib/utils";
+
+export default async function FolderLayoutPage({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ slug: string[] }>;
 }>) {
+  const { slug } = await params;
+  const isCollection = isCollectionSlug(slug);
+  const [count, { t }] = await Promise.all([
+    isCollection
+      ? getCollection("0").then((collection) => collection.releases.length)
+      : getWishlist().then((wishlist) => wishlist.wants.length),
+    getI18n(),
+  ]);
+  const title = isCollection ? t.collection : t.wishlist;
+
   return (
     <Container>
-      <Library>{children}</Library>
+      <Library current={isCollection ? "/" : "/wishlist"}>
+        <PageHeader
+          as="p"
+          title={title}
+          subtitle={
+            isCollection
+              ? t.collectionSubtitle(count)
+              : t.wishlistSubtitle(count)
+          }
+        >
+          <SearchBox
+            placeholder={t.searchIn(title)}
+            pathname={isCollection ? "/" : "/wishlist"}
+            navigate
+          />
+        </PageHeader>
+        {children}
+      </Library>
     </Container>
   );
 }

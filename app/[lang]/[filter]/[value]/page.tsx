@@ -8,6 +8,9 @@ import { getI18n } from "@/lib/i18n/server";
 import { Instance } from "@/lib/types";
 import {
   cleanName,
+  getAcquisitionYear,
+  getFilterPaths,
+  getFolderName,
   slug,
   sortAlphabetically,
   sortByAcquisition,
@@ -17,10 +20,6 @@ export const revalidate = 900;
 export const dynamicParams = true;
 
 const FILTERS = ["folder", "artist", "style", "acquired", "released"];
-
-function getAcquisitionYear(record: Instance) {
-  return String(new Date(record.date_added).getUTCFullYear());
-}
 
 function getFilterName(
   record: Instance,
@@ -59,54 +58,36 @@ interface FilterPageProps {
 }
 
 export async function generateStaticParams() {
-  const folders = await getFolders();
-  const collection = await getCollection("0");
-  const customFields = await getCustomFields();
+  const [folders, collection, customFields] = await Promise.all([
+    getFolders(),
+    getCollection("0"),
+    getCustomFields(),
+  ]);
   const acquisitionFieldId = customFields.fields.find(
     (field) => field.name === "Acquisition Date",
   )?.id;
-  const years = new Set(
-    sortByAcquisition(collection.releases, acquisitionFieldId).map(
-      getAcquisitionYear,
-    ),
-  );
 
-  return [
-    ...folders?.folders?.map((folder) => ({
-      filter: "folder",
-      value: folder.id.toString(),
-    })),
-    ...collection?.filters?.artists?.map((artist) => ({
-      filter: "artist",
-      value: slug(artist),
-    })),
-    ...collection?.filters?.styles.map((style) => ({
-      filter: "style",
-      value: slug(style),
-    })),
-    ...[...years].map((year) => ({ filter: "acquired", value: year })),
-    ...[
-      ...new Set(
-        collection.releases
-          .filter((release) => release.basic_information.year > 0)
-          .map((release) => String(release.basic_information.year)),
-      ),
-    ].map((year) => ({ filter: "released", value: year })),
-  ];
+  return getFilterPaths(
+    folders.folders,
+    collection.releases,
+    acquisitionFieldId,
+  ).map((href) => {
+    const [, filter, value] = href.split("/");
+    return { filter, value };
+  });
 }
 
-export default async function FilterPage(props: FilterPageProps) {
-  const { value, filter } = await props.params;
-  if (!FILTERS.includes(filter)) notFound();
-
-  const collection = await getCollection(filter === "folder" ? value : "0");
-  const folders = await getFolders();
+async function getFilteredList(filter: string, value: string) {
+  const [collection, folders, customFields, { t, intl }] = await Promise.all([
+    getCollection(filter === "folder" ? value : "0"),
+    getFolders(),
+    getCustomFields(),
+    getI18n(),
+  ]);
   const folder =
     filter === "folder"
       ? folders.folders.find((item) => item.id.toString() === value)
       : undefined;
-  const customFields = await getCustomFields();
-  const { t } = await getI18n();
   const folderNames: Record<string, string> = {
     all: t.inCollection,
     uncategorized: t.uncategorized,
@@ -144,20 +125,35 @@ export default async function FilterPage(props: FilterPageProps) {
     ),
   );
 
-  if (list.length === 0) {
+  if (list.length === 0) return null;
+
+  return {
+    list,
+    customFields: customFields.fields,
+    title: folder
+      ? (folderNames[folder.name.toLowerCase()] ??
+        getFolderName(folder.name, intl))
+      : getFilterName(list[0], filter, value, t),
+    subtitle: t.records(list.length),
+  };
+}
+
+export default async function FilterPage(props: FilterPageProps) {
+  const { value, filter } = await props.params;
+  if (!FILTERS.includes(filter)) notFound();
+
+  const filtered = await getFilteredList(filter, value);
+
+  if (!filtered) {
     notFound();
   }
 
   return (
     <VinylList
-      list={list}
-      title={
-        folder
-          ? (folderNames[folder.name.toLowerCase()] ?? folder.name)
-          : getFilterName(list[0], filter, value, t)
-      }
-      subtitle={t.records(list.length)}
-      randomHref={folder ? `/random?folder=${folder.id}` : undefined}
+      list={filtered.list}
+      customFields={filtered.customFields}
+      title={filtered.title}
+      subtitle={filtered.subtitle}
     />
   );
 }

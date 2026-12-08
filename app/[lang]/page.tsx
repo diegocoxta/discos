@@ -31,6 +31,7 @@ export default async function RootPage() {
       <Library current="/">
         <VinylList
           list={listItems}
+          customFields={customFields.fields}
           title={t.collection}
           subtitle={t.collectionSubtitle(listItems.length)}
           banner={<Welcome profile={profile} />}

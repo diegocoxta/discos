@@ -43,11 +43,17 @@ export function cleanName(name: string) {
 }
 
 export function slug(name: string) {
-  return slugify(name, { lower: true });
+  return slugify(name, { lower: true, strict: true });
 }
 
-export function searchSlug(term: string) {
-  return slugify(term, { lower: true, strict: true });
+export function isCollectionSlug(slug: string[]) {
+  return slug.length > 2;
+}
+
+export function getAcquisitionYear(release: Instance) {
+  const year = new Date(release.date_added).getUTCFullYear();
+
+  return Number.isNaN(year) ? undefined : String(year);
 }
 
 export function formatDate(date: string, locale: string) {
@@ -188,7 +194,7 @@ export function mergeNoteData(notes?: Note[], customFields?: Field[]) {
 
 export function createVinylLink(record: Want | Release) {
   return `/vinyl/${record.id}${"instance_id" in record ? `/${record.instance_id}` : ""}/${slug(record.basic_information.title)}-${slug(
-    record.basic_information.artists[0].name,
+    cleanName(record.basic_information.artists[0].name),
   )}`;
 }
 
@@ -231,15 +237,29 @@ export function getSidebarGroups(releases: Instance[]) {
     .toSorted((a, b) => Number(b.name) - Number(a.name));
 
   const years = countBy(
-    releases.map((release) =>
-      String(new Date(release.date_added).getUTCFullYear()),
-    ),
+    releases.flatMap((release) => getAcquisitionYear(release) ?? []),
   )
-    .filter(({ name }) => name !== "NaN")
     .map(({ name, count }) => ({ href: `/acquired/${name}`, name, count }))
     .toSorted((a, b) => Number(b.name) - Number(a.name));
 
   return { artists, styles, released, years };
+}
+
+export function getFilterPaths(
+  folders: Folder[],
+  releases: Instance[],
+  acquisitionFieldId?: number,
+) {
+  const groups = getSidebarGroups(
+    sortByAcquisition(releases, acquisitionFieldId),
+  );
+
+  return [
+    ...folders.map((folder) => `/folder/${folder.id}`),
+    ...Object.values(groups)
+      .flat()
+      .map((item) => item.href),
+  ];
 }
 
 function endSentence(text: string) {

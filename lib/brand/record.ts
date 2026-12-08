@@ -1,38 +1,28 @@
 import { notFound } from "next/navigation";
 
-import { getCollection, getCustomFields, getWishlist } from "@/lib/discogs";
-import { cleanName, mergeNoteData } from "@/lib/utils";
+import { findRecord } from "@/lib/discogs";
+import { cleanName, isCollectionSlug, mergeNoteData } from "@/lib/utils";
 
 import { APP_DESCRIPTION } from "./app";
 import { loadFonts, loadImage, type RecordImageProps } from "./images";
 
 export async function getRecordImage(slug: string[]) {
   const [id, instanceid] = slug;
-  const isCollection = slug.length > 2;
-  const data = await Promise.all([
-    isCollection
-      ? getCollection("0").then((collection) => collection.releases)
-      : getWishlist().then((wishlist) => wishlist.wants),
-    isCollection ? getCustomFields() : undefined,
-  ]).catch((error) => {
+  const found = await findRecord(
+    id,
+    isCollectionSlug(slug) ? instanceid : undefined,
+  ).catch((error) => {
     console.error(error);
-    return null;
+    return undefined;
   });
-  if (!data) return null;
+  if (found === undefined) return null;
+  if (!found) notFound();
 
-  const [items, customFields] = data;
-
-  const item = items.find((item) =>
-    isCollection && "instance_id" in item
-      ? String(item.instance_id) === instanceid
-      : String(item.id) === id,
-  );
-  if (!item) notFound();
-
+  const item = found.record;
   const record = item.basic_information;
   const color =
     "instance_id" in item
-      ? mergeNoteData(item.notes, customFields?.fields)?.find(
+      ? mergeNoteData(item.notes, found.customFields)?.find(
           (note) => note.name === "Color",
         )?.value
       : undefined;

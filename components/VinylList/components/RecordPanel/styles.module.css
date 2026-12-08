@@ -1,0 +1,47 @@
+.panel {
+  position: relative;
+  grid-column: 1 / -1;
+  scroll-margin-top: 64px;
+  margin: 2px 0 6px;
+
+  &:focus {
+    outline: none;
+  }
+
+  @media (width < 768px) {
+    > article {
+      padding-top: 64px;
+    }
+  }
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 26%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
