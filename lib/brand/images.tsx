@@ -266,11 +266,12 @@ export function SplashImage(props: { width: number; height: number }) {
   const { width, height } = props;
   // Measured on the short side, so landscape iPads look the same.
   const unit = Math.min(width, height);
-  const record = Math.round(unit * 1.3);
+  // The top 38% of the record shows, label included. On iPads it shrinks so
+  // that part stays under a third of the screen, clear of the title, which
+  // is centered in the space above it.
+  const record = Math.round(Math.min(unit * 1.3, (height * 0.32) / 0.38));
   const title = Math.round(unit * 0.16);
-  // At most a third of the screen, so on a landscape iPad the record
-  // stays clear of the title, which is centered in the space above it.
-  const recordTop = height - Math.min(record * 0.38, height * 0.32);
+  const recordTop = height - record * 0.38;
 
   return (
     <div
