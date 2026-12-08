@@ -4,8 +4,10 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
     agentUpgrade: "security",
+    cpus: 1,
   },
   images: {
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: "https",

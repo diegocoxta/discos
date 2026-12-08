@@ -13,7 +13,7 @@ import {
   sortByAcquisition,
 } from "@/lib/utils";
 
-export const revalidate = 300;
+export const revalidate = 900;
 export const dynamicParams = true;
 
 function getAcquisitionYear(record: Instance) {

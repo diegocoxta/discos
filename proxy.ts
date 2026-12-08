@@ -2,13 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { LOCALE_COOKIE, isLocale, matchLocale } from "@/lib/i18n/config";
 
-const STATIC_FILE = /\.(?:ico|png|jpe?g|svg|webp|webmanifest|txt|xml)$/;
-
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const first = pathname.split("/")[1];
 
-  if (isLocale(first) || STATIC_FILE.test(pathname)) {
+  if (isLocale(first)) {
     return NextResponse.next();
   }
 
@@ -25,6 +23,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/).*)",
+    "/((?!_next/|.*\\.(?:ico|png|jpe?g|svg|webp|webmanifest|txt|xml)$).*)",
   ],
 };

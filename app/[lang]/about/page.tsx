@@ -20,7 +20,7 @@ import {
   sortByAcquisition,
 } from "@/lib/utils";
 
-export const revalidate = 300;
+export const revalidate = 900;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();

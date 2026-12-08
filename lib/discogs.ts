@@ -15,6 +15,7 @@ import { cleanName } from "@/lib/utils";
 
 const PER_PAGE = 100;
 const USERNAME = process.env.DISCOGS_USERNAME;
+const API_URL = process.env.DISCOGS_API_URL || "https://api.discogs.com";
 
 const EMPTY_PAGINATION: Pagination = {
   page: 1,
@@ -24,14 +25,27 @@ const EMPTY_PAGINATION: Pagination = {
   urls: { next: "", last: "" },
 };
 
-async function getResource<T>(url: string): Promise<T | null> {
+let pausedUntil = 0;
+
+async function getResource<T>(
+  url: string,
+  revalidate = 900,
+): Promise<T | null> {
+  if (Date.now() < pausedUntil) return null;
+
   try {
-    const request = await fetch(`https://api.discogs.com/${url}`, {
+    const request = await fetch(`${API_URL}/${url}`, {
       headers: {
         Authorization: `Discogs token=${process.env.DISCOGS_TOKEN}`,
       },
-      next: { revalidate: 300, tags: ['discogs'] },
+      next: { revalidate },
     });
+
+    if (request.status === 429) {
+      pausedUntil = Date.now() + 60_000;
+      console.error(`[discogs] 429, pausing for a minute — ${url}`);
+      return null;
+    }
 
     if (!request.ok) {
       console.error(
@@ -87,10 +101,19 @@ type GetCollectionType = ApiResponse & {
 export async function getCollection(
   folderid: string,
 ): Promise<GetCollectionType> {
-  const data = await getAllPages<"releases", Instance>(
-    `users/${USERNAME}/collection/folders/${folderid}/releases?sort=added&sort_order=desc`,
+  const all = await getAllPages<"releases", Instance>(
+    `users/${USERNAME}/collection/folders/0/releases?sort=added&sort_order=desc`,
     "releases",
   );
+  const data =
+    folderid === "0"
+      ? all
+      : {
+          ...all,
+          releases: all.releases.filter(
+            (release) => String(release.folder_id) === folderid,
+          ),
+        };
 
   return {
     ...data,
@@ -138,16 +161,7 @@ export async function getFolders(): Promise<GetFoldersType> {
 }
 
 export async function getRelease(id: string): Promise<ReleaseDetails | null> {
-  return getResource<ReleaseDetails>(`releases/${id}`);
-}
-
-export async function getInstance(
-  id: string,
-  instanceid: string,
-): Promise<Instance | null> {
-  return getResource<Instance>(
-    `users/${USERNAME}/collection/folders/0/releases/${id}/instances/${instanceid}`,
-  );
+  return getResource<ReleaseDetails>(`releases/${id}`, 60 * 60 * 24 * 30);
 }
 
 type GetCustomFields = { fields: Field[] };
@@ -180,14 +194,16 @@ export async function getRecordDetails(
   if (!release) return null;
 
   if (instanceid) {
-    const [instance, customFields] = await Promise.all([
-      getInstance(id, instanceid),
+    const [collection, customFields] = await Promise.all([
+      getCollection("0"),
       getCustomFields(),
     ]);
 
     return {
       release,
-      instance: instance ?? undefined,
+      instance: collection.releases.find(
+        (item) => String(item.instance_id) === instanceid,
+      ),
       customFields: customFields.fields,
     };
   }

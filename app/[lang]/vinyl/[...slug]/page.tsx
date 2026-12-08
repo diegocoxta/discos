@@ -7,7 +7,7 @@ import { getProfile, getRecordDetails } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
 import { cleanName } from "@/lib/utils";
 
-export const revalidate = 300;
+export const revalidate = 900;
 export const dynamicParams = true;
 
 interface VinylPageProps {
