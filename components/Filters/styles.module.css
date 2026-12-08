@@ -135,6 +135,19 @@
   }
 }
 
+.flag {
+  flex-shrink: 0;
+  width: 26px;
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+
+  @media (width >= 768px) {
+    width: 16px;
+    font-size: 13px;
+  }
+}
+
 .disclosure {
   display: none;
 

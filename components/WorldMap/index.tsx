@@ -10,10 +10,9 @@ import type {
 import type { GeometryCollection, Topology } from "topojson-specification";
 import countries from "world-atlas/countries-110m.json";
 
-import { INTL_LOCALES, LOCALES } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { Folder } from "@/lib/types";
-import { getCustomFolders } from "@/lib/utils";
+import { getCustomFolders, getFolderCountry } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -52,14 +51,6 @@ function regionNames(locale: string) {
 
 const english = regionNames("en");
 
-function normalize(name: string) {
-  return name
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
-}
-
 function getEnglishCodes() {
   const codes = new Map<string, string>();
 
@@ -72,12 +63,6 @@ function getEnglishCodes() {
   }
 
   return codes;
-}
-
-function flag(code: string) {
-  return String.fromCodePoint(
-    ...[...code].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65),
-  );
 }
 
 function mainCentroid(country: CountryFeature) {
@@ -110,31 +95,23 @@ const WORLD = (
     englishCodes.get(country.properties.name),
 }));
 
-const CODES_BY_NAME = new Map<string, string>();
-const NAMES = LOCALES.map((locale) => regionNames(INTL_LOCALES[locale]));
-for (const { code } of WORLD) {
-  if (!code) continue;
-
-  for (const names of NAMES) {
-    const name = names.of(code);
-    if (name && !CODES_BY_NAME.has(normalize(name))) {
-      CODES_BY_NAME.set(normalize(name), code);
-    }
-  }
-}
-
-export type Country = { code: string; folder: Folder; country: CountryFeature };
+export type Country = {
+  code: string;
+  flag: string;
+  folder: Folder;
+  country: CountryFeature;
+};
 
 export function getCountries(folders: Folder[]): Country[] {
-  const byCode = new Map<string, Folder>();
+  const byCode = new Map<string, { flag: string; folder: Folder }>();
   for (const folder of getCustomFolders(folders)) {
-    const code = CODES_BY_NAME.get(normalize(folder.name));
-    if (code && folder.count > 0) byCode.set(code, folder);
+    const country = getFolderCountry(folder.name);
+    if (country) byCode.set(country.code, { flag: country.flag, folder });
   }
 
   return WORLD.flatMap(({ country, code }) => {
-    const folder = code ? byCode.get(code) : undefined;
-    return code && folder ? [{ code, folder, country }] : [];
+    const match = code ? byCode.get(code) : undefined;
+    return code && match ? [{ code, ...match, country }] : [];
   });
 }
 
@@ -206,11 +183,11 @@ export default async function WorldMap(props: { countries: Country[] }) {
       </svg>
 
       <ol className={styles.ranking}>
-        {ranking.map(({ code, folder }) => (
+        {ranking.map(({ code, flag, folder }) => (
           <li key={code}>
             <Link href={`/folder/${folder.id}`} className={styles.row}>
               <span className={styles.flag} aria-hidden>
-                {flag(code)}
+                {flag}
               </span>
               <span className={styles.name}>{names.of(code)}</span>
               <span className={styles.bar}>

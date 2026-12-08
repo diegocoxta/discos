@@ -12,6 +12,32 @@ export function getCustomFolders(folders: Folder[] = []) {
     .toSorted((a, b) => b.count - a.count);
 }
 
+const FLAG = /^(\p{Regional_Indicator}{2})\s*/u;
+const REGIONS = new Intl.DisplayNames(["en"], {
+  type: "region",
+  fallback: "none",
+});
+
+export function getFolderCountry(name: string) {
+  const flag = name.match(FLAG)?.[1];
+  if (!flag) return undefined;
+
+  const code = String.fromCharCode(
+    ...[...flag].map((letter) => letter.codePointAt(0)! - 0x1f1a5),
+  );
+
+  return REGIONS.of(code) ? { code, flag } : undefined;
+}
+
+export function getFolderName(name: string, intl: string) {
+  const country = getFolderCountry(name);
+  if (!country) return name;
+
+  return (
+    new Intl.DisplayNames([intl], { type: "region" }).of(country.code) ?? name
+  );
+}
+
 export function cleanName(name: string) {
   return name.replace(/\s\(\d+\)$/, "").trim();
 }

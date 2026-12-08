@@ -16,7 +16,12 @@ import {
 import { useI18n } from "@/components/I18n";
 
 import { Folder } from "@/lib/types";
-import { getCustomFolders, SidebarItem } from "@/lib/utils";
+import {
+  getCustomFolders,
+  getFolderCountry,
+  getFolderName,
+  SidebarItem,
+} from "@/lib/utils";
 
 import GuitarsIcon from "./GuitarsIcon";
 import styles from "./styles.module.css";
@@ -42,6 +47,7 @@ type Item = {
   name: string;
   count?: number;
   icon?: Icon;
+  flag?: string;
 };
 
 function renderCounter(count: number) {
@@ -62,7 +68,7 @@ function Counter(props: { count?: number }) {
 }
 
 export default function Filters(props: FiltersProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const all = props.folders?.find(
     (folder) => folder.name.toLowerCase() === "all",
   );
@@ -89,9 +95,10 @@ export default function Filters(props: FiltersProps) {
     },
     ...getCustomFolders(props.folders).map((folder) => ({
       href: `/folder/${folder.id}`,
-      name: folder.name,
+      name: getFolderName(folder.name, intl),
       count: folder.count,
       icon: FolderIcon,
+      flag: getFolderCountry(folder.name)?.flag,
     })),
   ];
 
@@ -105,7 +112,13 @@ export default function Filters(props: FiltersProps) {
           className={`${styles.item} ${active ? styles.active : ""}`}
           aria-current={active ? "page" : undefined}
         >
-          {item.icon && <item.icon className={styles.icon} />}
+          {item.flag ? (
+            <span className={styles.flag} aria-hidden>
+              {item.flag}
+            </span>
+          ) : (
+            item.icon && <item.icon className={styles.icon} />
+          )}
           <span className={styles.name}>{item.name}</span>
           <Counter count={item.count} />
           <ChevronRight aria-hidden className={styles.trailing} />
