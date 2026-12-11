@@ -1,41 +1,16 @@
 import Link from "next/link";
 
-import GrowthChart, { type GrowthPoint } from "@/components/GrowthChart";
-import WorldMap, { getCountries } from "@/components/WorldMap";
+import GrowthChart from "@/components/GrowthChart";
+import WorldMap from "@/components/WorldMap";
 
+import { type About, getSummary } from "@/lib/about";
+import { RANKING_COLORS } from "@/lib/brand/icon";
 import { getI18n } from "@/lib/i18n/server";
-import { Folder } from "@/lib/types";
 import { slug } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
 type RankingType = { name: string; count: number }[];
-
-interface StatsProps {
-  total: number;
-  artistCount: number;
-  wishlistCount: number;
-  since?: number;
-  topDecade?: { decade: number; count: number };
-  decades: { decade: number; count: number }[];
-  topArtists: RankingType;
-  topStyles: RankingType;
-  growth: GrowthPoint[];
-  folders: Folder[];
-}
-
-const RANKING_COLORS = [
-  "#ff2d55",
-  "#ff9500",
-  "#ffcc00",
-  "#34c759",
-  "#00b8a9",
-  "#0070c9",
-  "#5856d6",
-  "#af52de",
-  "#a2845e",
-  "#8e8e93",
-];
 
 function Ranking(props: {
   items: RankingType;
@@ -69,31 +44,12 @@ function Ranking(props: {
   );
 }
 
-export default async function Stats(props: StatsProps) {
+export default async function Stats(props: About) {
   const { t } = await getI18n();
-  const summary = [
-    { label: t.total, value: props.total },
-    { label: t.differentArtists, value: props.artistCount },
-    { label: t.onWishlist, value: props.wishlistCount },
-    ...(props.topDecade
-      ? [
-          {
-            label: t.favoriteDecade,
-            value: t.decade(props.topDecade.decade),
-          },
-        ]
-      : []),
-    ...(props.since ? [{ label: t.since, value: props.since }] : []),
-  ];
-
+  const summary = getSummary(props, t);
   const topDecadeCount = props.topDecade?.count ?? 1;
   const topArtistsTotal = props.topArtists.reduce(
     (sum, artist) => sum + artist.count,
-    0,
-  );
-  const countries = getCountries(props.folders);
-  const countryRecords = countries.reduce(
-    (sum, country) => sum + country.folder.count,
     0,
   );
 
@@ -224,15 +180,15 @@ export default async function Stats(props: StatsProps) {
           </section>
         )}
 
-        {countries.length > 0 && (
+        {props.countries.length > 0 && (
           <section className={styles.section}>
             <div className={styles.headingRow}>
               <h2 className={styles.heading}>{t.countries}</h2>
               <span className={styles.note}>
-                {t.countriesNote(countries.length, countryRecords)}
+                {t.countriesNote(props.countries.length, props.countryRecords)}
               </span>
             </div>
-            <WorldMap countries={countries} />
+            <WorldMap countries={props.countries} />
           </section>
         )}
       </div>

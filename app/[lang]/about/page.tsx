@@ -7,19 +7,9 @@ import Intro from "@/components/Intro";
 import PageHeader from "@/components/PageHeader";
 import Stats from "@/components/Stats";
 
-import {
-  getCollection,
-  getCustomFields,
-  getFolders,
-  getProfile,
-  getWishlist,
-} from "@/lib/discogs";
+import { getAbout } from "@/lib/about";
+import { getProfile } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
-import {
-  getCollectionGrowth,
-  getCollectionStats,
-  sortByAcquisition,
-} from "@/lib/utils";
 
 export const revalidate = 900;
 
@@ -33,37 +23,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [collection, wishlist, profile, customFields, folders, { t }] =
-    await Promise.all([
-      getCollection("0"),
-      getWishlist(),
-      getProfile(),
-      getCustomFields(),
-      getFolders(),
-      getI18n(),
-    ]);
-  const stats = getCollectionStats(collection.releases);
-
-  const customFieldDateId = customFields.fields.find(
-    (field) => field.name === "Acquisition Date",
-  )?.id;
-
-  const acquired = sortByAcquisition(collection.releases, customFieldDateId);
-  const oldest = acquired.at(-1);
-  const since = oldest && new Date(oldest.date_added).getUTCFullYear();
+  const [about, profile, { t }] = await Promise.all([
+    getAbout(),
+    getProfile(),
+    getI18n(),
+  ]);
 
   return (
     <Container>
       <Library current="/about">
         <PageHeader title={t.about} />
         <Intro profile={profile} />
-        <Stats
-          {...stats}
-          since={since}
-          wishlistCount={wishlist.pagination.items}
-          growth={getCollectionGrowth(acquired)}
-          folders={folders.folders}
-        />
+        <Stats {...about} />
         <Footer />
       </Library>
     </Container>

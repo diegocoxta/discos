@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { useI18n } from "@/components/I18n";
 
+import { getTicks } from "@/lib/utils";
+
 import styles from "./styles.module.css";
 
 export type GrowthPoint = { month: string; added: number; total: number };
@@ -14,16 +16,6 @@ function formatMonth(month: string, locale: string) {
     month: "short",
     year: "numeric",
   });
-}
-
-function getTicks(max: number) {
-  const step =
-    [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(
-      (candidate) => max / candidate <= 4,
-    ) ?? Math.ceil(max / 4);
-  const top = Math.max(step, Math.ceil(max / step) * step);
-
-  return Array.from({ length: top / step + 1 }, (_, index) => index * step);
 }
 
 export default function GrowthChart(props: { points: GrowthPoint[] }) {

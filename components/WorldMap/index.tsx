@@ -1,144 +1,21 @@
 import Link from "next/link";
-import { geoArea, geoCentroid, geoEqualEarth, geoPath } from "d3-geo";
-import { feature } from "topojson-client";
-import type {
-  Feature,
-  FeatureCollection,
-  MultiPolygon,
-  Polygon,
-} from "geojson";
-import type { GeometryCollection, Topology } from "topojson-specification";
-import countries from "world-atlas/countries-110m.json";
 
 import { getI18n } from "@/lib/i18n/server";
-import { Folder } from "@/lib/types";
-import { getCustomFolders, getFolderCountry } from "@/lib/utils";
+import { type Country, drawWorld, regionNames } from "@/lib/world";
 
 import styles from "./styles.module.css";
 
 const WIDTH = 960;
 const HEIGHT = 540;
 
-const NATURAL_EARTH_CODES: Record<string, string> = {
-  "Antigua and Barb.": "AG",
-  "Bosnia and Herz.": "BA",
-  "Cabo Verde": "CV",
-  "Central African Rep.": "CF",
-  Congo: "CG",
-  "Côte d'Ivoire": "CI",
-  "Dem. Rep. Congo": "CD",
-  "Dominican Rep.": "DO",
-  "Eq. Guinea": "GQ",
-  eSwatini: "SZ",
-  "Falkland Is.": "FK",
-  "Fr. S. Antarctic Lands": "TF",
-  Macedonia: "MK",
-  Myanmar: "MM",
-  Palestine: "PS",
-  "S. Sudan": "SS",
-  "Solomon Is.": "SB",
-  "Trinidad and Tobago": "TT",
-  Turkey: "TR",
-  "United States of America": "US",
-  "W. Sahara": "EH",
-};
-
-type CountryFeature = Feature<Polygon | MultiPolygon, { name: string }>;
-
-function regionNames(locale: string) {
-  return new Intl.DisplayNames([locale], { type: "region", fallback: "none" });
-}
-
-const english = regionNames("en");
-
-function getEnglishCodes() {
-  const codes = new Map<string, string>();
-
-  for (let first = 65; first <= 90; first++) {
-    for (let second = 65; second <= 90; second++) {
-      const code = String.fromCharCode(first, second);
-      const name = english.of(code);
-      if (name && !codes.has(name)) codes.set(name, code);
-    }
-  }
-
-  return codes;
-}
-
-function mainCentroid(country: CountryFeature) {
-  const geometry = country.geometry;
-  const pieces: Polygon[] =
-    geometry.type === "Polygon"
-      ? [geometry]
-      : geometry.coordinates.map((coordinates) => ({
-          type: "Polygon",
-          coordinates,
-        }));
-
-  return geoCentroid(
-    pieces.reduce((largest, piece) =>
-      geoArea(piece) > geoArea(largest) ? piece : largest,
-    ),
-  );
-}
-
-const topology = countries as unknown as Topology<{
-  countries: GeometryCollection<{ name: string }>;
-}>;
-const englishCodes = getEnglishCodes();
-const WORLD = (
-  feature(topology, topology.objects.countries).features as CountryFeature[]
-).map((country) => ({
-  country,
-  code:
-    NATURAL_EARTH_CODES[country.properties.name] ??
-    englishCodes.get(country.properties.name),
-}));
-
-export type Country = {
-  code: string;
-  flag: string;
-  folder: Folder;
-  country: CountryFeature;
-};
-
-export function getCountries(folders: Folder[]): Country[] {
-  const byCode = new Map<string, { flag: string; folder: Folder }>();
-  for (const folder of getCustomFolders(folders)) {
-    const country = getFolderCountry(folder.name);
-    if (country) byCode.set(country.code, { flag: country.flag, folder });
-  }
-
-  return WORLD.flatMap(({ country, code }) => {
-    const match = code ? byCode.get(code) : undefined;
-    return code && match ? [{ code, ...match, country }] : [];
-  });
-}
-
 export default async function WorldMap(props: { countries: Country[] }) {
   const { t, intl } = await getI18n();
   const names = regionNames(intl);
-  const places = props.countries;
-
-  const projection = geoEqualEarth().clipExtent([
-    [0, 0],
-    [WIDTH, HEIGHT],
-  ]);
-  const framed: FeatureCollection = {
-    type: "FeatureCollection",
-    features: places.map((place) => place.country),
-  };
-  projection.fitExtent(
-    [
-      [32, 32],
-      [WIDTH - 32, HEIGHT - 32],
-    ],
-    framed,
+  const { land, places, max, ranking } = drawWorld(
+    props.countries,
+    WIDTH,
+    HEIGHT,
   );
-  const path = geoPath(projection).digits(1);
-
-  const max = Math.max(1, ...places.map((place) => place.folder.count));
-  const ranking = places.toSorted((a, b) => b.folder.count - a.folder.count);
 
   return (
     <div className={styles.layout}>
@@ -148,13 +25,11 @@ export default async function WorldMap(props: { countries: Country[] }) {
         role="img"
         aria-label={t.mapLabel}
       >
-        {WORLD.map(({ country }, index) => (
-          <path key={index} className={styles.land} d={path(country) ?? ""} />
+        {land.map((d, index) => (
+          <path key={index} className={styles.land} d={d} />
         ))}
-        {places.map(({ code, folder, country }) => {
+        {places.map(({ code, folder, d, x, y, ratio }) => {
           const label = `${names.of(code)} · ${t.records(folder.count)}`;
-          const [x, y] = projection(mainCentroid(country)) ?? [0, 0];
-          const ratio = Math.sqrt(folder.count / max);
 
           return (
             <Link
@@ -165,7 +40,7 @@ export default async function WorldMap(props: { countries: Country[] }) {
               <title>{label}</title>
               <path
                 className={styles.country}
-                d={path(country) ?? ""}
+                d={d}
                 style={{ fillOpacity: 0.3 + 0.6 * ratio }}
               />
               <circle

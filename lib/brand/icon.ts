@@ -9,6 +9,19 @@ export const BRAND = {
   secondary: "#a1a1a6",
 };
 
+export const RANKING_COLORS = [
+  "#ff2d55",
+  "#ff9500",
+  "#ffcc00",
+  "#34c759",
+  "#00b8a9",
+  "#0070c9",
+  "#5856d6",
+  "#af52de",
+  "#a2845e",
+  "#8e8e93",
+];
+
 function point(cx: number, cy: number, r: number, degrees: number) {
   const radians = ((degrees - 90) * Math.PI) / 180;
   return `${cx + r * Math.cos(radians)} ${cy + r * Math.sin(radians)}`;

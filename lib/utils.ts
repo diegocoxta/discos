@@ -322,6 +322,16 @@ export function getCollectionGrowth(releases: Instance[]) {
   return growth;
 }
 
+export function getTicks(max: number) {
+  const step =
+    [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(
+      (candidate) => max / candidate <= 4,
+    ) ?? Math.ceil(max / 4);
+  const top = Math.max(step, Math.ceil(max / step) * step);
+
+  return Array.from({ length: top / step + 1 }, (_, index) => index * step);
+}
+
 export function getCollectionStats(releases: Instance[]) {
   const artists = countBy(
     releases.flatMap((release) =>
