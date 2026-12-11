@@ -1,7 +1,7 @@
 import type { Dictionary } from "./en";
 
 const pt: Dictionary = {
-  appDescription: "Uma coleção de discos de vinil",
+  appDescription: "Minha pequena coleção de vinis",
   records: (count: number) => `${count} ${count === 1 ? "disco" : "discos"}`,
   close: "Fechar",
 
