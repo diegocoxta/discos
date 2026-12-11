@@ -43,13 +43,13 @@ cp .env.example .env
 
 Fill in `.env`:
 
-| Variable           | Required | Description                                                                                                                          |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `DISCOGS_USERNAME` | yes      | The Discogs user whose collection and wishlist are shown. Must be public.                                                            |
-| `DISCOGS_TOKEN`    | yes      | A personal access token, generated at [discogs.com/settings/developers](https://www.discogs.com/settings/developers).                |
-| `SITE_URL`         | no       | Public URL of the site, used for absolute links in share previews and shown on the share images.                                     |
-| `APP_NAME`         | no       | Name of the site in titles, share images, the launch screen and the installed app. Defaults to `discos.`.                            |
-| `DISCOGS_API_URL`  | no       | Another address for the Discogs API, to test against a local mock without spending the rate limit.                                   |
+| Variable           | Required | Description                                                                                                           |
+| ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `DISCOGS_USERNAME` | yes      | The Discogs user whose collection and wishlist are shown. Must be public.                                             |
+| `DISCOGS_TOKEN`    | yes      | A personal access token, generated at [discogs.com/settings/developers](https://www.discogs.com/settings/developers). |
+| `SITE_URL`         | no       | Public URL of the site, used for absolute links in share previews and shown on the share images.                      |
+| `APP_NAME`         | no       | Name of the site in titles, share images, the launch screen and the installed app. Defaults to `discos.`.             |
+| `DISCOGS_API_URL`  | no       | Another address for the Discogs API, to test against a local mock without spending the rate limit.                    |
 
 Then start the dev server:
 
