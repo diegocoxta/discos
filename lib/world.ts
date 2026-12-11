@@ -1,11 +1,6 @@
 import { geoArea, geoCentroid, geoEqualEarth, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
-import type {
-  Feature,
-  FeatureCollection,
-  MultiPolygon,
-  Polygon,
-} from "geojson";
+import type { Feature, MultiPolygon, Polygon } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import countries from "world-atlas/countries-110m.json";
 
@@ -109,20 +104,12 @@ export function getCountries(folders: Folder[]): Country[] {
 }
 
 export function drawWorld(places: Country[], width: number, height: number) {
-  const projection = geoEqualEarth().clipExtent([
-    [0, 0],
-    [width, height],
-  ]);
-  const framed: FeatureCollection = {
-    type: "FeatureCollection",
-    features: places.map((place) => place.country),
-  };
-  projection.fitExtent(
+  const projection = geoEqualEarth().fitExtent(
     [
       [32, 32],
       [width - 32, height - 32],
     ],
-    framed,
+    { type: "Sphere" },
   );
   const path = geoPath(projection).digits(1);
   const max = Math.max(1, ...places.map((place) => place.folder.count));

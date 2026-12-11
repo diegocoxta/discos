@@ -6,7 +6,7 @@ import { type Country, drawWorld, regionNames } from "@/lib/world";
 import styles from "./styles.module.css";
 
 const WIDTH = 960;
-const HEIGHT = 540;
+const HEIGHT = 500;
 
 export default async function WorldMap(props: { countries: Country[] }) {
   const { t, intl } = await getI18n();
