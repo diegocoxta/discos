@@ -7,6 +7,7 @@ export const BRAND = {
   record: "#0b0b0c",
   text: "#f5f5f7",
   secondary: "#a1a1a6",
+  line: "#38383a",
 };
 
 export const RANKING_COLORS = [

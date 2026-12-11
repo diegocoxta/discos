@@ -6,11 +6,10 @@ import { getTicks } from "@/lib/utils";
 import { drawWorld, regionNames } from "@/lib/world";
 
 import { BRAND, RANKING_COLORS, toDataUri } from "./icon";
-import { ImageFooter } from "./images";
+import { ImageFooter, StoryHeader } from "./images";
 
 const MARGIN = 100;
 const WIDTH = 880;
-const LINE = "#38383a";
 
 interface ChartProps {
   about: About;
@@ -83,7 +82,7 @@ function Ranking(props: { items: RankingItem[] }) {
                 display: "flex",
                 height: 10,
                 borderRadius: 5,
-                background: LINE,
+                background: BRAND.line,
               }}
             >
               <div
@@ -113,7 +112,9 @@ function ColorRanking(props: {
   }));
   const segments = [
     ...items,
-    ...(props.rest ? [{ key: "rest", count: props.rest, color: LINE }] : []),
+    ...(props.rest
+      ? [{ key: "rest", count: props.rest, color: BRAND.line }]
+      : []),
   ];
 
   return (
@@ -179,7 +180,7 @@ function SummaryChart(props: ChartProps) {
             alignItems: "center",
             justifyContent: "space-between",
             padding: "32px 0",
-            borderTop: `2px solid ${LINE}`,
+            borderTop: `2px solid ${BRAND.line}`,
           }}
         >
           <div
@@ -226,7 +227,7 @@ function GrowthChart(props: ChartProps) {
       `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${top + height + 20}">`,
       ...ticks.map(
         (tick) =>
-          `<path d="M${left},${y(tick)} H${x(last)}" stroke="${LINE}" stroke-width="2"/>`,
+          `<path d="M${left},${y(tick)} H${x(last)}" stroke="${BRAND.line}" stroke-width="2"/>`,
       ),
       `<path d="${line} L${x(last)},${y(0)} L${left},${y(0)} Z" fill="${BRAND.salmon}" fill-opacity="0.14"/>`,
       `<path d="${line}" fill="none" stroke="${BRAND.salmon}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`,
@@ -432,7 +433,7 @@ function CountriesChart(props: ChartProps) {
     [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" stroke="${BRAND.background}">`,
       ...world.land.map(
-        (d) => `<path d="${d}" fill="${LINE}" stroke-width="1"/>`,
+        (d) => `<path d="${d}" fill="${BRAND.line}" stroke-width="1"/>`,
       ),
       ...world.places.map(
         ({ d, ratio }) =>
@@ -470,7 +471,7 @@ function CountriesChart(props: ChartProps) {
               justifyContent: "space-between",
               width: 410,
               padding: "12px 0",
-              borderTop: `2px solid ${LINE}`,
+              borderTop: `2px solid ${BRAND.line}`,
               fontSize: 32,
               lineHeight: 1.2,
               color: BRAND.text,
@@ -541,27 +542,7 @@ export function ChartStoryImage(props: {
         padding: `250px ${MARGIN}px`,
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <div
-          style={{
-            display: "flex",
-            fontSize: 80,
-            fontWeight: 700,
-            lineHeight: 1.08,
-            letterSpacing: "-0.02em",
-            color: BRAND.text,
-          }}
-        >
-          {t[props.chart]}
-        </div>
-        {note && (
-          <div
-            style={{ display: "flex", fontSize: 36, color: BRAND.secondary }}
-          >
-            {note}
-          </div>
-        )}
-      </div>
+      <StoryHeader title={t[props.chart]} note={note} />
       <div style={{ flexGrow: 1 }} />
       <Component about={props.about} t={t} intl={INTL_LOCALES[props.locale]} />
       <div style={{ flexGrow: 2.4 }} />

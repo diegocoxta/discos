@@ -301,6 +301,30 @@ function RecordTitle(props: { record: RecordImageProps; size: number }) {
   );
 }
 
+export function StoryHeader(props: { title: string; note?: string }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div
+        style={{
+          display: "flex",
+          fontSize: 80,
+          fontWeight: 700,
+          lineHeight: 1.08,
+          letterSpacing: "-0.02em",
+          color: BRAND.text,
+        }}
+      >
+        {props.title}
+      </div>
+      {props.note && (
+        <div style={{ display: "flex", fontSize: 36, color: BRAND.secondary }}>
+          {props.note}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ImageFooter(props: {
   text: string;
   size: number;
