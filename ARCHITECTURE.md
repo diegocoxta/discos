@@ -18,9 +18,10 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
 - **Pagination.** `getAllPages` walks it.
 - **Caching.**
   - Responses are cached for 15 minutes, and pages revalidate as often.
+  - The avatar on the stories reads whatever the pages last cached, however old (`revalidate: false`), so it makes no request of its own.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
-- **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images make no request of their own.
+- **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
 - **Profile.** The user comes from `DISCOGS_USERNAME`. The name, avatar and bio shown across the site come from the Discogs profile (`getProfile`), never from code. The bio is the whole text of the welcome banner and the `/about` header, so it changes without a deploy.
 
 `lib/discogs.ts` is plain server code, not a server action. The browser reaches it only through [`lib/actions.ts`](lib/actions.ts). That file holds the one server action, `loadTracklist`, which the record panel calls. Everything exported from a `"use server"` file is a public endpoint, so it must stay small.
@@ -152,7 +153,7 @@ The layout's metadata links the icons and splashes; the manifest links the rest.
 - [`share/vinyl/[...slug]/`](app/[lang]/images/share/vinyl/[...slug]/route.tsx): a record's share image, linked from the record page's `generateMetadata`, since Next allows no `opengraph-image` under a catch-all. When Discogs fails it redirects, uncached, to the site's image.
 - [`story/vinyl/[...slug]/`](app/[lang]/images/story/vinyl/[...slug]/route.tsx): the same record as an Instagram story, 1080×1920 and clear of the top and bottom 250px that Instagram covers.
 
-The share and story images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). They show the host of `SITE_URL` when it is set.
+The share and story images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). Stories also show the Discogs avatar beside the app name (`loadAvatar` in [`lib/brand/avatar.ts`](lib/brand/avatar.ts)). All of them show the host of `SITE_URL` when it is set.
 
 **Fonts.** Text is Geist, regular and bold, from [`lib/brand/fonts/`](lib/brand/fonts) (OFL, license alongside), loaded by `loadFonts()`. The renderer only ships the regular weight.
 

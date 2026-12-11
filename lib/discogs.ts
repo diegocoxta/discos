@@ -22,11 +22,15 @@ const EMPTY_PAGINATION: Pagination = {
   urls: { next: "", last: "" },
 };
 
+type Revalidate = number | false;
+
+const REVALIDATE = 900;
+
 let pausedUntil = 0;
 
 async function getResource<T>(
   url: string,
-  revalidate = 900,
+  revalidate: Revalidate = REVALIDATE,
 ): Promise<T | null> {
   if (Date.now() < pausedUntil) {
     throw new Error(`[discogs] paused after a 429 — ${url}`);
@@ -57,6 +61,7 @@ async function getResource<T>(
 async function getAllPages<K extends string, I>(
   url: string,
   key: K,
+  revalidate?: Revalidate,
 ): Promise<ApiResponse & Record<K, I[]>> {
   type PageType = ApiResponse & Record<K, I[]>;
 
@@ -64,6 +69,7 @@ async function getAllPages<K extends string, I>(
   const getPage = (page: number) =>
     getResource<PageType>(
       `${url}${separator}per_page=${PER_PAGE}&page=${page}`,
+      revalidate,
     );
 
   const first = await getPage(1);
@@ -90,10 +96,12 @@ type GetCollectionType = ApiResponse & {
 
 export async function getCollection(
   folderid: string,
+  revalidate?: Revalidate,
 ): Promise<GetCollectionType> {
   const all = await getAllPages<"releases", Instance>(
     `users/${USERNAME}/collection/folders/0/releases?sort=added&sort_order=desc`,
     "releases",
+    revalidate,
   );
 
   if (folderid === "0") return all;
@@ -110,18 +118,24 @@ type GetWishlistType = ApiResponse & {
   wants: Want[];
 };
 
-export async function getWishlist(): Promise<GetWishlistType> {
+export async function getWishlist(
+  revalidate?: Revalidate,
+): Promise<GetWishlistType> {
   return getAllPages<"wants", Want>(
     `users/${USERNAME}/wants?sort=added&sort_order=desc`,
     "wants",
+    revalidate,
   );
 }
 
 type GetFoldersType = { folders: Folder[] };
 
-export async function getFolders(): Promise<GetFoldersType> {
+export async function getFolders(
+  revalidate?: Revalidate,
+): Promise<GetFoldersType> {
   const data = await getResource<GetFoldersType>(
     `users/${USERNAME}/collection/folders`,
+    revalidate,
   );
 
   return data ?? { folders: [] };
@@ -133,16 +147,21 @@ async function getRelease(id: string): Promise<ReleaseDetails | null> {
 
 type GetCustomFields = { fields: Field[] };
 
-export async function getCustomFields(): Promise<GetCustomFields> {
+export async function getCustomFields(
+  revalidate?: Revalidate,
+): Promise<GetCustomFields> {
   const data = await getResource<GetCustomFields>(
     `users/${USERNAME}/collection/fields`,
+    revalidate,
   );
 
   return data ?? { fields: [] };
 }
 
-export async function getProfile(): Promise<Profile | null> {
-  return getResource<Profile>(`users/${USERNAME}`);
+export async function getProfile(
+  revalidate?: Revalidate,
+): Promise<Profile | null> {
+  return getResource<Profile>(`users/${USERNAME}`, revalidate);
 }
 
 export type RecordData = {

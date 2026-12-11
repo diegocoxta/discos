@@ -301,25 +301,49 @@ function RecordTitle(props: { record: RecordImageProps; size: number }) {
   );
 }
 
-function RecordFooter(props: { record: RecordImageProps; size: number }) {
+export function ImageFooter(props: {
+  text: string;
+  size: number;
+  avatar?: string;
+}) {
+  const small = Math.round(props.size * 0.6);
+  const gap = Math.round(props.size * 0.25);
+  const lines = SITE_HOST ? 2 : 1;
+  const avatar = props.size + lines * (Math.round(small * 1.3) + gap);
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <Wordmark size={props.size} />
-      <div
-        style={{
-          display: "flex",
-          fontSize: Math.round(props.size * 0.6),
-          color: BRAND.secondary,
-        }}
-      >
-        {props.record.footer}
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: Math.round(props.size * 0.5),
+      }}
+    >
+      {props.avatar && (
+        <img
+          src={props.avatar}
+          width={avatar}
+          height={avatar}
+          alt=""
+          style={{ borderRadius: avatar / 2, objectFit: "cover" }}
+        />
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap }}>
+        <Wordmark size={props.size} />
+        <div
+          style={{ display: "flex", fontSize: small, color: BRAND.secondary }}
+        >
+          {props.text}
+        </div>
+        <Host size={small} />
       </div>
-      <Host size={Math.round(props.size * 0.6)} />
     </div>
   );
 }
 
-export function RecordStoryImage(props: RecordImageProps) {
+export function RecordStoryImage(
+  props: RecordImageProps & { avatar?: string },
+) {
   return (
     <div
       style={{
@@ -330,14 +354,14 @@ export function RecordStoryImage(props: RecordImageProps) {
         justifyContent: "space-between",
         overflow: "hidden",
         background: BRAND.background,
-        padding: "290px 100px 270px",
+        padding: "250px 100px",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 80 }}>
         <Sleeve record={props} cover={600} />
         <RecordTitle record={props} size={80} />
       </div>
-      <RecordFooter record={props} size={56} />
+      <ImageFooter text={props.footer} size={40} avatar={props.avatar} />
     </div>
   );
 }
@@ -367,7 +391,7 @@ export function RecordShareImage(props: RecordImageProps) {
         }}
       >
         <RecordTitle record={props} size={56} />
-        <RecordFooter record={props} size={40} />
+        <ImageFooter text={props.footer} size={40} />
       </div>
     </div>
   );
