@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Share } from "lucide-react";
 
 import GrowthChart from "@/components/GrowthChart";
+import ShareLink from "@/components/ShareLink";
 import WorldMap from "@/components/WorldMap";
 
 import { type About, type Chart, getSummary } from "@/lib/about";
@@ -20,16 +20,11 @@ async function Heading(props: { chart: Chart; note?: string }) {
     <div className={styles.headingRow}>
       <div className={styles.headingTitle}>
         <h2 className={styles.heading}>{t[props.chart]}</h2>
-        <a
-          className={styles.share}
+        <ShareLink
           href={`/${locale}/images/story/about/${props.chart}`}
-          target="_blank"
-          rel="noopener noreferrer"
           title={t.share}
-          aria-label={`${t.share}: ${t[props.chart]}`}
-        >
-          <Share size={11} aria-hidden />
-        </a>
+          label={`${t.share}: ${t[props.chart]}`}
+        />
       </div>
       {props.note && <span className={styles.note}>{props.note}</span>}
     </div>
