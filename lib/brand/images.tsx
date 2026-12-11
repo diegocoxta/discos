@@ -7,6 +7,8 @@ import { APP_NAME, SITE_HOST } from "./app";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 export const STORY_SIZE = { width: 1080, height: 1920 };
+export const STORY_CACHE =
+  "public, max-age=900, s-maxage=900, stale-while-revalidate=604800";
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700 }[]>;
 

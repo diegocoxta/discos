@@ -52,4 +52,5 @@ export async function getRecordImage(slug: string[], locale: Locale) {
   return { props, fonts };
 }
 
-export const RECORD_IMAGE_CACHE = "public, max-age=86400, s-maxage=86400";
+export const RECORD_IMAGE_CACHE =
+  "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";

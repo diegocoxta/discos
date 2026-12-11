@@ -2,7 +2,12 @@ import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
 import { loadAvatar } from "@/lib/brand/avatar";
-import { loadFonts, loadImage, STORY_SIZE } from "@/lib/brand/images";
+import {
+  loadFonts,
+  loadImage,
+  STORY_CACHE,
+  STORY_SIZE,
+} from "@/lib/brand/images";
 import { FOLDER_STORY_COVERS, FolderStoryImage } from "@/lib/brand/stories";
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
@@ -62,7 +67,7 @@ export async function GET(
       ...STORY_SIZE,
       fonts,
       headers: {
-        "Cache-Control": "public, max-age=900, s-maxage=900",
+        "Cache-Control": STORY_CACHE,
         "Content-Disposition": `inline; filename="folder-${id}-story.png"`,
       },
     },

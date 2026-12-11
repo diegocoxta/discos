@@ -19,6 +19,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
 - **Caching.**
   - Responses are cached for 15 minutes, and pages revalidate as often.
   - The stats stories and the avatar on every story read whatever the pages last cached, however old (`revalidate: false`). Each would otherwise refresh everything on its own.
+  - The CDN keeps the stats and folder stories for 15 minutes and the record images for a day. For a week after that it still serves the old image at once and draws the new one in the background (`stale-while-revalidate`). The recent story has no such grace, so a new record shows up sooner.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
