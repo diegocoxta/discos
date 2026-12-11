@@ -12,14 +12,25 @@ import {
 } from "@/lib/utils";
 import { getCountries } from "@/lib/world";
 
+export const CHARTS = [
+  "summary",
+  "growth",
+  "styles",
+  "decades",
+  "artists",
+  "countries",
+] as const;
+
+export type Chart = (typeof CHARTS)[number];
+
 export type About = Awaited<ReturnType<typeof getAbout>>;
 
-export async function getAbout() {
+export async function getAbout(revalidate?: false) {
   const [collection, wishlist, customFields, folders] = await Promise.all([
-    getCollection("0"),
-    getWishlist(),
-    getCustomFields(),
-    getFolders(),
+    getCollection("0", revalidate),
+    getWishlist(revalidate),
+    getCustomFields(revalidate),
+    getFolders(revalidate),
   ]);
 
   const customFieldDateId = customFields.fields.find(
@@ -41,6 +52,19 @@ export async function getAbout() {
       0,
     ),
   };
+}
+
+export function getCharts(about: About): Chart[] {
+  const available: Record<Chart, boolean> = {
+    summary: true,
+    growth: about.growth.length > 1,
+    styles: about.topStyles.length > 0,
+    decades: about.topDecade !== undefined,
+    artists: about.topArtists.length > 0,
+    countries: about.countries.length > 0,
+  };
+
+  return CHARTS.filter((chart) => available[chart]);
 }
 
 export function getSummary(about: About, t: Dictionary) {

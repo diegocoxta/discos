@@ -60,7 +60,7 @@ function record(
   return parts.join("");
 }
 
-function toDataUri(svg: string) {
+export function toDataUri(svg: string) {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 

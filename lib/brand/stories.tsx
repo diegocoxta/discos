@@ -1,0 +1,571 @@
+/* eslint-disable @next/next/no-img-element */
+import { type About, type Chart, getSummary } from "@/lib/about";
+import { type Dictionary, getDictionary } from "@/lib/i18n";
+import { INTL_LOCALES, type Locale } from "@/lib/i18n/config";
+import { getTicks } from "@/lib/utils";
+import { drawWorld, regionNames } from "@/lib/world";
+
+import { BRAND, RANKING_COLORS, toDataUri } from "./icon";
+import { ImageFooter } from "./images";
+
+const MARGIN = 100;
+const WIDTH = 880;
+const LINE = "#38383a";
+
+interface ChartProps {
+  about: About;
+  t: Dictionary;
+  intl: string;
+}
+
+type RankingItem = {
+  key: string;
+  name: string;
+  count: number;
+  color: string;
+};
+
+function Ranking(props: { items: RankingItem[] }) {
+  const top = props.items[0]?.count ?? 1;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {props.items.map((item, index) => (
+        <div key={item.key} style={{ display: "flex", gap: 20 }}>
+          <div
+            style={{
+              display: "flex",
+              width: 44,
+              fontSize: 36,
+              lineHeight: 1.2,
+              color: BRAND.secondary,
+            }}
+          >
+            {index + 1}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: 816,
+              gap: 8,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <div
+                style={{
+                  display: "block",
+                  maxWidth: 680,
+                  fontSize: 36,
+                  lineHeight: 1.2,
+                  color: BRAND.text,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {item.name}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 36,
+                  lineHeight: 1.2,
+                  fontWeight: 700,
+                  color: BRAND.text,
+                }}
+              >
+                {item.count}
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                height: 10,
+                borderRadius: 5,
+                background: LINE,
+              }}
+            >
+              <div
+                style={{
+                  width: `${Math.max(4, (item.count / top) * 100)}%`,
+                  height: 10,
+                  borderRadius: 5,
+                  background: item.color,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ColorRanking(props: {
+  items: { name: string; count: number }[];
+  rest?: number;
+}) {
+  const items = props.items.map((item, index) => ({
+    ...item,
+    key: item.name,
+    color: RANKING_COLORS[index],
+  }));
+  const segments = [
+    ...items,
+    ...(props.rest ? [{ key: "rest", count: props.rest, color: LINE }] : []),
+  ];
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+      <div
+        style={{
+          display: "flex",
+          height: 36,
+          borderRadius: 10,
+          overflow: "hidden",
+          gap: 4,
+        }}
+      >
+        {segments.map((segment) => (
+          <div
+            key={segment.key}
+            style={{
+              flexGrow: segment.count,
+              flexShrink: 1,
+              flexBasis: 0,
+              background: segment.color,
+            }}
+          />
+        ))}
+      </div>
+      <Ranking items={items} />
+    </div>
+  );
+}
+
+function SummaryChart(props: ChartProps) {
+  const [total, ...rows] = getSummary(props.about, props.t);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      <div
+        style={{
+          display: "flex",
+          fontSize: 320,
+          fontWeight: 700,
+          lineHeight: 1,
+          letterSpacing: "-0.04em",
+          color: BRAND.salmon,
+        }}
+      >
+        {total.value}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          marginBottom: 60,
+          fontSize: 48,
+          color: BRAND.text,
+        }}
+      >
+        {total.label}
+      </div>
+      {rows.map((row) => (
+        <div
+          key={row.label}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "32px 0",
+            borderTop: `2px solid ${LINE}`,
+          }}
+        >
+          <div
+            style={{ display: "flex", fontSize: 40, color: BRAND.secondary }}
+          >
+            {row.label}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 48,
+              fontWeight: 700,
+              color: BRAND.text,
+            }}
+          >
+            {row.value}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function GrowthChart(props: ChartProps) {
+  const points = props.about.growth;
+  const left = 90;
+  const top = 90;
+  const width = WIDTH - left - 16;
+  const height = 720;
+  const last = points.length - 1;
+  const ticks = getTicks(points[last].total);
+  const max = ticks.at(-1)!;
+  const x = (index: number) => left + (index / last) * width;
+  const y = (total: number) => top + height - (total / max) * height;
+
+  const line = points
+    .map(
+      (point, index) =>
+        `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(point.total).toFixed(1)}`,
+    )
+    .join(" ");
+  const marks = toDataUri(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${top + height + 20}">`,
+      ...ticks.map(
+        (tick) =>
+          `<path d="M${left},${y(tick)} H${x(last)}" stroke="${LINE}" stroke-width="2"/>`,
+      ),
+      `<path d="${line} L${x(last)},${y(0)} L${left},${y(0)} Z" fill="${BRAND.salmon}" fill-opacity="0.14"/>`,
+      `<path d="${line}" fill="none" stroke="${BRAND.salmon}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`,
+      `<circle cx="${x(last)}" cy="${y(points[last].total)}" r="15" fill="${BRAND.salmon}" stroke="${BRAND.background}" stroke-width="5"/>`,
+      "</svg>",
+    ].join(""),
+  );
+  const years = points
+    .flatMap((point, index) =>
+      index === 0 || point.month.endsWith("-01")
+        ? [{ year: point.month.slice(0, 4), x: x(index) }]
+        : [],
+    )
+    .reduceRight<{ year: string; x: number }[]>(
+      (kept, label) =>
+        kept.length === 0 || kept[0].x - label.x >= 100
+          ? [label, ...kept]
+          : kept,
+      [],
+    );
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "relative",
+        width: WIDTH,
+        height: top + height + 70,
+      }}
+    >
+      <img
+        src={marks}
+        width={WIDTH}
+        height={top + height + 20}
+        alt=""
+        style={{ position: "absolute", left: 0, top: 0 }}
+      />
+      {ticks.map((tick) => (
+        <div
+          key={tick}
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: 0,
+            top: y(tick) - 20,
+            width: left - 20,
+            height: 40,
+            alignItems: "center",
+            justifyContent: "flex-end",
+            fontSize: 30,
+            color: BRAND.secondary,
+          }}
+        >
+          {tick}
+        </div>
+      ))}
+      {years.map((label) => (
+        <div
+          key={label.year}
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: label.x - 50,
+            top: top + height + 24,
+            width: 100,
+            justifyContent: "center",
+            fontSize: 30,
+            color: BRAND.secondary,
+          }}
+        >
+          {label.year}
+        </div>
+      ))}
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          right: 0,
+          top: y(points[last].total) - 90,
+          fontSize: 56,
+          fontWeight: 700,
+          color: BRAND.text,
+        }}
+      >
+        {points[last].total}
+      </div>
+    </div>
+  );
+}
+
+function StylesChart(props: ChartProps) {
+  return <ColorRanking items={props.about.topStyles} />;
+}
+
+function ArtistsChart(props: ChartProps) {
+  const { topArtists, total } = props.about;
+  const counted = topArtists.reduce((sum, artist) => sum + artist.count, 0);
+
+  return (
+    <ColorRanking items={topArtists} rest={Math.max(0, total - counted)} />
+  );
+}
+
+function DecadesChart(props: ChartProps) {
+  const { decades, topDecade, total } = props.about;
+  const { t } = props;
+  if (!topDecade) return null;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 60 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", fontSize: 36, color: BRAND.secondary }}>
+          {t.topDecade}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 140,
+            fontWeight: 700,
+            lineHeight: 1,
+            letterSpacing: "-0.03em",
+            color: BRAND.salmon,
+          }}
+        >
+          {t.decade(topDecade.decade)}
+        </div>
+        <div style={{ display: "flex", fontSize: 36, color: BRAND.text }}>
+          {t.decadeShare(
+            topDecade.count,
+            Math.round((topDecade.count / total) * 100),
+          )}
+        </div>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-end",
+          width: WIDTH,
+          height: 600,
+          gap: 12,
+        }}
+      >
+        {decades.map(({ decade, count }) => {
+          const isTop = decade === topDecade.decade;
+          const color = isTop ? BRAND.salmon : BRAND.secondary;
+
+          return (
+            <div
+              key={decade}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                flexGrow: 1,
+                flexBasis: 0,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  height: 50,
+                  fontSize: 32,
+                  fontWeight: 700,
+                  color,
+                }}
+              >
+                {count > 0 ? count : ""}
+              </div>
+              <div
+                style={{
+                  width: "100%",
+                  maxWidth: 110,
+                  height: Math.max(4, (count / topDecade.count) * 490),
+                  borderRadius: "10px 10px 0 0",
+                  background: isTop ? BRAND.salmon : "#48484a",
+                }}
+              />
+              <div
+                style={{
+                  display: "flex",
+                  marginTop: 14,
+                  fontSize: 30,
+                  fontWeight: isTop ? 700 : 400,
+                  color,
+                }}
+              >
+                {decade}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CountriesChart(props: ChartProps) {
+  const width = WIDTH + MARGIN * 2;
+  const height = 540;
+  const world = drawWorld(props.about.countries, width, height);
+  const names = regionNames(props.intl);
+  const map = toDataUri(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" stroke="${BRAND.background}">`,
+      ...world.land.map(
+        (d) => `<path d="${d}" fill="${LINE}" stroke-width="1"/>`,
+      ),
+      ...world.places.map(
+        ({ d, ratio }) =>
+          `<path d="${d}" fill="${BRAND.salmon}" fill-opacity="${0.3 + 0.6 * ratio}" stroke-width="1"/>`,
+      ),
+      ...world.places.map(
+        ({ x, y, ratio }) =>
+          `<circle cx="${x}" cy="${y}" r="${11 + 9 * ratio}" fill="${BRAND.wine}" stroke-width="3"/>`,
+      ),
+      "</svg>",
+    ].join(""),
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+      <img
+        src={map}
+        width={width}
+        height={height}
+        alt=""
+        style={{ marginLeft: -MARGIN }}
+      />
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+        }}
+      >
+        {world.ranking.slice(0, 10).map(({ code, folder }) => (
+          <div
+            key={code}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              width: 410,
+              padding: "12px 0",
+              borderTop: `2px solid ${LINE}`,
+              fontSize: 32,
+              lineHeight: 1.2,
+              color: BRAND.text,
+            }}
+          >
+            <div
+              style={{
+                display: "block",
+                maxWidth: 345,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {names.of(code) ?? folder.name}
+            </div>
+            <div style={{ display: "flex", fontWeight: 700 }}>
+              {folder.count}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const COMPONENTS: Record<Chart, (props: ChartProps) => React.ReactNode> = {
+  summary: SummaryChart,
+  growth: GrowthChart,
+  styles: StylesChart,
+  decades: DecadesChart,
+  artists: ArtistsChart,
+  countries: CountriesChart,
+};
+
+function getNote(chart: Chart, about: About, t: Dictionary) {
+  switch (chart) {
+    case "growth":
+      return t.collectionSubtitle(about.total);
+    case "styles":
+      return t.stylesNote;
+    case "artists":
+      return t.artistsNote(about.artistCount);
+    case "countries":
+      return t.countriesNote(about.countries.length, about.countryRecords);
+  }
+}
+
+export function ChartStoryImage(props: {
+  chart: Chart;
+  about: About;
+  locale: Locale;
+  avatar?: string;
+}) {
+  const t = getDictionary(props.locale);
+  const Component = COMPONENTS[props.chart];
+  const note = getNote(props.chart, props.about, t);
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+        background: BRAND.background,
+        padding: `250px ${MARGIN}px`,
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 80,
+            fontWeight: 700,
+            lineHeight: 1.08,
+            letterSpacing: "-0.02em",
+            color: BRAND.text,
+          }}
+        >
+          {t[props.chart]}
+        </div>
+        {note && (
+          <div
+            style={{ display: "flex", fontSize: 36, color: BRAND.secondary }}
+          >
+            {note}
+          </div>
+        )}
+      </div>
+      <div style={{ flexGrow: 1 }} />
+      <Component about={props.about} t={t} intl={INTL_LOCALES[props.locale]} />
+      <div style={{ flexGrow: 2.4 }} />
+      <ImageFooter text={t.appDescription} size={40} avatar={props.avatar} />
+    </div>
+  );
+}

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { Share } from "lucide-react";
 
 import GrowthChart from "@/components/GrowthChart";
 import WorldMap from "@/components/WorldMap";
 
-import { type About, getSummary } from "@/lib/about";
+import { type About, type Chart, getSummary } from "@/lib/about";
 import { RANKING_COLORS } from "@/lib/brand/icon";
 import { getI18n } from "@/lib/i18n/server";
 import { slug } from "@/lib/utils";
@@ -11,6 +12,29 @@ import { slug } from "@/lib/utils";
 import styles from "./styles.module.css";
 
 type RankingType = { name: string; count: number }[];
+
+async function Heading(props: { chart: Chart; note?: string }) {
+  const { locale, t } = await getI18n();
+
+  return (
+    <div className={styles.headingRow}>
+      <div className={styles.headingTitle}>
+        <h2 className={styles.heading}>{t[props.chart]}</h2>
+        <a
+          className={styles.share}
+          href={`/${locale}/images/story/about/${props.chart}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.share}
+          aria-label={`${t.share}: ${t[props.chart]}`}
+        >
+          <Share size={11} aria-hidden />
+        </a>
+      </div>
+      {props.note && <span className={styles.note}>{props.note}</span>}
+    </div>
+  );
+}
 
 function Ranking(props: {
   items: RankingType;
@@ -57,7 +81,7 @@ export default async function Stats(props: About) {
     <div className={styles.container}>
       <div className={styles.sections}>
         <section className={styles.section}>
-          <h2 className={styles.heading}>{t.summary}</h2>
+          <Heading chart="summary" />
           <dl className={styles.summary}>
             {summary.map((item) => (
               <div key={item.label} className={styles.row}>
@@ -70,7 +94,7 @@ export default async function Stats(props: About) {
 
         {props.growth.length > 1 && (
           <section className={styles.section}>
-            <h2 className={styles.heading}>{t.growth}</h2>
+            <Heading chart="growth" />
             <div className={styles.chart}>
               <GrowthChart points={props.growth} />
             </div>
@@ -79,10 +103,7 @@ export default async function Stats(props: About) {
 
         {props.topStyles.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
-            <div className={styles.headingRow}>
-              <h2 className={styles.heading}>{t.styles}</h2>
-              <span className={styles.note}>{t.stylesNote}</span>
-            </div>
+            <Heading chart="styles" note={t.stylesNote} />
             <div className={styles.bar} aria-hidden>
               {props.topStyles.map((style, index) => (
                 <span
@@ -104,7 +125,7 @@ export default async function Stats(props: About) {
 
         {props.topDecade && (
           <section className={styles.section}>
-            <h2 className={styles.heading}>{t.decades}</h2>
+            <Heading chart="decades" />
             <div className={styles.decadeCard}>
               <div className={styles.decadeHighlight}>
                 <span className={styles.decadeLabel}>{t.topDecade}</span>
@@ -151,12 +172,7 @@ export default async function Stats(props: About) {
 
         {props.topArtists.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
-            <div className={styles.headingRow}>
-              <h2 className={styles.heading}>{t.artists}</h2>
-              <span className={styles.note}>
-                {t.artistsNote(props.artistCount)}
-              </span>
-            </div>
+            <Heading chart="artists" note={t.artistsNote(props.artistCount)} />
             <div className={styles.bar} aria-hidden>
               {props.topArtists.map((artist, index) => (
                 <span
@@ -182,12 +198,13 @@ export default async function Stats(props: About) {
 
         {props.countries.length > 0 && (
           <section className={styles.section}>
-            <div className={styles.headingRow}>
-              <h2 className={styles.heading}>{t.countries}</h2>
-              <span className={styles.note}>
-                {t.countriesNote(props.countries.length, props.countryRecords)}
-              </span>
-            </div>
+            <Heading
+              chart="countries"
+              note={t.countriesNote(
+                props.countries.length,
+                props.countryRecords,
+              )}
+            />
             <WorldMap countries={props.countries} />
           </section>
         )}

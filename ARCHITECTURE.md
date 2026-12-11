@@ -18,7 +18,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
 - **Pagination.** `getAllPages` walks it.
 - **Caching.**
   - Responses are cached for 15 minutes, and pages revalidate as often.
-  - The avatar on the stories reads whatever the pages last cached, however old (`revalidate: false`), so it makes no request of its own.
+  - The stats stories and the avatar on every story read whatever the pages last cached, however old (`revalidate: false`). Each would otherwise refresh everything on its own.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
@@ -57,7 +57,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
   - [`page.tsx`](app/[lang]/page.tsx): the whole collection, under a closable [`Welcome`](components/Welcome/index.tsx) banner (saved as `data-welcome` on `<html>`, like the theme).
   - [`recent/`](app/[lang]/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
   - [`wishlist/`](app/[lang]/wishlist/page.tsx).
-  - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts).
+  - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image.
 - **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, artist, style, release-year and acquisition-year listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page and its `generateMetadata` share `getFilteredList`.
@@ -135,6 +135,7 @@ All icons and images are drawn in code from [`lib/brand/`](lib/brand); there are
 
 - [`icon.ts`](lib/brand/icon.ts) has the SVG icon and record.
 - [`images.tsx`](lib/brand/images.tsx) has the share and splash layouts.
+- [`stories.tsx`](lib/brand/stories.tsx) has the charts as stories.
 
 They are served as route handlers in [`app/[lang]/images/`](app/[lang]/images), not as Next's metadata files.
 
@@ -152,8 +153,9 @@ The layout's metadata links the icons and splashes; the manifest links the rest.
 - [`opengraph-image/`](app/[lang]/images/opengraph-image/route.tsx): the site's share image, linked from the layout.
 - [`share/vinyl/[...slug]/`](app/[lang]/images/share/vinyl/[...slug]/route.tsx): a record's share image, linked from the record page's `generateMetadata`, since Next allows no `opengraph-image` under a catch-all. When Discogs fails it redirects, uncached, to the site's image.
 - [`story/vinyl/[...slug]/`](app/[lang]/images/story/vinyl/[...slug]/route.tsx): the same record as an Instagram story, 1080×1920 and clear of the top and bottom 250px that Instagram covers.
+- [`story/about/[chart]/`](app/[lang]/images/story/about/[chart]/route.tsx): one chart of the collection's stats as a story of the same size, drawn in [`stories.tsx`](lib/brand/stories.tsx). `getCharts` in `lib/about.ts` says which charts have data; any other is a 404.
 
-The share and story images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). Stories also show the Discogs avatar beside the app name (`loadAvatar` in [`lib/brand/avatar.ts`](lib/brand/avatar.ts)). All of them show the host of `SITE_URL` when it is set.
+The record images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). Stories also show the Discogs avatar beside the app name (`loadAvatar` in [`lib/brand/avatar.ts`](lib/brand/avatar.ts)). All of them show the host of `SITE_URL` when it is set.
 
 **Fonts.** Text is Geist, regular and bold, from [`lib/brand/fonts/`](lib/brand/fonts) (OFL, license alongside), loaded by `loadFonts()`. The renderer only ships the regular weight.
 
