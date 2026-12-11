@@ -85,7 +85,7 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
   - the Discogs profile pinned at the bottom, linking to `/about`.
 - **Phones.** It follows the iOS app:
   - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.
-  - The sheet opens from the menu button beside each page's title in [`PageHeader`](components/PageHeader/index.tsx). It holds the language and theme buttons next to its close button.
+  - The sheet opens from the menu button beside each page's title in [`PageHeader`](components/PageHeader/index.tsx). It holds the language and theme buttons next to its close button. Dragging it down closes it ([`useDragToClose`](components/Sheet/hooks/useDragToClose.ts)).
   - [`Header`](components/Header/index.tsx) is the floating tab bar, with the Discogs avatar linking to `/about`.
 
 ### VinylList

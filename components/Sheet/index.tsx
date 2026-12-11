@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 
 import { useI18n, useLocalPathname } from "@/components/I18n";
 
+import useDragToClose from "./hooks/useDragToClose";
 import styles from "./styles.module.css";
 
 interface SheetProps {
@@ -17,6 +18,8 @@ export default function Sheet(props: React.PropsWithChildren<SheetProps>) {
   const pathname = useLocalPathname();
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
+
+  useDragToClose(ref);
 
   useEffect(() => {
     ref.current?.hidePopover();
@@ -37,6 +40,7 @@ export default function Sheet(props: React.PropsWithChildren<SheetProps>) {
         }
       }}
     >
+      <div className={styles.grabber} aria-hidden />
       <div className={styles.header}>
         {props.actions}
         <button
