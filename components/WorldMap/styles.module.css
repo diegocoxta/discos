@@ -1,58 +1,7 @@
-.map {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  background-color: var(--sidebar-color);
-}
-
 .land {
   fill: var(--field-color);
   stroke: var(--sidebar-color);
   stroke-width: 0.5;
-}
-
-.country {
-  fill: var(--accent-text-color);
-  stroke: var(--sidebar-color);
-  stroke-width: 0.5;
-}
-
-.bubble {
-  fill: var(--accent-color);
-  stroke: var(--sidebar-color);
-  stroke-width: 2;
-}
-
-.count {
-  fill: var(--on-accent-color);
-  font-size: 12px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-  pointer-events: none;
-
-  @media (width < 768px) {
-    display: none;
-  }
-}
-
-.place {
-  cursor: pointer;
-
-  &:hover .country,
-  &:focus-visible .country {
-    fill-opacity: 1 !important;
-  }
-
-  &:hover .bubble,
-  &:focus-visible .bubble {
-    stroke: var(--text-color);
-  }
-
-  &:focus-visible {
-    outline: none;
-  }
 }
 
 .layout {

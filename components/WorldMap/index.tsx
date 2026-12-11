@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
 import { type Country, drawWorld, regionNames } from "@/lib/world";
 
+import Places from "./components/Places";
 import styles from "./styles.module.css";
 
 const WIDTH = 960;
@@ -19,43 +20,26 @@ export default async function WorldMap(props: { countries: Country[] }) {
 
   return (
     <div className={styles.layout}>
-      <svg
-        className={styles.map}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
-        aria-label={t.mapLabel}
+      <Places
+        label={t.mapLabel}
+        width={WIDTH}
+        height={HEIGHT}
+        places={places.map(({ code, folder, d, x, y, ratio }) => ({
+          href: `/folder/${folder.id}`,
+          name: names.of(code) ?? folder.name,
+          records: t.records(folder.count),
+          count: folder.count,
+          d,
+          x,
+          y,
+          radius: 11 + 9 * ratio,
+          opacity: 0.3 + 0.6 * ratio,
+        }))}
       >
         {land.map((d, index) => (
           <path key={index} className={styles.land} d={d} />
         ))}
-        {places.map(({ code, folder, d, x, y, ratio }) => {
-          const label = `${names.of(code)} · ${t.records(folder.count)}`;
-
-          return (
-            <Link
-              key={code}
-              href={`/folder/${folder.id}`}
-              className={styles.place}
-            >
-              <title>{label}</title>
-              <path
-                className={styles.country}
-                d={d}
-                style={{ fillOpacity: 0.3 + 0.6 * ratio }}
-              />
-              <circle
-                className={styles.bubble}
-                cx={x}
-                cy={y}
-                r={11 + 9 * ratio}
-              />
-              <text className={styles.count} x={x} y={y}>
-                {folder.count}
-              </text>
-            </Link>
-          );
-        })}
-      </svg>
+      </Places>
 
       <ol className={styles.ranking}>
         {ranking.map(({ code, flag, folder }) => (

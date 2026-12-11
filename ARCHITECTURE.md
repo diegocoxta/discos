@@ -57,7 +57,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
   - [`page.tsx`](app/[lang]/page.tsx): the whole collection, under a closable [`Welcome`](components/Welcome/index.tsx) banner (saved as `data-welcome` on `<html>`, like the theme).
   - [`recent/`](app/[lang]/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
   - [`wishlist/`](app/[lang]/wishlist/page.tsx).
-  - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image.
+  - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Only its links and their hover labels run in the browser ([`Places`](components/WorldMap/components/Places/index.tsx)). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image.
 - **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, artist, style, release-year and acquisition-year listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page and its `generateMetadata` share `getFilteredList`.
