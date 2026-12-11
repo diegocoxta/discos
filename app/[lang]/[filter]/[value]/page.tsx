@@ -11,7 +11,7 @@ import {
   cleanName,
   getAcquisitionYear,
   getFilterPaths,
-  getFolderName,
+  getFolderTitle,
   slug,
   sortAlphabetically,
   sortByAcquisition,
@@ -89,10 +89,6 @@ async function getFilteredList(filter: string, value: string) {
     filter === "folder"
       ? folders.folders.find((item) => item.id.toString() === value)
       : undefined;
-  const folderNames: Record<string, string> = {
-    all: t.inCollection,
-    uncategorized: t.uncategorized,
-  };
 
   const customFieldDateId = customFields.fields.find(
     (field) => field.name === "Acquisition Date",
@@ -132,8 +128,7 @@ async function getFilteredList(filter: string, value: string) {
     list,
     customFields: customFields.fields,
     title: folder
-      ? (folderNames[folder.name.toLowerCase()] ??
-        getFolderName(folder.name, intl))
+      ? getFolderTitle(folder.name, t, intl)
       : getFilterName(list[0], filter, value, t),
     subtitle: t.records(list.length),
   };

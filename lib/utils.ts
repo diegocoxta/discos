@@ -38,6 +38,15 @@ export function getFolderName(name: string, intl: string) {
   );
 }
 
+export function getFolderTitle(name: string, t: Dictionary, intl: string) {
+  const names: Record<string, string> = {
+    all: t.inCollection,
+    uncategorized: t.uncategorized,
+  };
+
+  return names[name.toLowerCase()] ?? getFolderName(name, intl);
+}
+
 export function cleanName(name: string) {
   return name.replace(/\s\(\d+\)$/, "").trim();
 }

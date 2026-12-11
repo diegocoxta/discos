@@ -18,7 +18,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Grid or list view**, remembered in the browser like the light/dark theme (which follows the system until you pick one).
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
-- **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the newest record and the three before it; `?skip=N` skips the N newest, to feature an older one.
+- **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the newest record and the three before it; `?skip=N` skips the N newest, to feature an older one. `/images/story/folder/ID` is one of a folder's newest covers.
 - **Record details** in a panel inside the list (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
 - **Random record** at `/random` (optionally `/random?folder=ID`) and `/random/wishlist`. Handy as a QR code taped to your turntable.

@@ -6,7 +6,7 @@ import { getTicks } from "@/lib/utils";
 import { drawWorld, regionNames } from "@/lib/world";
 
 import { BRAND, RANKING_COLORS, toDataUri } from "./icon";
-import { ImageFooter, StoryHeader } from "./images";
+import { Cover, ImageFooter, StoryHeader } from "./images";
 
 const MARGIN = 100;
 const WIDTH = 880;
@@ -520,16 +520,15 @@ function getNote(chart: Chart, about: About, t: Dictionary) {
   }
 }
 
-export function ChartStoryImage(props: {
-  chart: Chart;
-  about: About;
-  locale: Locale;
-  avatar?: string;
-}) {
-  const t = getDictionary(props.locale);
-  const Component = COMPONENTS[props.chart];
-  const note = getNote(props.chart, props.about, t);
-
+function Story(
+  props: React.PropsWithChildren<{
+    title: string;
+    note?: string;
+    footer: string;
+    avatar?: string;
+    fill?: boolean;
+  }>,
+) {
   return (
     <div
       style={{
@@ -542,11 +541,119 @@ export function ChartStoryImage(props: {
         padding: `250px ${MARGIN}px`,
       }}
     >
-      <StoryHeader title={t[props.chart]} note={note} />
-      <div style={{ flexGrow: 1 }} />
-      <Component about={props.about} t={t} intl={INTL_LOCALES[props.locale]} />
-      <div style={{ flexGrow: 2.4 }} />
-      <ImageFooter text={t.appDescription} size={40} avatar={props.avatar} />
+      <StoryHeader title={props.title} note={props.note} />
+      {!props.fill && <div style={{ flexGrow: 1 }} />}
+      {props.children}
+      {!props.fill && <div style={{ flexGrow: 2.4 }} />}
+      <ImageFooter text={props.footer} size={40} avatar={props.avatar} />
     </div>
+  );
+}
+
+export function ChartStoryImage(props: {
+  chart: Chart;
+  about: About;
+  locale: Locale;
+  avatar?: string;
+}) {
+  const t = getDictionary(props.locale);
+  const Component = COMPONENTS[props.chart];
+
+  return (
+    <Story
+      title={t[props.chart]}
+      note={getNote(props.chart, props.about, t)}
+      footer={t.appDescription}
+      avatar={props.avatar}
+    >
+      <Component about={props.about} t={t} intl={INTL_LOCALES[props.locale]} />
+    </Story>
+  );
+}
+
+const FULL_MOSAIC = 9;
+export const FOLDER_STORY_COVERS = 12;
+
+function Mosaic(props: {
+  covers: (string | undefined)[];
+  coverStyle?: React.CSSProperties;
+}) {
+  const gap = 20;
+  const columns = Math.min(3, Math.ceil(Math.sqrt(props.covers.length)));
+  const size = Math.floor((WIDTH - gap * (columns - 1)) / columns);
+
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", width: WIDTH, gap }}>
+      {props.covers.map((cover, index) => (
+        <Cover key={index} src={cover} size={size} style={props.coverStyle} />
+      ))}
+    </div>
+  );
+}
+
+function FadingMosaic(props: { covers: (string | undefined)[] }) {
+  const margin = 40;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "relative",
+        flexGrow: 1,
+        flexBasis: 0,
+        overflow: "hidden",
+        margin: `${margin}px -${MARGIN}px 0`,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          top: margin,
+          left: MARGIN,
+        }}
+      >
+        <Mosaic
+          covers={props.covers}
+          coverStyle={{ boxShadow: "0 0 0 transparent" }}
+        />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          bottom: 0,
+          width: "100%",
+          height: 600,
+          background: `linear-gradient(to bottom, ${BRAND.background}00, ${BRAND.background} 92%)`,
+        }}
+      />
+    </div>
+  );
+}
+
+export function FolderStoryImage(props: {
+  title: string;
+  note: string;
+  footer: string;
+  covers: (string | undefined)[];
+  avatar?: string;
+}) {
+  const hasMore = props.covers.length > FULL_MOSAIC;
+
+  return (
+    <Story
+      title={props.title}
+      note={props.note}
+      footer={props.footer}
+      avatar={props.avatar}
+      fill={hasMore}
+    >
+      {hasMore ? (
+        <FadingMosaic covers={props.covers} />
+      ) : (
+        <Mosaic covers={props.covers} />
+      )}
+    </Story>
   );
 }

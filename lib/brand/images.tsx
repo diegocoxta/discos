@@ -74,7 +74,7 @@ function Host(props: { size: number }) {
   );
 }
 
-function Cover(props: {
+export function Cover(props: {
   src?: string;
   size: number;
   style?: React.CSSProperties;

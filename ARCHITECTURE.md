@@ -135,7 +135,7 @@ All icons and images are drawn in code from [`lib/brand/`](lib/brand); there are
 
 - [`icon.ts`](lib/brand/icon.ts) has the SVG icon and record.
 - [`images.tsx`](lib/brand/images.tsx) has the share and splash layouts.
-- [`stories.tsx`](lib/brand/stories.tsx) has the charts as stories.
+- [`stories.tsx`](lib/brand/stories.tsx) has the charts and the folders as stories.
 
 They are served as route handlers in [`app/[lang]/images/`](app/[lang]/images), not as Next's metadata files.
 
@@ -155,6 +155,7 @@ The layout's metadata links the icons and splashes; the manifest links the rest.
 - [`story/vinyl/[...slug]/`](app/[lang]/images/story/vinyl/[...slug]/route.tsx): the same record as an Instagram story, 1080×1920 and clear of the top and bottom 250px that Instagram covers.
 - [`story/about/[chart]/`](app/[lang]/images/story/about/[chart]/route.tsx): one chart of the collection's stats as a story of the same size, drawn in [`stories.tsx`](lib/brand/stories.tsx). `getCharts` in `lib/about.ts` says which charts have data; any other is a 404.
 - [`story/recent/`](app/[lang]/images/story/recent/route.tsx): the newest record as a story, with the three before it below and each one's acquisition date. `?skip=N` starts N records later; past the end it is a 404.
+- [`story/folder/[id]/`](app/[lang]/images/story/folder/[id]/route.tsx): a folder's name, count and newest covers as a story. Up to nine covers show in full; a fuller folder gets a fourth row that fades out.
 
 The record images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). Stories also show the Discogs avatar beside the app name (`loadAvatar` in [`lib/brand/avatar.ts`](lib/brand/avatar.ts)). All of them show the host of `SITE_URL` when it is set.
 
