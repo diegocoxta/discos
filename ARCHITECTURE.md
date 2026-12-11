@@ -154,6 +154,7 @@ The layout's metadata links the icons and splashes; the manifest links the rest.
 - [`share/vinyl/[...slug]/`](app/[lang]/images/share/vinyl/[...slug]/route.tsx): a record's share image, linked from the record page's `generateMetadata`, since Next allows no `opengraph-image` under a catch-all. When Discogs fails it redirects, uncached, to the site's image.
 - [`story/vinyl/[...slug]/`](app/[lang]/images/story/vinyl/[...slug]/route.tsx): the same record as an Instagram story, 1080×1920 and clear of the top and bottom 250px that Instagram covers.
 - [`story/about/[chart]/`](app/[lang]/images/story/about/[chart]/route.tsx): one chart of the collection's stats as a story of the same size, drawn in [`stories.tsx`](lib/brand/stories.tsx). `getCharts` in `lib/about.ts` says which charts have data; any other is a 404.
+- [`story/recent/`](app/[lang]/images/story/recent/route.tsx): the newest record as a story, with the three before it below and each one's acquisition date. `?skip=N` starts N records later; past the end it is a 404.
 
 The record images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). Stories also show the Discogs avatar beside the app name (`loadAvatar` in [`lib/brand/avatar.ts`](lib/brand/avatar.ts)). All of them show the host of `SITE_URL` when it is set.
 
