@@ -27,6 +27,42 @@
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
+.corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+}
+
+.cornerButton {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 26%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 .cover {
   flex: 0 0 auto;
   margin: 0 auto;
@@ -42,6 +78,10 @@
 
   @media (width >= 768px) {
     padding-right: 40px;
+
+    .corner:has(button) ~ & {
+      padding-right: 84px;
+    }
   }
 }
 
@@ -152,8 +192,7 @@
     0 12px 32px rgb(0 0 0 / 30%),
     0 0 0 1px rgb(0 0 0 / 8%);
 
-  a,
-  button {
+  a {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -174,25 +213,6 @@
     svg {
       color: var(--secondary-text-color);
     }
-  }
-
-  button {
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-}
-
-.shareMenu {
-  min-width: 160px;
-
-  a,
-  button {
-    justify-content: flex-start;
-    gap: 10px;
   }
 }
 

@@ -110,9 +110,7 @@ Its files:
 
 ### Record visuals
 
-- [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. Its share menu has two items:
-  - the link, through the Web Share API or else copied to the clipboard;
-  - the story image.
+- [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. Its top corner has a share button that opens the story image and, in the panel, the close button beside it (`onClose`).
 - [`Sleeve`](components/Sleeve/index.tsx) and [`Vinyl`](components/Vinyl/index.tsx) draw the record.
 
 ## Custom fields

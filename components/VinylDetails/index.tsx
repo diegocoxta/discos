@@ -1,13 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import {
-  ChevronDown,
-  ExternalLink,
-  Image as ImageIcon,
-  Link,
-  Play,
-} from "lucide-react";
+import { ChevronDown, ExternalLink, Play, Share, X } from "lucide-react";
 
 import { useI18n, useLocalPathname } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
@@ -30,6 +23,7 @@ interface VinylDetailsProps {
   tracklist?: Tracklist[] | null;
   notch?: string;
   as?: "h1" | "h2";
+  onClose?: () => void;
 }
 
 const STORY_FIELD = "Story";
@@ -114,53 +108,6 @@ function groupBySide(tracklist: Tracklist[]) {
   return sides;
 }
 
-function ShareMenu(props: { title: string }) {
-  const { t } = useI18n();
-  const pathname = useLocalPathname();
-  const [copied, setCopied] = useState(false);
-
-  async function share(event: React.MouseEvent<HTMLButtonElement>) {
-    const url = `${window.location.origin}${pathname}`;
-
-    if (typeof navigator.share === "function") {
-      event.currentTarget.closest("details")?.removeAttribute("open");
-      await navigator.share({ title: props.title, url }).catch(() => {});
-      return;
-    }
-
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
-  return (
-    <details className={styles.buy}>
-      <summary className={styles.secondary}>
-        {t.share}
-        <ChevronDown size={12} aria-hidden />
-      </summary>
-      <ul className={`${styles.menu} ${styles.shareMenu}`}>
-        <li>
-          <button type="button" onClick={share}>
-            <Link size={14} aria-hidden />
-            {copied ? t.linkCopied : t.shareLink}
-          </button>
-        </li>
-        <li>
-          <a
-            href={`/images/story${pathname}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ImageIcon size={14} aria-hidden />
-            {t.storyImage}
-          </a>
-        </li>
-      </ul>
-    </details>
-  );
-}
-
 function TracklistSkeleton() {
   return (
     <div className={styles.tracklist}>
@@ -175,6 +122,7 @@ function TracklistSkeleton() {
 
 export default function VinylDetails(props: VinylDetailsProps) {
   const { t, intl } = useI18n();
+  const pathname = useLocalPathname();
   const { record } = props;
   const isCollection = "instance_id" in record;
   const notes = isCollection
@@ -227,6 +175,28 @@ export default function VinylDetails(props: VinylDetailsProps) {
           aria-hidden
         />
       )}
+      <div className={styles.corner}>
+        <a
+          className={styles.cornerButton}
+          href={`/images/story${pathname}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.share}
+          aria-label={`${t.share}: ${release.title}`}
+        >
+          <Share aria-hidden />
+        </a>
+        {props.onClose && (
+          <button
+            type="button"
+            className={styles.cornerButton}
+            aria-label={t.close}
+            onClick={props.onClose}
+          >
+            <X aria-hidden />
+          </button>
+        )}
+      </div>
       <div className={styles.cover}>
         <Sleeve size={200} cover={release.cover_image} color={color} />
       </div>
@@ -260,7 +230,6 @@ export default function VinylDetails(props: VinylDetailsProps) {
             >
               {t.viewOnDiscogs}
             </a>
-            <ShareMenu title={`${release.title} — ${artist}`} />
             {!isCollection && (
               <details className={styles.buy}>
                 <summary className={styles.primary}>
