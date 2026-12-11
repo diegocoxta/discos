@@ -7,6 +7,7 @@ import { Shuffle } from "lucide-react";
 import { useI18n } from "@/components/I18n";
 import PageHeader from "@/components/PageHeader";
 import SearchBox from "@/components/SearchBox";
+import ShareLink from "@/components/ShareLink";
 import SortMenu from "@/components/SortMenu";
 import Skeleton from "@/components/Skeleton";
 
@@ -32,6 +33,7 @@ interface VinylListProps {
   customFields?: Field[];
   title: string;
   subtitle?: string;
+  story?: string;
   groupedAt?: number;
   banner?: React.ReactNode;
 }
@@ -119,7 +121,19 @@ function VinylListContent(props: VinylListProps & ListQuery) {
 
   return (
     <section>
-      <PageHeader title={props.title} subtitle={props.subtitle}>
+      <PageHeader
+        title={props.title}
+        subtitle={props.subtitle}
+        share={
+          props.story && (
+            <ShareLink
+              href={props.story}
+              title={t.share}
+              label={`${t.share}: ${props.title}`}
+            />
+          )
+        }
+      >
         <div className={styles.tools}>
           <button
             type="button"

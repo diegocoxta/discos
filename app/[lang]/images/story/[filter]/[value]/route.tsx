@@ -1,75 +1,39 @@
-import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
-import { loadAvatar } from "@/lib/brand/avatar";
-import {
-  loadFonts,
-  loadImage,
-  STORY_CACHE,
-  STORY_SIZE,
-} from "@/lib/brand/images";
-import { FOLDER_STORY_COVERS, FolderStoryImage } from "@/lib/brand/stories";
-import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
+import { createListStory, storyUnavailable } from "@/lib/brand/stories";
+import { FILTERS, getFilteredList } from "@/lib/filters";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, INTL_LOCALES, isLocale } from "@/lib/i18n/config";
-import { getFolderTitle, sortByAcquisition } from "@/lib/utils";
+import { slug } from "@/lib/utils";
 
 export async function GET(
   _request: Request,
-  props: { params: Promise<{ lang: string; id: string }> },
+  props: { params: Promise<{ lang: string; filter: string; value: string }> },
 ) {
-  const { lang, id } = await props.params;
+  const { lang, filter, value } = await props.params;
+  if (!FILTERS.includes(filter)) notFound();
+
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
-  const t = getDictionary(locale);
-  const data = await Promise.all([
-    getCollection(id),
-    getCustomFields(),
-    getFolders(),
-  ]).catch((error) => {
+  const filtered = await getFilteredList(
+    filter,
+    value,
+    getDictionary(locale),
+    INTL_LOCALES[locale],
+  ).catch((error) => {
     console.error(error);
-    return null;
+    return undefined;
   });
 
-  if (!data) {
-    return new Response(null, {
-      status: 503,
-      headers: { "Cache-Control": "no-store", "Retry-After": "60" },
-    });
-  }
+  if (filtered === undefined) return storyUnavailable();
+  if (!filtered) notFound();
 
-  const [collection, customFields, folders] = data;
-  const folder = folders.folders.find((item) => String(item.id) === id);
-  const releases = sortByAcquisition(
-    collection.releases,
-    customFields.fields.find((field) => field.name === "Acquisition Date")?.id,
-  );
-  if (!folder || releases.length === 0) notFound();
-
-  const [fonts, avatar, covers] = await Promise.all([
-    loadFonts(),
-    loadAvatar(),
-    Promise.all(
-      releases
-        .slice(0, FOLDER_STORY_COVERS)
-        .map((release) => loadImage(release.basic_information.cover_image)),
+  return createListStory({
+    title: filtered.title,
+    note: filtered.subtitle,
+    locale,
+    covers: filtered.list.map(
+      (release) => release.basic_information.cover_image,
     ),
-  ]);
-
-  return new ImageResponse(
-    <FolderStoryImage
-      title={getFolderTitle(folder.name, t, INTL_LOCALES[locale])}
-      note={t.records(releases.length)}
-      footer={t.appDescription}
-      covers={covers}
-      avatar={avatar}
-    />,
-    {
-      ...STORY_SIZE,
-      fonts,
-      headers: {
-        "Cache-Control": STORY_CACHE,
-        "Content-Disposition": `inline; filename="folder-${id}-story.png"`,
-      },
-    },
-  );
+    filename: `${filter}-${slug(value)}`,
+  });
 }

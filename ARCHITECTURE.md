@@ -19,7 +19,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
 - **Caching.**
   - Responses are cached for 15 minutes, and pages revalidate as often.
   - The stats stories and the avatar on every story read whatever the pages last cached, however old (`revalidate: false`). Each would otherwise refresh everything on its own.
-  - The CDN keeps the stats and folder stories for 15 minutes and the record images for a day. For a week after that it still serves the old image at once and draws the new one in the background (`stale-while-revalidate`). The recent story has no such grace, so a new record shows up sooner.
+  - The CDN keeps the stats and list stories for 15 minutes and the record images for a day. For a week after that it still serves the old image at once and draws the new one in the background (`stale-while-revalidate`). The recent story has no such grace, so a new record shows up sooner.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
@@ -61,7 +61,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
   - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Only its links and their hover labels run in the browser ([`Places`](components/WorldMap/components/Places/index.tsx)). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image.
 - **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, artist, style, release-year and acquisition-year listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
-  - The page and its `generateMetadata` share `getFilteredList`.
+  - The page, its `generateMetadata` and its story share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).
 - **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
   - The segment count tells the two cases apart: `id/instanceId/title` is a collection copy (shows your notes), `id/title` is a wishlist record (shows store links). `isCollectionSlug` in `lib/utils.ts` is the one place that decides.
   - Inside the site, `VinylList` opens a record in place instead (see below). This page is what a reload, a shared link or a QR code reaches.
@@ -96,7 +96,7 @@ A record opens in a panel inside the list, on phones and desktop alike. The URL 
 
 Its files:
 
-- [`index.tsx`](components/VinylList/index.tsx): the header (shuffle, sort and view menu, search), the sections, and where the panel goes in the grid (after the row of the open card, with a notch under it).
+- [`index.tsx`](components/VinylList/index.tsx): the header (the story link beside the title, a [`ShareLink`](components/ShareLink/index.tsx) like the About headings', shuffle, sort and view menu, search), the sections, and where the panel goes in the grid (after the row of the open card, with a notch under it).
 - [`hooks/useOpenRecord.ts`](components/VinylList/hooks/useOpenRecord.ts): the open record, read from the URL. It also handles:
   - opening and closing through history;
   - Escape;
@@ -156,7 +156,7 @@ The layout's metadata links the icons and splashes; the manifest links the rest.
 - [`story/vinyl/[...slug]/`](app/[lang]/images/story/vinyl/[...slug]/route.tsx): the same record as an Instagram story, 1080×1920 and clear of the top and bottom 250px that Instagram covers.
 - [`story/about/[chart]/`](app/[lang]/images/story/about/[chart]/route.tsx): one chart of the collection's stats as a story of the same size, drawn in [`stories.tsx`](lib/brand/stories.tsx). `getCharts` in `lib/about.ts` says which charts have data; any other is a 404.
 - [`story/recent/`](app/[lang]/images/story/recent/route.tsx): the newest record as a story, with the three before it below and each one's acquisition date. `?skip=N` starts N records later; past the end it is a 404.
-- [`story/folder/[id]/`](app/[lang]/images/story/folder/[id]/route.tsx): a folder's name, count and newest covers as a story. Up to nine covers show in full; a fuller folder gets a fourth row that fades out.
+- [`story/`](app/[lang]/images/story/route.tsx), [`story/wishlist/`](app/[lang]/images/story/wishlist/route.tsx) and [`story/[filter]/[value]/`](app/[lang]/images/story/[filter]/[value]/route.tsx): a list's title, count and newest covers as a story, at the list page's path under `/images/story`. `createListStory` in `stories.tsx` draws them all. Up to nine covers show in full; a fuller list gets a fourth row that fades out.
 
 The record images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). Stories also show the Discogs avatar beside the app name (`loadAvatar` in [`lib/brand/avatar.ts`](lib/brand/avatar.ts)). All of them show the host of `SITE_URL` when it is set.
 

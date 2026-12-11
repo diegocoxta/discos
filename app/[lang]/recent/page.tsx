@@ -49,6 +49,7 @@ export default async function RecentPage() {
           customFields={customFields}
           title={t.recent}
           subtitle={t.collectionSubtitle(list.length)}
+          story="/images/story/recent"
           groupedAt={builtAt}
         />
       </Library>

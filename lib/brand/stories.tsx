@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
+import { ImageResponse } from "next/og";
+
 import { type About, type Chart, getSummary } from "@/lib/about";
 import { type Dictionary, getDictionary } from "@/lib/i18n";
 import { INTL_LOCALES, type Locale } from "@/lib/i18n/config";
@@ -6,7 +8,16 @@ import { getTicks } from "@/lib/utils";
 import { drawWorld, regionNames } from "@/lib/world";
 
 import { BRAND, RANKING_COLORS, toDataUri } from "./icon";
-import { Cover, ImageFooter, StoryHeader } from "./images";
+import { loadAvatar } from "./avatar";
+import {
+  Cover,
+  ImageFooter,
+  loadFonts,
+  loadImage,
+  STORY_CACHE,
+  STORY_SIZE,
+  StoryHeader,
+} from "./images";
 
 const MARGIN = 100;
 const WIDTH = 880;
@@ -572,7 +583,7 @@ export function ChartStoryImage(props: {
 }
 
 const FULL_MOSAIC = 9;
-export const FOLDER_STORY_COVERS = 12;
+const LIST_STORY_COVERS = 12;
 
 function Mosaic(props: {
   covers: (string | undefined)[];
@@ -632,7 +643,7 @@ function FadingMosaic(props: { covers: (string | undefined)[] }) {
   );
 }
 
-export function FolderStoryImage(props: {
+function ListStoryImage(props: {
   title: string;
   note: string;
   footer: string;
@@ -656,4 +667,43 @@ export function FolderStoryImage(props: {
       )}
     </Story>
   );
+}
+
+export async function createListStory(props: {
+  title: string;
+  note: string;
+  locale: Locale;
+  covers: (string | undefined)[];
+  filename: string;
+}) {
+  const [fonts, avatar, covers] = await Promise.all([
+    loadFonts(),
+    loadAvatar(),
+    Promise.all(props.covers.slice(0, LIST_STORY_COVERS).map(loadImage)),
+  ]);
+
+  return new ImageResponse(
+    <ListStoryImage
+      title={props.title}
+      note={props.note}
+      footer={getDictionary(props.locale).appDescription}
+      covers={covers}
+      avatar={avatar}
+    />,
+    {
+      ...STORY_SIZE,
+      fonts,
+      headers: {
+        "Cache-Control": STORY_CACHE,
+        "Content-Disposition": `inline; filename="${props.filename}-story.png"`,
+      },
+    },
+  );
+}
+
+export function storyUnavailable() {
+  return new Response(null, {
+    status: 503,
+    headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+  });
 }

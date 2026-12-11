@@ -1,0 +1,101 @@
+import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
+import type { Dictionary } from "@/lib/i18n";
+import type { Instance } from "@/lib/types";
+import {
+  cleanName,
+  getAcquisitionYear,
+  getFolderTitle,
+  slug,
+  sortByAcquisition,
+} from "@/lib/utils";
+
+export const FILTERS = ["folder", "artist", "style", "acquired", "released"];
+
+function getFilterName(
+  record: Instance,
+  filter: string,
+  value: string,
+  t: Dictionary,
+) {
+  if (filter === "acquired") {
+    return t.acquiredIn(value);
+  }
+
+  if (filter === "released") {
+    return t.releasedIn(value);
+  }
+
+  if (filter === "artist") {
+    return (
+      record.basic_information.artists
+        .map((artist) => cleanName(artist.name))
+        .find((name) => slug(name) === slug(value)) ?? value
+    );
+  }
+
+  return (
+    record.basic_information.styles.find(
+      (style) => slug(style) === slug(value),
+    ) ?? value
+  );
+}
+
+export async function getFilteredList(
+  filter: string,
+  value: string,
+  t: Dictionary,
+  intl: string,
+) {
+  const [collection, folders, customFields] = await Promise.all([
+    getCollection(filter === "folder" ? value : "0"),
+    getFolders(),
+    getCustomFields(),
+  ]);
+  const folder =
+    filter === "folder"
+      ? folders.folders.find((item) => item.id.toString() === value)
+      : undefined;
+
+  if (filter === "folder" && !folder) return null;
+
+  const customFieldDateId = customFields.fields.find(
+    (field) => field.name === "Acquisition Date",
+  )?.id;
+
+  const list = sortByAcquisition(collection.releases, customFieldDateId).filter(
+    (release) => {
+      if (filter === "artist") {
+        return release.basic_information.artists.some(
+          (artist) => slug(cleanName(artist.name)) === slug(value),
+        );
+      }
+
+      if (filter === "style") {
+        return release.basic_information.styles.some(
+          (style) => slug(style) === slug(value),
+        );
+      }
+
+      if (filter === "acquired") {
+        return getAcquisitionYear(release) === value;
+      }
+
+      if (filter === "released") {
+        return String(release.basic_information.year) === value;
+      }
+
+      return true;
+    },
+  );
+
+  if (list.length === 0) return null;
+
+  return {
+    list,
+    customFields: customFields.fields,
+    title: folder
+      ? getFolderTitle(folder.name, t, intl)
+      : getFilterName(list[0], filter, value, t),
+    subtitle: t.records(list.length),
+  };
+}

@@ -30,6 +30,7 @@ export default async function WishlistPage() {
           list={list}
           title={t.wishlist}
           subtitle={t.wishlistSubtitle(list.length)}
+          story="/images/story/wishlist"
         />
       </Library>
     </Container>

@@ -5,6 +5,7 @@ import styles from "./styles.module.css";
 interface PageHeaderProps {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
+  share?: React.ReactNode;
   as?: "h1" | "p";
 }
 
@@ -17,7 +18,10 @@ export default function PageHeader(
     <header className={styles.container} data-page-header>
       <div className={styles.heading}>
         <FiltersButton />
-        <Title className={styles.title}>{props.title}</Title>
+        <div className={styles.titleRow}>
+          <Title className={styles.title}>{props.title}</Title>
+          {props.share}
+        </div>
         {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
       </div>
       {props.children}

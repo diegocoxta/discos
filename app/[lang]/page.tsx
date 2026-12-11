@@ -34,6 +34,7 @@ export default async function RootPage() {
           customFields={customFields.fields}
           title={t.collection}
           subtitle={t.collectionSubtitle(listItems.length)}
+          story="/images/story"
           banner={<Welcome profile={profile} />}
         />
       </Library>
