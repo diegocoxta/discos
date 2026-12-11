@@ -105,7 +105,7 @@ const es: Dictionary = {
     count > 0 ? `+${count} en el mes` : "Ninguno en el mes",
   styles: "Estilos",
   stylesNote: "un disco puede tener más de un estilo",
-  artistsNote: (count: number) => `de ${count} artistas`,
+  artistsNote: (count: number) => `${count} artistas`,
   decades: "Décadas",
   topDecade: "Década con más discos",
   decade: (decade: number) => `Años ${decade < 2000 ? decade % 100 : decade}`,

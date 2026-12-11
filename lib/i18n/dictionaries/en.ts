@@ -103,7 +103,7 @@ const en = {
     count > 0 ? `+${count} this month` : "None this month",
   styles: "Styles",
   stylesNote: "a record can have more than one style",
-  artistsNote: (count: number) => `of ${count} artists`,
+  artistsNote: (count: number) => `${count} artists`,
   decades: "Decades",
   topDecade: "Decade with the most records",
   decade: (decade: number) => `${decade}s`,
