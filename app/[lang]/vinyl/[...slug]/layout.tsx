@@ -27,15 +27,7 @@ export default async function FolderLayoutPage({
   return (
     <Container>
       <Library current={isCollection ? "/" : "/wishlist"}>
-        <PageHeader
-          as="p"
-          title={title}
-          subtitle={
-            isCollection
-              ? t.collectionSubtitle(count)
-              : t.wishlistSubtitle(count)
-          }
-        >
+        <PageHeader as="p" title={title} subtitle={t.records(count)}>
           <SearchBox
             placeholder={t.searchIn(title)}
             pathname={isCollection ? "/" : "/wishlist"}

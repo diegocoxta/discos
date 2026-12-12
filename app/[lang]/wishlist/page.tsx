@@ -29,7 +29,7 @@ export default async function WishlistPage() {
         <VinylList
           list={list}
           title={t.wishlist}
-          subtitle={t.wishlistSubtitle(list.length)}
+          subtitle={t.records(list.length)}
           story="/images/story/wishlist"
         />
       </Library>

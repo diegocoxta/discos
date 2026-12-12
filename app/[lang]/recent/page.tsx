@@ -48,7 +48,7 @@ export default async function RecentPage() {
           list={list}
           customFields={customFields}
           title={t.recent}
-          subtitle={t.collectionSubtitle(list.length)}
+          subtitle={t.records(list.length)}
           story="/images/story/recent"
           groupedAt={builtAt}
         />

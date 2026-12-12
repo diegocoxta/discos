@@ -33,12 +33,8 @@ const en = {
   moreInfo: "More information",
   hello: (name: string) => `Hi, I'm ${name}.`,
 
-  collectionSubtitle: (count: number) =>
-    `${en.records(count)} in the collection`,
   recentDescription: "The records in the collection in the order they arrived.",
   wishlistDescription: "The records I'm still looking for.",
-  wishlistSubtitle: (count: number) =>
-    `${en.records(count)} not in the collection yet`,
   aboutDescription:
     "Numbers and trivia from my record collection: artists, styles, decades and countries.",
   inCollection: "In the collection",

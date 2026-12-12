@@ -35,11 +35,8 @@ const es: Dictionary = {
   moreInfo: "Más información",
   hello: (name: string) => `Hola, soy ${name}.`,
 
-  collectionSubtitle: (count: number) => `${es.records(count)} en la colección`,
   recentDescription: "Los discos de la colección en el orden en que llegaron.",
   wishlistDescription: "Los discos que todavía estoy buscando.",
-  wishlistSubtitle: (count: number) =>
-    `${es.records(count)} que todavía no ${count === 1 ? "está" : "están"} en la colección`,
   aboutDescription:
     "Números y curiosidades de mi colección de discos: artistas, estilos, décadas y países.",
   inCollection: "En la colección",

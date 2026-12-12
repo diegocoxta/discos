@@ -33,7 +33,7 @@ export default async function RootPage() {
           list={listItems}
           customFields={customFields.fields}
           title={t.collection}
-          subtitle={t.collectionSubtitle(listItems.length)}
+          subtitle={t.records(listItems.length)}
           story="/images/story"
           banner={<Welcome profile={profile} />}
         />

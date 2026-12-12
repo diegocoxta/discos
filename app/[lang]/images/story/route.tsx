@@ -31,7 +31,7 @@ export async function GET(
 
   return createListStory({
     title: t.collection,
-    note: t.collectionSubtitle(releases.length),
+    note: t.records(releases.length),
     locale,
     covers: releases.map((release) => release.basic_information.cover_image),
     filename: "collection",

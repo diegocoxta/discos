@@ -521,7 +521,7 @@ const COMPONENTS: Record<Chart, (props: ChartProps) => React.ReactNode> = {
 function getNote(chart: Chart, about: About, t: Dictionary) {
   switch (chart) {
     case "growth":
-      return t.collectionSubtitle(about.total);
+      return t.records(about.total);
     case "styles":
       return t.stylesNote;
     case "artists":
