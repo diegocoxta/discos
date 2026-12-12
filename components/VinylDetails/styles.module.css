@@ -7,13 +7,13 @@
   flex-wrap: wrap;
   gap: 28px;
   width: 100%;
-  padding: 24px 20px 32px;
+  padding: 24px 20px 64px;
   border-radius: 6px;
   color: #fff;
   background-color: var(--panel-color);
 
   @media (width >= 768px) {
-    padding: 32px 36px;
+    padding: 32px 36px 64px;
   }
 }
 
@@ -32,8 +32,6 @@
   top: 14px;
   right: 14px;
   z-index: 1;
-  display: flex;
-  gap: 8px;
 }
 
 .cornerButton {
@@ -60,6 +58,29 @@
   svg {
     width: 18px;
     height: 18px;
+  }
+}
+
+.shareSpot {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1;
+  display: flex;
+  border-radius: 50%;
+  outline: none;
+}
+
+.share {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+
+  .shareSpot:hover > &,
+  .shareSpot:focus-within > &,
+  &:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 

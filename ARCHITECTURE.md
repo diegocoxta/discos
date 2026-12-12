@@ -110,7 +110,7 @@ Its files:
 
 ### Record visuals
 
-- [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. Its top corner has a share button that opens the story image and, in the panel, the close button beside it (`onClose`).
+- [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. In the panel its top corner has the close button (`onClose`). Its bottom corner has a share button that opens the story image and shows only on hover or tap, so it is not mistaken for close.
 - [`Sleeve`](components/Sleeve/index.tsx) and [`Vinyl`](components/Vinyl/index.tsx) draw the record.
 
 ## Custom fields

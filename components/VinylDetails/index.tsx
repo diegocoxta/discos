@@ -175,18 +175,8 @@ export default function VinylDetails(props: VinylDetailsProps) {
           aria-hidden
         />
       )}
-      <div className={styles.corner}>
-        <a
-          className={styles.cornerButton}
-          href={`/images/story${pathname}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t.share}
-          aria-label={`${t.share}: ${release.title}`}
-        >
-          <Share aria-hidden />
-        </a>
-        {props.onClose && (
+      {props.onClose && (
+        <div className={styles.corner}>
           <button
             type="button"
             className={styles.cornerButton}
@@ -195,8 +185,20 @@ export default function VinylDetails(props: VinylDetailsProps) {
           >
             <X aria-hidden />
           </button>
-        )}
-      </div>
+        </div>
+      )}
+      <span className={styles.shareSpot} tabIndex={-1}>
+        <a
+          className={`${styles.cornerButton} ${styles.share}`}
+          href={`/images/story${pathname}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.share}
+          aria-label={`${t.share}: ${release.title}`}
+        >
+          <Share aria-hidden />
+        </a>
+      </span>
       <div className={styles.cover}>
         <Sleeve size={200} cover={release.cover_image} color={color} />
       </div>
