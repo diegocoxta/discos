@@ -18,7 +18,7 @@ async function Heading(props: { chart: Chart; note?: string }) {
 
   return (
     <div className={styles.headingRow}>
-      <div className={styles.headingTitle}>
+      <div className={styles.headingTitle} tabIndex={-1}>
         <h2 className={styles.heading}>{t[props.chart]}</h2>
         <ShareLink
           href={`/${locale}/images/story/about/${props.chart}`}

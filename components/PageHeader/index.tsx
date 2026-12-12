@@ -18,7 +18,10 @@ export default function PageHeader(
     <header className={styles.container} data-page-header>
       <div className={styles.heading}>
         <FiltersButton />
-        <div className={styles.titleRow}>
+        <div
+          className={styles.titleRow}
+          tabIndex={props.share ? -1 : undefined}
+        >
           <Title className={styles.title}>{props.title}</Title>
           {props.share}
         </div>

@@ -8,6 +8,9 @@
   height: 22px;
   border-radius: 50%;
   color: var(--secondary-text-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
 
   &::after {
     content: "";
@@ -23,5 +26,12 @@
   &:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: -2px;
+  }
+
+  :hover > &,
+  :focus-within > &,
+  &:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
