@@ -84,6 +84,15 @@ function point(cx: number, cy: number, r: number, degrees: number) {
   return `${cx + r * Math.cos(radians)} ${cy + r * Math.sin(radians)}`;
 }
 
+function isLight(color?: string) {
+  const parsed = color && parseHex(color);
+  if (!parsed) return false;
+
+  const [r, g, b] = parsed.rgb;
+
+  return 0.299 * r + 0.587 * g + 0.114 * b > 160;
+}
+
 function record(
   cx: number,
   cy: number,
@@ -96,9 +105,13 @@ function record(
   ];
 
   if (detailed) {
+    const stroke = isLight(colors.disc)
+      ? `stroke="#000" stroke-opacity="0.18"`
+      : `stroke="#fff" stroke-opacity="0.06"`;
+
     for (let groove = r * 0.44; groove < r * 0.97; groove += r * 0.045) {
       parts.push(
-        `<circle cx="${cx}" cy="${cy}" r="${groove}" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="${r * 0.01}"/>`,
+        `<circle cx="${cx}" cy="${cy}" r="${groove}" fill="none" ${stroke} stroke-width="${r * 0.01}"/>`,
       );
     }
     for (const start of [20, 200]) {
