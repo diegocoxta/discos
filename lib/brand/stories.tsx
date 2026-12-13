@@ -156,15 +156,18 @@ function ColorRanking(props: {
   );
 }
 
-function SummaryChart(props: ChartProps) {
-  const [total, ...rows] = getSummary(props.about, props.t);
+function Figures(props: {
+  items: { label: string; value: string | number }[];
+  size: number;
+}) {
+  const [total, ...rows] = props.items;
 
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div
         style={{
           display: "flex",
-          fontSize: 320,
+          fontSize: props.size,
           fontWeight: 700,
           lineHeight: 1,
           letterSpacing: "-0.04em",
@@ -212,6 +215,26 @@ function SummaryChart(props: ChartProps) {
         </div>
       ))}
     </div>
+  );
+}
+
+function SummaryChart(props: ChartProps) {
+  return <Figures items={getSummary(props.about, props.t)} size={320} />;
+}
+
+function ValueChart(props: ChartProps) {
+  const value = props.about.value;
+  if (!value) return null;
+
+  return (
+    <Figures
+      items={[
+        { label: props.t.median, value: value.median },
+        { label: props.t.minimum, value: value.minimum },
+        { label: props.t.maximum, value: value.maximum },
+      ]}
+      size={140}
+    />
   );
 }
 
@@ -511,6 +534,7 @@ function CountriesChart(props: ChartProps) {
 
 const COMPONENTS: Record<Chart, (props: ChartProps) => React.ReactNode> = {
   summary: SummaryChart,
+  value: ValueChart,
   growth: GrowthChart,
   styles: StylesChart,
   decades: DecadesChart,
@@ -520,6 +544,8 @@ const COMPONENTS: Record<Chart, (props: ChartProps) => React.ReactNode> = {
 
 function getNote(chart: Chart, about: About, t: Dictionary) {
   switch (chart) {
+    case "value":
+      return t.valueNote;
     case "growth":
       return t.records(about.total);
     case "styles":

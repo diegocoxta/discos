@@ -93,6 +93,11 @@ const pt: Dictionary = {
   onWishlist: "Na lista de desejos",
   favoriteDecade: "Década favorita",
   since: "Colecionando desde",
+  value: "Valor da coleção",
+  valueNote: "com base nas vendas no Marketplace do Discogs",
+  minimum: "Mínimo",
+  median: "Mediana",
+  maximum: "Máximo",
   growth: "Crescimento",
   growthLabel: "Crescimento da coleção. Use as setas para ver cada mês.",
   addedInMonth: (count: number) =>

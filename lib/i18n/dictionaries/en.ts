@@ -91,6 +91,11 @@ const en = {
   onWishlist: "On the wishlist",
   favoriteDecade: "Favorite decade",
   since: "Collecting since",
+  value: "Collection value",
+  valueNote: "based on sales in the Discogs Marketplace",
+  minimum: "Minimum",
+  median: "Median",
+  maximum: "Maximum",
   growth: "Growth",
   growthLabel: "Collection growth. Use the arrow keys to see each month.",
   addedInMonth: (count: number) =>

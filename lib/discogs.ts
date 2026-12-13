@@ -1,5 +1,6 @@
 import {
   ApiResponse,
+  CollectionValue,
   Field,
   Folder,
   Instance,
@@ -156,6 +157,15 @@ export async function getCustomFields(
   );
 
   return data ?? { fields: [] };
+}
+
+export async function getCollectionValue(
+  revalidate?: Revalidate,
+): Promise<CollectionValue | null> {
+  return getResource<CollectionValue>(
+    `users/${USERNAME}/collection/value`,
+    revalidate,
+  );
 }
 
 export async function getProfile(

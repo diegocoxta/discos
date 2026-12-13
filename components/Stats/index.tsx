@@ -87,6 +87,20 @@ export default async function Stats(props: About) {
           </dl>
         </section>
 
+        {props.value && (
+          <section className={styles.section}>
+            <Heading chart="value" note={t.valueNote} />
+            <dl className={styles.summary}>
+              {(["minimum", "median", "maximum"] as const).map((key) => (
+                <div key={key} className={styles.row}>
+                  <dt>{t[key]}</dt>
+                  <dd>{props.value?.[key]}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
         {props.growth.length > 1 && (
           <section className={styles.section}>
             <Heading chart="growth" />

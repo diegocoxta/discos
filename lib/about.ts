@@ -1,5 +1,6 @@
 import {
   getCollection,
+  getCollectionValue,
   getCustomFields,
   getFolders,
   getWishlist,
@@ -14,6 +15,7 @@ import { getCountries } from "@/lib/world";
 
 export const CHARTS = [
   "summary",
+  "value",
   "growth",
   "styles",
   "decades",
@@ -26,12 +28,14 @@ export type Chart = (typeof CHARTS)[number];
 export type About = Awaited<ReturnType<typeof getAbout>>;
 
 export async function getAbout(revalidate?: false) {
-  const [collection, wishlist, customFields, folders] = await Promise.all([
-    getCollection("0", revalidate),
-    getWishlist(revalidate),
-    getCustomFields(revalidate),
-    getFolders(revalidate),
-  ]);
+  const [collection, wishlist, customFields, folders, value] =
+    await Promise.all([
+      getCollection("0", revalidate),
+      getWishlist(revalidate),
+      getCustomFields(revalidate),
+      getFolders(revalidate),
+      getCollectionValue(revalidate),
+    ]);
 
   const customFieldDateId = customFields.fields.find(
     (field) => field.name === "Acquisition Date",
@@ -51,12 +55,14 @@ export async function getAbout(revalidate?: false) {
       (sum, country) => sum + country.folder.count,
       0,
     ),
+    value,
   };
 }
 
 export function getCharts(about: About): Chart[] {
   const available: Record<Chart, boolean> = {
     summary: true,
+    value: about.value !== null,
     growth: about.growth.length > 1,
     styles: about.topStyles.length > 0,
     decades: about.topDecade !== undefined,
