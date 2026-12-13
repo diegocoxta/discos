@@ -17,6 +17,7 @@ const en = {
   genres: "Genres",
   releaseYear: "Release year",
   acquisitionYear: "Year acquired",
+  status: "Status",
   lists: "Lists",
   wishlist: "Wishlist",
   aboutLink: "About",

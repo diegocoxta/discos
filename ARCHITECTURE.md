@@ -59,7 +59,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
   - [`recent/`](app/[lang]/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
   - [`wishlist/`](app/[lang]/wishlist/page.tsx).
   - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Only its links and their hover labels run in the browser ([`Places`](components/WorldMap/components/Places/index.tsx)). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image. The collection value (minimum, median and maximum) is shown as Discogs formats it, in the account's currency.
-- **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, artist, style, release-year and acquisition-year listings.
+- **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, artist, style, release-year, acquisition-year and status listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page, its `generateMetadata` and its story share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).
 - **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
@@ -81,7 +81,7 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
 
 - **Desktop.** A sidebar with:
   - the window controls;
-  - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, genres and years as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
+  - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, genres, years and status as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
   - the Discogs profile pinned at the bottom, linking to `/about`.
 - **Phones.** It follows the iOS app:
   - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.
@@ -121,6 +121,7 @@ The collection reads Discogs custom fields by their exact English name:
 | ------------------ | -------------------------------------------------------- |
 | `Acquisition Date` | Sorting and the "acquired on" date                       |
 | `Color`            | Record tint                                              |
+| `Status`           | Sidebar group and `/status/…` listings, in option order  |
 | `Story`            | Quote on the detail page                                 |
 | `Streaming`        | Album link behind the "Listen" button, hidden when empty |
 

@@ -19,6 +19,7 @@ const pt: Dictionary = {
   genres: "Gêneros",
   releaseYear: "Ano de lançamento",
   acquisitionYear: "Ano de aquisição",
+  status: "Status",
   lists: "Listas",
   wishlist: "Lista de desejos",
   aboutLink: "Sobre",

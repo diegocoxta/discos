@@ -24,14 +24,11 @@ export async function generateStaticParams() {
     getCollection("0"),
     getCustomFields(),
   ]);
-  const acquisitionFieldId = customFields.fields.find(
-    (field) => field.name === "Acquisition Date",
-  )?.id;
 
   return getFilterPaths(
     folders.folders,
     collection.releases,
-    acquisitionFieldId,
+    customFields.fields,
   ).map((href) => {
     const [, filter, value] = href.split("/");
     return { filter, value };

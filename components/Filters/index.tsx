@@ -9,6 +9,7 @@ import {
   Disc3,
   Folder as FolderIcon,
   Gift,
+  ListChecks,
   LoaderCircle,
   Menu,
   MicVocal,
@@ -39,6 +40,7 @@ interface FiltersProps {
     styles: SidebarItem[];
     released: SidebarItem[];
     years: SidebarItem[];
+    status: SidebarItem[];
   };
   wishlistCount?: number;
 }
@@ -156,6 +158,7 @@ export default function Filters(props: FiltersProps) {
       items: props.groups.years,
       icon: CalendarPlus,
     },
+    { title: t.status, items: props.groups.status, icon: ListChecks },
   ].filter((group) => group.items.length > 0);
 
   const sections = [

@@ -20,16 +20,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCustomFields(),
     getWishlist(),
   ]);
-  const acquisitionFieldId = customFields.fields.find(
-    (field) => field.name === "Acquisition Date",
-  )?.id;
 
   return [
     "/",
     "/recent",
     "/wishlist",
     "/about",
-    ...getFilterPaths(folders.folders, collection.releases, acquisitionFieldId),
+    ...getFilterPaths(
+      folders.folders,
+      collection.releases,
+      customFields.fields,
+    ),
     ...collection.releases.map(createVinylLink),
     ...wishlist.wants.map(createVinylLink),
   ].map((path) => ({ url: new URL(path, siteUrl).href }));

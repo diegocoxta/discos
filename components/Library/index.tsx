@@ -16,7 +16,11 @@ import {
   getWishlist,
 } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
-import { getSidebarGroups, sortByAcquisition } from "@/lib/utils";
+import {
+  getSidebarGroups,
+  getStatusField,
+  sortByAcquisition,
+} from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -35,6 +39,7 @@ async function getGroups() {
 
   return getSidebarGroups(
     sortByAcquisition(collection.releases, acquisitionFieldId),
+    getStatusField(customFields.fields),
   );
 }
 

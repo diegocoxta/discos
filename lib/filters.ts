@@ -5,11 +5,20 @@ import {
   cleanName,
   getAcquisitionYear,
   getFolderTitle,
+  getStatus,
+  getStatusField,
   slug,
   sortByAcquisition,
 } from "@/lib/utils";
 
-export const FILTERS = ["folder", "artist", "style", "acquired", "released"];
+export const FILTERS = [
+  "folder",
+  "artist",
+  "style",
+  "acquired",
+  "released",
+  "status",
+];
 
 function getFilterName(
   record: Instance,
@@ -61,6 +70,7 @@ export async function getFilteredList(
   const customFieldDateId = customFields.fields.find(
     (field) => field.name === "Acquisition Date",
   )?.id;
+  const statusField = getStatusField(customFields.fields);
 
   const list = sortByAcquisition(collection.releases, customFieldDateId).filter(
     (release) => {
@@ -84,18 +94,25 @@ export async function getFilteredList(
         return String(release.basic_information.year) === value;
       }
 
+      if (filter === "status") {
+        return slug(getStatus(release, statusField) ?? "") === slug(value);
+      }
+
       return true;
     },
   );
 
   if (list.length === 0) return null;
 
+  const status =
+    filter === "status" ? getStatus(list[0], statusField) : undefined;
+
   return {
     list,
     customFields: customFields.fields,
     title: folder
       ? getFolderTitle(folder.name, t, intl)
-      : getFilterName(list[0], filter, value, t),
+      : (status ?? getFilterName(list[0], filter, value, t)),
     subtitle: t.records(list.length),
   };
 }

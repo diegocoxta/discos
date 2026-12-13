@@ -54,6 +54,7 @@ export function getFieldLabel(name: string, t: Dictionary) {
     "Acquisition Location": t.acquisitionLocation,
     "Sleeve Condition": t.sleeveCondition,
     "Media Condition": t.mediaCondition,
+    Status: t.status,
   };
 
   return labels[name] ?? name;
@@ -69,6 +70,18 @@ export function slug(name: string) {
 
 export function isCollectionSlug(slug: string[]) {
   return slug.length > 2;
+}
+
+export function getStatusField(fields: Field[]) {
+  return fields.find((field) => field.name === "Status");
+}
+
+export function getStatus(release: Instance, statusField?: Field) {
+  if (!statusField) return undefined;
+
+  return release.notes
+    ?.find((note) => note.field_id === statusField.id)
+    ?.value.trim();
 }
 
 export function getAcquisitionYear(release: Instance) {
@@ -257,7 +270,7 @@ function countBy(values: string[]) {
 
 export type SidebarItem = { href: string; name: string; count: number };
 
-export function getSidebarGroups(releases: Instance[]) {
+export function getSidebarGroups(releases: Instance[], statusField?: Field) {
   const byName = (a: SidebarItem, b: SidebarItem) =>
     collator.compare(sortKey(a.name), sortKey(b.name));
 
@@ -289,16 +302,27 @@ export function getSidebarGroups(releases: Instance[]) {
     .map(({ name, count }) => ({ href: `/acquired/${name}`, name, count }))
     .toSorted((a, b) => Number(b.name) - Number(a.name));
 
-  return { artists, styles, released, years };
+  const options = statusField?.options ?? [];
+  const status = countBy(
+    releases.flatMap((release) => getStatus(release, statusField) || []),
+  )
+    .map(({ name, count }) => ({ href: `/status/${slug(name)}`, name, count }))
+    .toSorted((a, b) => options.indexOf(a.name) - options.indexOf(b.name));
+
+  return { artists, styles, released, years, status };
 }
 
 export function getFilterPaths(
   folders: Folder[],
   releases: Instance[],
-  acquisitionFieldId?: number,
+  customFields: Field[],
 ) {
+  const acquisitionFieldId = customFields.find(
+    (field) => field.name === "Acquisition Date",
+  )?.id;
   const groups = getSidebarGroups(
     sortByAcquisition(releases, acquisitionFieldId),
+    getStatusField(customFields),
   );
 
   return [
