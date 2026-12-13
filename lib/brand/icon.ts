@@ -10,6 +10,62 @@ export const BRAND = {
   line: "#38383a",
 };
 
+type Rgb = [number, number, number];
+
+function parseHex(color: string) {
+  const hex = color
+    .trim()
+    .match(/^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i)?.[1];
+  if (!hex) return undefined;
+
+  const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
+  const [r, g, b, a = 255] = full
+    .match(/../g)!
+    .map((pair) => parseInt(pair, 16));
+
+  return { rgb: [r, g, b] as Rgb, alpha: a / 255 };
+}
+
+function mix(
+  color: { rgb: Rgb; alpha: number },
+  base: Rgb,
+  weight: number,
+  backdrop: Rgb,
+) {
+  const alpha = weight * color.alpha + (1 - weight);
+
+  return color.rgb.map(
+    (value, index) =>
+      weight * color.alpha * value +
+      (1 - weight) * base[index] +
+      (1 - alpha) * backdrop[index],
+  ) as Rgb;
+}
+
+const toRgb = (rgb: Rgb) => `rgb(${rgb.map(Math.round).join(", ")})`;
+
+export type RecordPalette = {
+  background: string;
+  accent: string;
+  secondary: string;
+};
+
+export function getRecordPalette(color?: string): RecordPalette | undefined {
+  const parsed = color && parseHex(color);
+  const backdrop = parseHex(BRAND.background)!.rgb;
+  if (!parsed) return undefined;
+
+  const background = mix(parsed, [17, 17, 17], 0.45, backdrop);
+  const accent = mix(parsed, [255, 255, 255], 0.55, background);
+  const secondary = background.map((value) => value * 0.22 + 255 * 0.78) as Rgb;
+
+  return {
+    background: toRgb(background),
+    accent: toRgb(accent),
+    secondary: toRgb(secondary),
+  };
+}
+
 export const RANKING_COLORS = [
   "#ff2d55",
   "#ff9500",
