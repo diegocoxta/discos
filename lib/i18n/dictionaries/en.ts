@@ -66,6 +66,7 @@ const en = {
   searchArtist: (artist: string) => `Search for ${artist}`,
   acquiredDate: "Date acquired",
   addedDate: "Date added",
+  added: (date: string) => `Added ${date}`,
   noResults: "No results.",
   noResultsFor: (query: string) => `No results for “${query}”`,
 

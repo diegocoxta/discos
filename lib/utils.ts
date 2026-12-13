@@ -47,6 +47,18 @@ export function getFolderTitle(name: string, t: Dictionary, intl: string) {
   return names[name.toLowerCase()] ?? getFolderName(name, intl);
 }
 
+export function getFieldLabel(name: string, t: Dictionary) {
+  const labels: Record<string, string> = {
+    Color: t.color,
+    "Acquisition Date": t.acquiredDate,
+    "Acquisition Location": t.acquisitionLocation,
+    "Sleeve Condition": t.sleeveCondition,
+    "Media Condition": t.mediaCondition,
+  };
+
+  return labels[name] ?? name;
+}
+
 export function cleanName(name: string) {
   return name.replace(/\s\(\d+\)$/, "").trim();
 }
@@ -199,6 +211,17 @@ export function mergeNoteData(notes?: Note[], customFields?: Field[]) {
       return { ...note, ...field };
     })
   );
+}
+
+export function getAddedDate(record: Instance | Want, customFields?: Field[]) {
+  const acquired =
+    "instance_id" in record
+      ? mergeNoteData(record.notes, customFields)?.find(
+          (note) => note.name === "Acquisition Date",
+        )?.value
+      : undefined;
+
+  return acquired ?? record.date_added;
 }
 
 export function createVinylLink(record: Want | Release) {

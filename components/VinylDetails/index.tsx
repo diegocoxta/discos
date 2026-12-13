@@ -13,7 +13,14 @@ import {
   Tracklist,
   Want,
 } from "@/lib/types";
-import { cleanName, formatDate, mergeNoteData, slug } from "@/lib/utils";
+import {
+  cleanName,
+  formatDate,
+  getAddedDate,
+  getFieldLabel,
+  mergeNoteData,
+  slug,
+} from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -28,7 +35,7 @@ interface VinylDetailsProps {
 
 const STORY_FIELD = "Story";
 const STREAMING_FIELD = "Streaming";
-const HIDDEN_FIELDS = [STORY_FIELD, STREAMING_FIELD];
+const HIDDEN_FIELDS = [STORY_FIELD, STREAMING_FIELD, "Acquisition Date"];
 
 const STREAMING_SERVICES: Record<string, string> = {
   "music.apple.com": "Apple Music",
@@ -132,13 +139,6 @@ export default function VinylDetails(props: VinylDetailsProps) {
   const fields = notes
     ?.filter((field) => field.public && !HIDDEN_FIELDS.includes(field.name!))
     .sort((a, b) => a.position! - b.position!);
-  const fieldLabels: Record<string, string> = {
-    Color: t.color,
-    "Acquisition Date": t.acquiredDate,
-    "Acquisition Location": t.acquisitionLocation,
-    "Sleeve Condition": t.sleeveCondition,
-    "Media Condition": t.mediaCondition,
-  };
   const story = notes?.find((note) => note.name === STORY_FIELD)?.value;
   const streamingUrl = isCollection
     ? notes?.find((note) => note.name === STREAMING_FIELD)?.value?.trim()
@@ -155,6 +155,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
     .filter(Boolean)
     .join(" · ");
   const sides = groupBySide(props.tracklist ?? []);
+  const added = getAddedDate(record, props.customFields);
 
   return (
     <article
@@ -209,6 +210,9 @@ export default function VinylDetails(props: VinylDetailsProps) {
             <Title className={styles.title}>{release.title}</Title>
             <p className={styles.artist}>{artist}</p>
             {meta && <p className={styles.meta}>{meta}</p>}
+            {!Number.isNaN(Date.parse(added)) && (
+              <p className={styles.added}>{t.added(formatDate(added, intl))}</p>
+            )}
           </div>
 
           <div className={styles.actions}>
@@ -261,7 +265,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
           <ul className={styles.fields}>
             {fields.map((field) => (
               <li key={field.name}>
-                {fieldLabels[field.name!] ?? field.name}{" "}
+                {getFieldLabel(field.name!, t)}{" "}
                 <strong>
                   {field.name?.includes("Date")
                     ? formatDate(field.value, intl)

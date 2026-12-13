@@ -68,6 +68,7 @@ const pt: Dictionary = {
   searchArtist: (artist: string) => `Buscar por ${artist}`,
   acquiredDate: "Data de aquisição",
   addedDate: "Entrada na lista",
+  added: (date: string) => `Adicionado em ${date}`,
   noResults: "Nenhum resultado.",
   noResultsFor: (query: string) => `Nenhum resultado para "${query}"`,
 

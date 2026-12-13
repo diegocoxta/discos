@@ -139,6 +139,12 @@
   color: rgb(255 255 255 / 78%);
 }
 
+.added {
+  margin-top: 4px;
+  font-size: var(--font-caption);
+  color: rgb(255 255 255 / 64%);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
