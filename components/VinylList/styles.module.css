@@ -58,6 +58,20 @@
       margin-top: 0;
     }
   }
+
+  &:has(+ .sectionDescription) {
+    margin-bottom: 4px;
+  }
+}
+
+.sectionDescription {
+  margin: 0 0 14px;
+  color: var(--secondary-text-color);
+  font-size: var(--font-body);
+
+  @media (width >= 768px) {
+    margin: 0 8px 16px;
+  }
 }
 
 .empty {

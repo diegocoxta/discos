@@ -108,6 +108,12 @@ export function getStatus(release: Instance, statusField?: Field) {
     ?.value.trim();
 }
 
+export function isInTransit(release: Want | Instance, statusField?: Field) {
+  return (
+    "instance_id" in release && getStatus(release, statusField) === IN_TRANSIT
+  );
+}
+
 export function getAcquisitionYear(release: Instance) {
   const year = new Date(release.date_added).getUTCFullYear();
 
@@ -147,14 +153,20 @@ export function groupByAcquisition<T extends Want | Instance>(
   releases: T[],
   now: Date,
   t: Dictionary,
-): { title: string; records: T[] }[] {
+  statusField?: Field,
+): { title: string; description?: string; records: T[] }[] {
   const groups = new Map<string, T[]>();
   const sorted = releases.toSorted(
     (a, b) =>
       new Date(b.date_added).getTime() - new Date(a.date_added).getTime(),
   );
+  const onTheWay = sorted.filter((release) =>
+    isInTransit(release, statusField),
+  );
 
   for (const release of sorted) {
+    if (isInTransit(release, statusField)) continue;
+
     const date = new Date(release.date_added);
     const monthsAgo =
       (now.getUTCFullYear() - date.getUTCFullYear()) * 12 +
@@ -173,7 +185,18 @@ export function groupByAcquisition<T extends Want | Instance>(
     groups.set(title, [...(groups.get(title) ?? []), release]);
   }
 
-  return [...groups].map(([title, records]) => ({ title, records }));
+  const sections = [...groups].map(([title, records]) => ({ title, records }));
+
+  if (onTheWay.length === 0) return sections;
+
+  return [
+    {
+      title: t.onTheWay,
+      description: t.onTheWayDescription,
+      records: onTheWay,
+    },
+    ...sections,
+  ];
 }
 
 const collator = new Intl.Collator("pt-BR", {

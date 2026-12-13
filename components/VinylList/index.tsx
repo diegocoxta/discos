@@ -11,7 +11,12 @@ import ShareLink from "@/components/ShareLink";
 import SortMenu from "@/components/SortMenu";
 import Skeleton from "@/components/Skeleton";
 
-import { createVinylLink, groupByAcquisition, sortRecords } from "@/lib/utils";
+import {
+  createVinylLink,
+  getStatusField,
+  groupByAcquisition,
+  sortRecords,
+} from "@/lib/utils";
 import { Field, Instance, Want } from "@/lib/types";
 
 import RecordCard, { RecordCardSkeleton } from "./components/RecordCard";
@@ -48,10 +53,19 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const { t } = useI18n();
   const router = useRouter();
   const found = searchRecords(props.list, props.query);
-  const sections: { title?: string; records: (Want | Instance)[] }[] =
+  const sections: {
+    title?: string;
+    description?: string;
+    records: (Want | Instance)[];
+  }[] =
     props.groupedAt === undefined
       ? [{ records: sortRecords(found, props.sortField, props.sortOrder) }]
-      : groupByAcquisition(found, new Date(props.groupedAt), t);
+      : groupByAcquisition(
+          found,
+          new Date(props.groupedAt),
+          t,
+          getStatusField(props.customFields ?? []),
+        );
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const listRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useListView();
@@ -173,6 +187,9 @@ function VinylListContent(props: VinylListProps & ListQuery) {
           <Fragment key={section.title ?? "all"}>
             {section.title && (
               <h2 className={styles.sectionTitle}>{section.title}</h2>
+            )}
+            {section.description && (
+              <p className={styles.sectionDescription}>{section.description}</p>
             )}
             {renderRecords(section.records)}
           </Fragment>
