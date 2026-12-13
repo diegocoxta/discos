@@ -1,0 +1,43 @@
+import { ImageResponse } from "next/og";
+
+import { getAbout } from "@/lib/about";
+import { loadAvatar } from "@/lib/brand/avatar";
+import { loadFonts, STORY_CACHE, STORY_SIZE } from "@/lib/brand/images";
+import { AboutStoryImage } from "@/lib/brand/stories";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
+
+export async function GET(
+  _request: Request,
+  props: { params: Promise<{ lang: string }> },
+) {
+  const { lang } = await props.params;
+  const about = await getAbout(false).catch((error) => {
+    console.error(error);
+    return null;
+  });
+
+  if (!about) {
+    return new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+    });
+  }
+
+  const [fonts, avatar] = await Promise.all([loadFonts(), loadAvatar()]);
+
+  return new ImageResponse(
+    <AboutStoryImage
+      about={about}
+      avatar={avatar}
+      locale={isLocale(lang) ? lang : DEFAULT_LOCALE}
+    />,
+    {
+      ...STORY_SIZE,
+      fonts,
+      headers: {
+        "Cache-Control": STORY_CACHE,
+        "Content-Disposition": 'inline; filename="about-story.png"',
+      },
+    },
+  );
+}

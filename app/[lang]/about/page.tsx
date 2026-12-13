@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Library from "@/components/Library";
 import Intro from "@/components/Intro";
 import PageHeader from "@/components/PageHeader";
+import ShareLink from "@/components/ShareLink";
 import Stats from "@/components/Stats";
 
 import { getAbout } from "@/lib/about";
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [about, profile, { t }] = await Promise.all([
+  const [about, profile, { locale, t }] = await Promise.all([
     getAbout(),
     getProfile(),
     getI18n(),
@@ -32,7 +33,16 @@ export default async function AboutPage() {
   return (
     <Container>
       <Library current="/about">
-        <PageHeader title={t.about} />
+        <PageHeader
+          title={t.about}
+          share={
+            <ShareLink
+              href={`/${locale}/images/story/about`}
+              title={t.share}
+              label={`${t.share}: ${t.about}`}
+            />
+          }
+        />
         <Intro profile={profile} />
         <Stats {...about} />
         <Footer />

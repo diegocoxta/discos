@@ -608,6 +608,241 @@ export function ChartStoryImage(props: {
   );
 }
 
+function OverviewLabel(props: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        marginBottom: 16,
+        fontSize: 28,
+        fontWeight: 700,
+        color: BRAND.secondary,
+      }}
+    >
+      {props.children}
+    </div>
+  );
+}
+
+function OverviewGrowth(props: {
+  about: About;
+  width: number;
+  height: number;
+}) {
+  const points = props.about.growth;
+  const last = points.length - 1;
+  const max = points[last].total || 1;
+  const pad = 12;
+  const x = (index: number) => pad + (index / last) * (props.width - pad * 2);
+  const y = (total: number) =>
+    pad + (1 - total / max) * (props.height - pad * 2);
+  const line = points
+    .map(
+      (point, index) =>
+        `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(point.total).toFixed(1)}`,
+    )
+    .join(" ");
+  const chart = toDataUri(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${props.width}" height="${props.height}">`,
+      `<path d="${line} L${x(last)},${props.height} L${x(0)},${props.height} Z" fill="${BRAND.salmon}" fill-opacity="0.14"/>`,
+      `<path d="${line}" fill="none" stroke="${BRAND.salmon}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`,
+      `<circle cx="${x(last)}" cy="${y(points[last].total)}" r="10" fill="${BRAND.salmon}" stroke="${BRAND.background}" stroke-width="4"/>`,
+      "</svg>",
+    ].join(""),
+  );
+
+  return <img src={chart} width={props.width} height={props.height} alt="" />;
+}
+
+function OverviewRanking(props: {
+  title: string;
+  items: { name: string; count: number }[];
+  color?: string;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", width: 420 }}>
+      <OverviewLabel>{props.title}</OverviewLabel>
+      {props.items.slice(0, 3).map((item, index) => (
+        <div
+          key={item.name}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 16,
+            padding: "10px 0",
+            borderTop: `2px solid ${BRAND.line}`,
+            fontSize: 30,
+            lineHeight: 1.2,
+            color: BRAND.text,
+          }}
+        >
+          <div
+            style={{
+              width: 16,
+              height: 16,
+              flexShrink: 0,
+              borderRadius: 8,
+              background: props.color ?? RANKING_COLORS[index],
+            }}
+          />
+          <div
+            style={{
+              display: "block",
+              flexGrow: 1,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {item.name}
+          </div>
+          <div style={{ display: "flex", fontWeight: 700 }}>{item.count}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AboutStoryImage(props: {
+  about: About;
+  locale: Locale;
+  avatar?: string;
+}) {
+  const t = getDictionary(props.locale);
+  const { about } = props;
+  const [total, ...rows] = getSummary(about, t);
+  const figures = [
+    ...rows,
+    ...(about.value ? [{ label: t.value, value: about.value.median }] : []),
+  ];
+  const mapWidth = 490;
+  const mapHeight = 280;
+  const names = regionNames(INTL_LOCALES[props.locale]);
+  const world = drawWorld(about.countries, mapWidth, mapHeight);
+  const map = toDataUri(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${mapWidth}" height="${mapHeight}" stroke="${BRAND.background}">`,
+      ...world.land.map(
+        (d) => `<path d="${d}" fill="${BRAND.line}" stroke-width="1"/>`,
+      ),
+      ...world.places.map(
+        ({ d, ratio }) =>
+          `<path d="${d}" fill="${BRAND.salmon}" fill-opacity="${0.3 + 0.6 * ratio}" stroke-width="1"/>`,
+      ),
+      "</svg>",
+    ].join(""),
+  );
+
+  return (
+    <Story title={t.about} footer={t.appDescription} avatar={props.avatar}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 56 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div
+              style={{
+                display: "flex",
+                fontSize: 170,
+                fontWeight: 700,
+                lineHeight: 1,
+                letterSpacing: "-0.04em",
+                color: BRAND.salmon,
+              }}
+            >
+              {total.value}
+            </div>
+            <div style={{ display: "flex", fontSize: 36, color: BRAND.text }}>
+              {total.label}
+            </div>
+          </div>
+          {about.growth.length > 1 && (
+            <OverviewGrowth about={about} width={400} height={180} />
+          )}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            rowGap: 32,
+            columnGap: 40,
+          }}
+        >
+          {figures.map((figure) => (
+            <div
+              key={figure.label}
+              style={{ display: "flex", flexDirection: "column", width: 266 }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 48,
+                  fontWeight: 700,
+                  color: BRAND.text,
+                }}
+              >
+                {figure.value}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 26,
+                  color: BRAND.secondary,
+                }}
+              >
+                {figure.label}
+              </div>
+            </div>
+          ))}
+        </div>
+        {(about.topStyles.length > 0 || about.topArtists.length > 0) && (
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            {about.topStyles.length > 0 && (
+              <OverviewRanking title={t.styles} items={about.topStyles} />
+            )}
+            {about.topArtists.length > 0 && (
+              <OverviewRanking title={t.artists} items={about.topArtists} />
+            )}
+          </div>
+        )}
+        {about.countries.length > 0 && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <img
+              src={map}
+              width={mapWidth}
+              height={mapHeight}
+              alt=""
+              style={{ marginLeft: -92 }}
+            />
+            <OverviewRanking
+              title={t.countriesNote(
+                about.countries.length,
+                about.countryRecords,
+              )}
+              items={world.ranking.map(({ code, folder }) => ({
+                name: names.of(code) ?? folder.name,
+                count: folder.count,
+              }))}
+              color={BRAND.salmon}
+            />
+          </div>
+        )}
+      </div>
+    </Story>
+  );
+}
+
 const FULL_MOSAIC = 9;
 const LIST_STORY_COVERS = 12;
 
