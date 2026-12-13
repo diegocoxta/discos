@@ -18,6 +18,7 @@ import {
   formatDate,
   getAddedDate,
   getFieldLabel,
+  getFieldValue,
   mergeNoteData,
   slug,
 } from "@/lib/utils";
@@ -266,11 +267,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
             {fields.map((field) => (
               <li key={field.name}>
                 {getFieldLabel(field.name!, t)}{" "}
-                <strong>
-                  {field.name?.includes("Date")
-                    ? formatDate(field.value, intl)
-                    : field.value}
-                </strong>
+                <strong>{getFieldValue(field, t, intl)}</strong>
               </li>
             ))}
           </ul>

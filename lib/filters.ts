@@ -7,6 +7,7 @@ import {
   getFolderTitle,
   getStatus,
   getStatusField,
+  getStatusLabel,
   slug,
   sortByAcquisition,
 } from "@/lib/utils";
@@ -112,7 +113,9 @@ export async function getFilteredList(
     customFields: customFields.fields,
     title: folder
       ? getFolderTitle(folder.name, t, intl)
-      : (status ?? getFilterName(list[0], filter, value, t)),
+      : status
+        ? getStatusLabel(status, t)
+        : getFilterName(list[0], filter, value, t),
     subtitle: t.records(list.length),
   };
 }

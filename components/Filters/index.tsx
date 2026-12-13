@@ -22,6 +22,7 @@ import {
   getCustomFolders,
   getFolderCountry,
   getFolderName,
+  getStatusLabel,
   SidebarItem,
 } from "@/lib/utils";
 
@@ -158,7 +159,14 @@ export default function Filters(props: FiltersProps) {
       items: props.groups.years,
       icon: CalendarPlus,
     },
-    { title: t.status, items: props.groups.status, icon: ListChecks },
+    {
+      title: t.status,
+      items: props.groups.status.map((item) => ({
+        ...item,
+        name: getStatusLabel(item.name, t),
+      })),
+      icon: ListChecks,
+    },
   ].filter((group) => group.items.length > 0);
 
   const sections = [

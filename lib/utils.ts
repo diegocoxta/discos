@@ -60,6 +60,30 @@ export function getFieldLabel(name: string, t: Dictionary) {
   return labels[name] ?? name;
 }
 
+const IN_TRANSIT = "Em trânsito";
+
+export function getStatusLabel(status: string, t: Dictionary) {
+  const labels: Record<string, string> = {
+    [IN_TRANSIT]: t.statusInTransit,
+    "Não escutado": t.statusUnplayed,
+    Conferido: t.statusChecked,
+    "Com problema": t.statusIssue,
+  };
+
+  return labels[status] ?? status;
+}
+
+export function getFieldValue(
+  field: { name?: string; value: string },
+  t: Dictionary,
+  intl: string,
+) {
+  if (field.name?.includes("Date")) return formatDate(field.value, intl);
+  if (field.name === "Status") return getStatusLabel(field.value, t);
+
+  return field.value;
+}
+
 export function cleanName(name: string) {
   return name.replace(/\s\(\d+\)$/, "").trim();
 }

@@ -7,9 +7,9 @@ import type { Folder } from "@/lib/types";
 import {
   cleanName,
   formatAddedDate,
-  formatDate,
   getAddedDate,
   getFieldLabel,
+  getFieldValue,
   getFolderTitle,
   isCollectionSlug,
   mergeNoteData,
@@ -85,9 +85,7 @@ export function getStoryProps(
       .sort((a, b) => a.position! - b.position!)
       .map((field) => ({
         label: getFieldLabel(field.name!, t),
-        value: field.name?.includes("Date")
-          ? formatDate(field.value, intl)
-          : field.value,
+        value: getFieldValue(field, t, intl),
       })),
   };
 }

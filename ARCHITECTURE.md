@@ -127,7 +127,8 @@ The collection reads Discogs custom fields by their exact English name:
 
 - **Wishlist.** Wishlist items have no custom fields, so their streaming link is the first URL in the want's notes.
 - **Renaming.** Renaming a field in Discogs turns its feature off without warning.
-- **Labels.** The labels on the detail page are translated in the dictionaries and mapped to the field names in `fieldLabels` in `VinylDetails`.
+- **Labels.** The labels on the detail page are translated in the dictionaries and mapped to the field names in `getFieldLabel` in `lib/utils.ts`.
+- **Status values.** The `Status` options are translated too, mapped from their exact Discogs text in `getStatusLabel`. The `/status/…` URL keeps the Discogs text, so it is the same in every language. Renaming an option in Discogs, or adding one, shows it untranslated until the map has it.
 
 ## Icons and images
 
