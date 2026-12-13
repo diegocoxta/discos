@@ -17,6 +17,11 @@
     0 12px 32px rgb(0 0 0 / 22%),
     0 0 0 1px var(--border-color);
   animation: appear 0.12s ease-out;
+
+  &.start {
+    right: auto;
+    left: 0;
+  }
 }
 
 .item {

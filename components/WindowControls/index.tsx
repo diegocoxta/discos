@@ -88,7 +88,10 @@ export default function WindowControls() {
         <PanelLeftOpen aria-hidden className={styles.whenSidebarHidden} />
       </button>
       <span className={styles.spacer} />
-      <LanguagePicker className={`${styles.button} ${styles.extra}`} />
+      <LanguagePicker
+        className={`${styles.button} ${styles.extra}`}
+        align="start"
+      />
       <ThemeButton className={`${styles.button} ${styles.extra}`} />
       <button
         type="button"

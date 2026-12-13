@@ -20,7 +20,12 @@ function pick(locale: Locale) {
   window.location.reload();
 }
 
-export default function LanguagePicker(props: { className: string }) {
+interface LanguagePickerProps {
+  className: string;
+  align?: "start" | "end";
+}
+
+export default function LanguagePicker(props: LanguagePickerProps) {
   const { locale, t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,7 +66,11 @@ export default function LanguagePicker(props: { className: string }) {
       </button>
 
       {isOpen && (
-        <div role="menu" aria-label={t.language} className={styles.menu}>
+        <div
+          role="menu"
+          aria-label={t.language}
+          className={`${styles.menu} ${props.align === "start" ? styles.start : ""}`}
+        >
           {LOCALES.map((item) => (
             <button
               key={item}
