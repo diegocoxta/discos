@@ -553,9 +553,9 @@ function Story(
       }}
     >
       <StoryHeader title={props.title} note={props.note} />
-      {!props.fill && <div style={{ flexGrow: 1 }} />}
+      {!props.fill && <div style={{ flexShrink: 0, height: 60 }} />}
       {props.children}
-      {!props.fill && <div style={{ flexGrow: 2.4 }} />}
+      {!props.fill && <div style={{ flexGrow: 1 }} />}
       <ImageFooter text={props.footer} size={40} avatar={props.avatar} />
     </div>
   );
