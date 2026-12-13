@@ -20,7 +20,7 @@ function getSkip(value: string | null) {
 function getLimit(value: string | null) {
   return value && /^\d{1,6}$/.test(value)
     ? Math.min(MAX_LIMIT, Math.max(1, Number(value)))
-    : 1;
+    : MAX_LIMIT;
 }
 
 export async function GET(
