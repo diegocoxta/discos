@@ -48,6 +48,7 @@ export type RecordPalette = {
   background: string;
   accent: string;
   secondary: string;
+  line: string;
 };
 
 export function getRecordPalette(color?: string): RecordPalette | undefined {
@@ -58,11 +59,13 @@ export function getRecordPalette(color?: string): RecordPalette | undefined {
   const background = mix(parsed, [17, 17, 17], 0.45, backdrop);
   const accent = mix(parsed, [255, 255, 255], 0.55, background);
   const secondary = background.map((value) => value * 0.22 + 255 * 0.78) as Rgb;
+  const line = background.map((value) => value * 0.82 + 255 * 0.18) as Rgb;
 
   return {
     background: toRgb(background),
     accent: toRgb(accent),
     secondary: toRgb(secondary),
+    line: toRgb(line),
   };
 }
 

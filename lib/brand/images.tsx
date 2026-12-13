@@ -394,34 +394,42 @@ export function ImageFooter(props: {
   const avatar = props.size + lines * (Math.round(small * 1.3) + gap);
 
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: Math.round(props.size * 0.5),
-      }}
-    >
-      {props.avatar && (
-        <img
-          src={props.avatar}
-          width={avatar}
-          height={avatar}
-          alt=""
-          style={{ borderRadius: avatar / 2, objectFit: "cover" }}
-        />
-      )}
-      <div style={{ display: "flex", flexDirection: "column", gap }}>
-        <Wordmark size={props.size} accent={props.palette?.accent} />
-        <div
-          style={{
-            display: "flex",
-            fontSize: small,
-            color: props.palette?.secondary ?? BRAND.secondary,
-          }}
-        >
-          {props.text}
+    <div style={{ display: "flex", flexDirection: "column", gap: props.size }}>
+      <div
+        style={{
+          height: 2,
+          background: props.palette?.line ?? BRAND.line,
+        }}
+      />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: Math.round(props.size * 0.5),
+        }}
+      >
+        {props.avatar && (
+          <img
+            src={props.avatar}
+            width={avatar}
+            height={avatar}
+            alt=""
+            style={{ borderRadius: avatar / 2, objectFit: "cover" }}
+          />
+        )}
+        <div style={{ display: "flex", flexDirection: "column", gap }}>
+          <Wordmark size={props.size} accent={props.palette?.accent} />
+          <div
+            style={{
+              display: "flex",
+              fontSize: small,
+              color: props.palette?.secondary ?? BRAND.secondary,
+            }}
+          >
+            {props.text}
+          </div>
+          <Host size={small} color={props.palette?.accent} />
         </div>
-        <Host size={small} color={props.palette?.accent} />
       </div>
     </div>
   );
