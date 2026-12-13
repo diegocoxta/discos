@@ -77,10 +77,14 @@ export function getAcquisitionYear(release: Instance) {
   return Number.isNaN(year) ? undefined : String(year);
 }
 
-export function formatDate(date: string, locale: string) {
+export function formatDate(
+  date: string,
+  locale: string,
+  month: "long" | "short" = "long",
+) {
   return new Date(date).toLocaleDateString(locale, {
     timeZone: "UTC",
-    month: "long",
+    month,
     year: "numeric",
   });
 }
@@ -222,6 +226,17 @@ export function getAddedDate(record: Instance | Want, customFields?: Field[]) {
       : undefined;
 
   return acquired ?? record.date_added;
+}
+
+export function formatAddedDate(
+  date: string,
+  t: Dictionary,
+  intl: string,
+  month?: "long" | "short",
+) {
+  return Number.isNaN(Date.parse(date))
+    ? t.undated
+    : t.added(formatDate(date, intl, month));
 }
 
 export function createVinylLink(record: Want | Release) {

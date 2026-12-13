@@ -11,7 +11,7 @@ export async function GET(
 ) {
   const { lang, slug } = await props.params;
   const [record, avatar] = await Promise.all([
-    getRecordImage(slug, isLocale(lang) ? lang : DEFAULT_LOCALE),
+    getRecordImage(slug, isLocale(lang) ? lang : DEFAULT_LOCALE, true),
     loadAvatar(),
   ]);
 

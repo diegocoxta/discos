@@ -190,7 +190,10 @@ export interface RecordImageProps {
   cover?: string;
   color?: string;
   date?: string;
+  fields?: { label: string; value: string }[];
 }
+
+const SLEEVE_RATIO = 1.52;
 
 function Sleeve(props: { record: RecordImageProps; cover: number }) {
   const { cover } = props;
@@ -204,7 +207,7 @@ function Sleeve(props: { record: RecordImageProps; cover: number }) {
       style={{
         display: "flex",
         position: "relative",
-        width: cover * 1.52,
+        width: cover * SLEEVE_RATIO,
         height: cover,
       }}
     >
@@ -311,6 +314,32 @@ function RecordTitle(props: { record: RecordImageProps; size: number }) {
           {record.date}
         </div>
       )}
+      {record.fields?.map((field) => (
+        <div
+          key={field.label}
+          style={{
+            display: "flex",
+            gap: Math.round(size * 0.12),
+            fontSize: Math.round(size * 0.46),
+            color: BRAND.secondary,
+          }}
+        >
+          <span style={{ flexShrink: 0 }}>{field.label}</span>
+          <span
+            style={{
+              display: "block",
+              minWidth: 0,
+              fontWeight: 700,
+              color: BRAND.text,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {field.value}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -369,7 +398,11 @@ export function ImageFooter(props: {
       <div style={{ display: "flex", flexDirection: "column", gap }}>
         <Wordmark size={props.size} />
         <div
-          style={{ display: "flex", fontSize: small, color: BRAND.secondary }}
+          style={{
+            display: "flex",
+            fontSize: small,
+            color: BRAND.secondary,
+          }}
         >
           {props.text}
         </div>
@@ -395,16 +428,15 @@ export function RecordStoryImage(
         padding: "250px 100px",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 80 }}>
-        <Sleeve record={props} cover={600} />
-        <RecordTitle record={props} size={80} />
-      </div>
+      <StoryRecord
+        record={props}
+        cover={props.title.length > 40 ? 440 : 520}
+        size={64}
+      />
       <ImageFooter text={props.footer} size={40} avatar={props.avatar} />
     </div>
   );
 }
-
-export const RECENT_STORY_RECORDS = 4;
 
 function Caption(props: {
   text: string;
@@ -430,15 +462,141 @@ function Caption(props: {
   );
 }
 
+const STORY_WIDTH = 880;
+
+function RecentGrid(props: {
+  records: RecordImageProps[];
+  columns: number;
+  gap: number;
+}) {
+  const { columns } = props;
+  const cover = Math.floor(
+    (STORY_WIDTH - props.gap * (columns - 1)) / columns / SLEEVE_RATIO,
+  );
+  const width = Math.floor(cover * SLEEVE_RATIO);
+  const scale = Math.min(1, width / 350);
+  const gap = Math.floor((STORY_WIDTH - width * columns) / (columns - 1));
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        width: STORY_WIDTH,
+        columnGap: gap,
+        rowGap: Math.round(40 * scale),
+      }}
+    >
+      {props.records.map((record, index) => (
+        <div
+          key={index}
+          style={{ display: "flex", flexDirection: "column", width }}
+        >
+          <div
+            style={{ display: "flex", marginBottom: Math.round(16 * scale) }}
+          >
+            <Sleeve record={record} cover={cover} />
+          </div>
+          <Caption
+            text={record.title}
+            size={Math.round(24 * scale)}
+            weight={700}
+            color={BRAND.text}
+          />
+          <Caption
+            text={record.artist}
+            size={Math.round(22 * scale)}
+            color={BRAND.salmon}
+          />
+          {record.meta && (
+            <Caption
+              text={record.meta}
+              size={Math.round(20 * scale)}
+              color={BRAND.secondary}
+            />
+          )}
+          {record.date && (
+            <Caption
+              text={record.date}
+              size={Math.round(20 * scale)}
+              color={BRAND.secondary}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function StoryRecord(props: {
+  record: RecordImageProps;
+  cover: number;
+  size: number;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
+      <Sleeve record={props.record} cover={props.cover} />
+      <RecordTitle record={props.record} size={props.size} />
+    </div>
+  );
+}
+
+function RecentRows(props: {
+  records: RecordImageProps[];
+  cover: number;
+  gap: number;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: props.gap }}>
+      {props.records.map((record, index) => (
+        <div
+          key={index}
+          style={{ display: "flex", alignItems: "center", gap: 36 }}
+        >
+          <Sleeve record={record} cover={props.cover} />
+          <div style={{ display: "flex", flex: 1, minWidth: 0 }}>
+            <RecordTitle record={record} size={40} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RecentContent(props: { records: RecordImageProps[] }) {
+  const { records } = props;
+  const isLong = (record: RecordImageProps) => record.title.length > 40;
+
+  if (records.length === 1) {
+    return (
+      <StoryRecord
+        record={records[0]}
+        cover={isLong(records[0]) ? 440 : 520}
+        size={64}
+      />
+    );
+  }
+
+  if (records.length === 2) {
+    return <RecentRows records={records} cover={340} gap={80} />;
+  }
+
+  if (records.length === 3) {
+    return <RecentRows records={records} cover={280} gap={56} />;
+  }
+
+  if (records.length === 4) {
+    return <RecentGrid records={records} columns={2} gap={40} />;
+  }
+
+  return <RecentGrid records={records} columns={3} gap={20} />;
+}
+
 export function RecentStoryImage(props: {
   title: string;
-  record: RecordImageProps;
-  previous: RecordImageProps[];
+  records: RecordImageProps[];
   avatar?: string;
 }) {
-  const { record } = props;
-  const cover = 260;
-
   return (
     <div
       style={{
@@ -452,40 +610,22 @@ export function RecentStoryImage(props: {
         padding: "250px 100px",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 60 }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 60,
+          marginBottom: 60,
+        }}
+      >
         <StoryHeader title={props.title} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-          <Sleeve
-            record={record}
-            cover={record.title.length > 40 ? 320 : 380}
-          />
-          <RecordTitle record={record} size={48} />
-        </div>
+        <RecentContent records={props.records} />
       </div>
-      {props.previous.length > 0 && (
-        <div style={{ height: 2, background: BRAND.line }} />
-      )}
-      <div style={{ display: "flex", gap: 50 }}>
-        {props.previous.map((item, index) => (
-          <div
-            key={index}
-            style={{ display: "flex", flexDirection: "column", width: cover }}
-          >
-            <Cover src={item.cover} size={cover} style={{ marginBottom: 16 }} />
-            <Caption
-              text={item.title}
-              size={24}
-              weight={700}
-              color={BRAND.text}
-            />
-            <Caption text={item.artist} size={22} color={BRAND.salmon} />
-            {item.date && (
-              <Caption text={item.date} size={20} color={BRAND.secondary} />
-            )}
-          </div>
-        ))}
-      </div>
-      <ImageFooter text={record.footer} size={40} avatar={props.avatar} />
+      <ImageFooter
+        text={props.records[0].footer}
+        size={40}
+        avatar={props.avatar}
+      />
     </div>
   );
 }
