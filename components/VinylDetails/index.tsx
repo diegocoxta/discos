@@ -194,7 +194,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
           className={`${styles.cornerButton} ${styles.share}`}
           href={`/images/story${pathname}`}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="nofollow noopener noreferrer"
           title={t.share}
           aria-label={`${t.share}: ${release.title}`}
         >

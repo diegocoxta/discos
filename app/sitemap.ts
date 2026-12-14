@@ -8,7 +8,7 @@ import {
 } from "@/lib/discogs";
 import { createVinylLink, getFilterPaths } from "@/lib/utils";
 
-export const revalidate = 900;
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.SITE_URL;
