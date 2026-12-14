@@ -4,7 +4,7 @@ How the code is organized and why. [README.md](README.md) covers what the site d
 
 ## Overview
 
-A read-only site over one person's [Discogs](https://www.discogs.com) account. There is no database and no auth. It is a Next.js App Router app: every page is rendered on the server from Discogs data and revalidated every 15 minutes. The UI is in English, Portuguese and Spanish.
+A read-only site over one person's [Discogs](https://www.discogs.com) account. There is no database and no auth. It is a Next.js App Router app: every page is rendered on the server from Discogs data and revalidated every hour. The UI is in English, Portuguese and Spanish.
 
 ## Data layer
 
@@ -17,9 +17,9 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   - the route handlers catch it themselves: images answer 503 or fall back, `/random` goes home.
 - **Pagination.** `getAllPages` walks it.
 - **Caching.**
-  - Responses are cached for 15 minutes, and pages revalidate as often.
+  - Responses are cached for an hour, and pages revalidate as often. Every request to a stale page, a sidebar prefetch included, renders it again, so a shorter interval costs CPU on every visit.
   - The stats stories and the avatar on every story read whatever the pages last cached, however old (`revalidate: false`). Each would otherwise refresh everything on its own.
-  - The CDN keeps the stats and list stories for 15 minutes and the record images for a day. For a week after that it still serves the old image at once and draws the new one in the background (`stale-while-revalidate`). The recent story has no such grace, so a new record shows up sooner.
+  - The CDN keeps the stats and list stories for an hour, the site's share image for a day and the record images for a week. After that it still serves the old image at once and draws the new one in the background (`stale-while-revalidate`): for a week, or a month for the record images. The recent story keeps 15 minutes with no such grace, so a new record shows up sooner.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
@@ -63,6 +63,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page, its `generateMetadata` and its story share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).
 - **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
+  - No record is rendered at build time, but `generateStaticParams` returns an empty array so each record is rendered on its first visit and then cached like the other pages. Without it the route is dynamic and renders on every request.
   - The segment count tells the two cases apart: `id/instanceId/title` is a collection copy (shows your notes), `id/title` is a wishlist record (shows store links). `isCollectionSlug` in `lib/utils.ts` is the one place that decides.
   - Inside the site, `VinylList` opens a record in place instead (see below). This page is what a reload, a shared link or a QR code reaches.
   - Its [layout](app/[lang]/vinyl/[...slug]/layout.tsx) gives the record the header of its list (collection or wishlist, with the same count and search; Enter opens the list filtered) and selects that list in the sidebar.
@@ -158,6 +159,8 @@ The layout's metadata links the icons and splashes; the manifest links the rest.
 - [`story/about/`](app/[lang]/images/story/about/route.tsx): all of `/about` in one story, linked from the page title: the total and its growth, the other numbers with the median value, the top three styles and artists, and the map beside the top three countries. `AboutStoryImage` in `stories.tsx` draws it.
 - [`story/recent/`](app/[lang]/images/story/recent/route.tsx): the newest records as a story, 9 by default; `?limit=N` (at most 9) shows fewer. With `?limit=1` the record is laid out like its own story under the title, so with its folder and public custom fields. More records show without folder or fields: 2 or 3 as rows with the sleeve beside the details, 4 in a 2×2 grid, from 5 in 3 columns, every record with its vinyl out, each with its title, artist, year, styles and date. `?skip=N` starts N records later; past the end it is a 404.
 - [`story/`](app/[lang]/images/story/route.tsx), [`story/wishlist/`](app/[lang]/images/story/wishlist/route.tsx) and [`story/[filter]/[value]/`](app/[lang]/images/story/[filter]/[value]/route.tsx): a list's title, count and newest covers as a story, at the list page's path under `/images/story`. `createListStory` in `stories.tsx` draws them all. Up to nine covers show in full; a fuller list gets a fourth row that fades out.
+
+The story links are `nofollow`, and `robots.txt` disallows `/images/story` with and without a locale. A story takes about a second of CPU to draw and is meant to be opened by a person, not crawled.
 
 The record images get their data from [`lib/brand/record.ts`](lib/brand/record.ts). A record with a `Color` is drawn on the same tinted background, with the same artist color, as its panel on the site (`getRecordPalette` in [`lib/brand/icon.ts`](lib/brand/icon.ts), since the image renderer has no `color-mix`). Stories also show the Discogs avatar beside the app name (`loadAvatar` in [`lib/brand/avatar.ts`](lib/brand/avatar.ts)). All of them show the host of `SITE_URL` when it is set.
 

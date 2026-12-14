@@ -14,7 +14,7 @@ export default function ShareLink(props: ShareLinkProps) {
       className={styles.share}
       href={props.href}
       target="_blank"
-      rel="noopener noreferrer"
+      rel="nofollow noopener noreferrer"
       title={props.title}
       aria-label={props.label}
     >
