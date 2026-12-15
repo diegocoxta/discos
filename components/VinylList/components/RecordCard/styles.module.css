@@ -33,6 +33,7 @@
 
 .heading {
   display: flex;
+  justify-content: space-between;
   gap: 5px;
   margin-top: 6px;
   font-size: var(--font-body);
@@ -49,7 +50,7 @@
 
 .status {
   flex-shrink: 0;
-  color: var(--secondary-text-color);
+  color: var(--accent-text-color);
 
   svg {
     display: block;
