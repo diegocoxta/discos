@@ -107,7 +107,7 @@ Its files:
   - loading the tracklist through `loadTracklist`. The rest of the panel shows at once from the list.
 - [`hooks/useListQuery.ts`](components/VinylList/hooks/useListQuery.ts): search and sort in the URL.
 - [`hooks/useListView.ts`](components/VinylList/hooks/useListView.ts): grid or list, saved like the theme as `data-view` on `<html>`.
-- [`components/RecordCard`](components/VinylList/components/RecordCard/index.tsx) and [`components/RecordPanel`](components/VinylList/components/RecordPanel/index.tsx): a card and the open panel.
+- [`components/RecordCard`](components/VinylList/components/RecordCard/index.tsx) and [`components/RecordPanel`](components/VinylList/components/RecordPanel/index.tsx): a card, with an icon for its `Status` beside the title (`STATUS_ICONS`), and the open panel.
 - [`search.ts`](components/VinylList/search.ts): the Fuse.js search.
 
 ### Record visuals
@@ -119,13 +119,13 @@ Its files:
 
 The collection reads Discogs custom fields by their exact English name:
 
-| Field              | Use                                                      |
-| ------------------ | -------------------------------------------------------- |
-| `Acquisition Date` | Sorting and the "acquired on" date                       |
-| `Color`            | Record tint                                              |
-| `Status`           | Sidebar group, `/status/…` listings and "On the Way"     |
-| `Story`            | Quote on the detail page                                 |
-| `Streaming`        | Album link behind the "Listen" button, hidden when empty |
+| Field              | Use                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `Acquisition Date` | Sorting and the "acquired on" date                                                                     |
+| `Color`            | Record tint                                                                                            |
+| `Status`           | Sidebar group, `/status/…` listings, the first section of `recent/`, card icons and what shuffle skips |
+| `Story`            | Quote on the detail page                                                                               |
+| `Streaming`        | Album link behind the "Listen" button, hidden when empty                                               |
 
 - **Wishlist.** Wishlist items have no custom fields, so their streaming link is the first URL in the want's notes.
 - **Renaming.** Renaming a field in Discogs turns its feature off without warning.

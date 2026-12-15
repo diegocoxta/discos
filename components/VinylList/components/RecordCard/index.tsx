@@ -1,16 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeadphoneOff, Truck } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
 
-import { Instance, Want } from "@/lib/types";
-import { cleanName, createVinylLink, slug } from "@/lib/utils";
+import { Field, Instance, Want } from "@/lib/types";
+import {
+  cleanName,
+  createVinylLink,
+  getStatus,
+  getStatusLabel,
+  IN_TRANSIT,
+  NOT_PLAYED,
+  slug,
+} from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
+const STATUS_ICONS: Record<string, React.ReactNode> = {
+  [IN_TRANSIT]: <Truck aria-hidden />,
+  [NOT_PLAYED]: <HeadphoneOff aria-hidden />,
+};
+
 interface RecordCardProps {
   record: Want | Instance;
+  statusField?: Field;
   recordKey: string;
   isOpen: boolean;
   onToggle: (event: React.MouseEvent) => void;
@@ -20,6 +35,8 @@ interface RecordCardProps {
 export default function RecordCard(props: RecordCardProps) {
   const { t } = useI18n();
   const { record } = props;
+  const status =
+    "instance_id" in record ? getStatus(record, props.statusField) : undefined;
   const artist = cleanName(record.basic_information.artists[0].name);
 
   return (
@@ -43,7 +60,19 @@ export default function RecordCard(props: RecordCardProps) {
             />
           )}
         </span>
-        <span className={styles.title}>{record.basic_information.title}</span>
+        <span className={styles.heading}>
+          <span className={styles.title}>{record.basic_information.title}</span>
+          {status && STATUS_ICONS[status] && (
+            <span
+              className={styles.status}
+              role="img"
+              aria-label={getStatusLabel(status, t)}
+              title={getStatusLabel(status, t)}
+            >
+              {STATUS_ICONS[status]}
+            </span>
+          )}
+        </span>
       </Link>
       <p className={styles.meta}>
         {"instance_id" in record ? (

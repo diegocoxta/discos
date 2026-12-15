@@ -31,14 +31,31 @@
   }
 }
 
+.heading {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: var(--font-body);
+  line-height: 1.15;
+}
+
 .title {
   display: -webkit-box;
-  margin-top: 6px;
+  min-width: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: var(--font-body);
-  line-height: 1.15;
+}
+
+.status {
+  flex-shrink: 0;
+  color: var(--secondary-text-color);
+
+  svg {
+    display: block;
+    width: 1em;
+    height: 1.15em;
+  }
 }
 
 .meta {
@@ -131,14 +148,17 @@
     }
   }
 
-  .title {
+  .heading {
     align-self: end;
     margin-top: 0;
-    -webkit-line-clamp: 1;
 
     @media (width >= 768px) {
       align-self: auto;
     }
+  }
+
+  .title {
+    -webkit-line-clamp: 1;
   }
 
   .meta {

@@ -110,6 +110,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
           <RecordCard
             key={recordKey(item)}
             record={item}
+            statusField={statusField}
             recordKey={recordKey(item)}
             isOpen={index === openIndex}
             onToggle={(event) => record.toggle(event, item)}

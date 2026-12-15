@@ -60,12 +60,13 @@ export function getFieldLabel(name: string, t: Dictionary) {
   return labels[name] ?? name;
 }
 
-const IN_TRANSIT = "In transit";
+export const IN_TRANSIT = "In transit";
+export const NOT_PLAYED = "Not played yet";
 
 export function getStatusLabel(status: string, t: Dictionary) {
   const labels: Record<string, string> = {
     [IN_TRANSIT]: t.statusInTransit,
-    "Not played yet": t.statusUnplayed,
+    [NOT_PLAYED]: t.statusUnplayed,
     Conferido: t.statusChecked,
     "Com problema": t.statusIssue,
   };
