@@ -23,7 +23,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Wishlist notes** and search links for stores, for records you still want to buy.
 - **Random record** at `/random` (optionally `/random?folder=ID`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
 - **About page** (`/about`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
-- **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed.
+- **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed until the next deploy.
 - **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon and launch screen.
 - **Sharing:** each record has a share button that opens its Instagram story image. Every list (the collection, Recently Added, the wishlist, each folder, artist, style and year) and each chart in About has a share button beside its title that opens its story image. Links shared elsewhere show a preview image of the site (your newest covers) or of the record (its cover, with the vinyl in the record's `Color`), in the visitor's language.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.

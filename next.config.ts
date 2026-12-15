@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  env: {
+    BUILD_ID: String(Date.now()),
+  },
   experimental: {
     agentUpgrade: "security",
     cpus: 1,

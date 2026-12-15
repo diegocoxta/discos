@@ -14,7 +14,7 @@ import styles from "./styles.module.css";
 
 function close() {
   document.documentElement.dataset.welcome = "hidden";
-  savePreference("welcome", "hidden");
+  savePreference("welcome", String(process.env.BUILD_ID));
 }
 
 export default function Welcome(props: { profile?: Profile | null }) {

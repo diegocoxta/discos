@@ -59,7 +59,7 @@ Discogs allows about 60 authenticated requests per minute, and a 429 during a bu
 All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the manifest, [`sitemap.ts`](app/sitemap.ts) and [`robots.ts`](app/robots.ts) sit outside it; the proxy's matcher skips `.txt` and `.xml`.
 
 - **Top-level pages:**
-  - [`page.tsx`](app/[lang]/page.tsx): the whole collection, under a closable [`Welcome`](components/Welcome/index.tsx) banner (saved as `data-welcome` on `<html>`, like the theme).
+  - [`page.tsx`](app/[lang]/page.tsx): the whole collection, under a closable [`Welcome`](components/Welcome/index.tsx) banner (saved as `data-welcome` on `<html>`, like the theme, but only until the next build: the saved value is the `BUILD_ID` from `next.config.ts`).
   - [`recent/`](app/[lang]/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music. Records whose `Status` is "In transit" come first, in a section named after the status and with its icon, since they have no acquisition date yet.
   - [`wishlist/`](app/[lang]/wishlist/page.tsx).
   - [`about/`](app/[lang]/about/page.tsx): stats, with the country folders on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Only its links and their hover labels run in the browser ([`Places`](components/WorldMap/components/Places/index.tsx)). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image. The collection value (minimum, median and maximum) is shown as Discogs formats it, in the account's currency.
