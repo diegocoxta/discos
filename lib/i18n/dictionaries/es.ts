@@ -63,8 +63,6 @@ const es: Dictionary = {
   descending: "Descendente",
 
   loadingRecords: "Cargando discos",
-  statusInTransitDescription:
-    "Discos que ya son míos, pero todavía no llegaron.",
   thisMonth: "Este mes",
   last3Months: "Últimos 3 meses",
   last6Months: "Últimos 6 meses",
