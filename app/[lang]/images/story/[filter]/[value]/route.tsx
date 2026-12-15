@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { createListStory } from "@/lib/brand/stories";
 import { FILTERS, getFilteredList } from "@/lib/filters";
+import { RETRY } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, INTL_LOCALES, isLocale } from "@/lib/i18n/config";
 import { slug } from "@/lib/utils";
@@ -20,7 +21,7 @@ export async function GET(
   if (!FILTERS.includes(filter)) notFound();
 
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
-  const getList = (maxAge?: number) =>
+  const getList = (maxAge: number) =>
     getFilteredList(
       filter,
       value,
@@ -28,7 +29,7 @@ export async function GET(
       INTL_LOCALES[locale],
       maxAge,
     );
-  const filtered = (await getList(revalidate)) ?? (await getList());
+  const filtered = (await getList(revalidate)) ?? (await getList(RETRY));
   if (!filtered) return new Response(null, { status: 404 });
 
   return createListStory({

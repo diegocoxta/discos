@@ -12,7 +12,7 @@ import { getAbout } from "@/lib/about";
 import { getProfile } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();

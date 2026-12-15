@@ -25,7 +25,8 @@ const EMPTY_PAGINATION: Pagination = {
 
 export type Revalidate = number | false;
 
-const REVALIDATE = 3600;
+const REVALIDATE = 86400;
+export const RETRY = 3600;
 
 let pausedUntil = 0;
 

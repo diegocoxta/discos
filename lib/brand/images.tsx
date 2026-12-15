@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
-import type { Revalidate } from "@/lib/discogs";
+import { RETRY, type Revalidate } from "@/lib/discogs";
 
 import {
   BRAND,
@@ -16,8 +16,6 @@ import { APP_NAME, SITE_HOST } from "./app";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 export const STORY_SIZE = { width: 1080, height: 1920 };
-
-const RETRY = 3600;
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700 }[]>;
 

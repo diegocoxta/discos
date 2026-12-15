@@ -8,7 +8,7 @@ import { getI18n } from "@/lib/i18n/server";
 
 import { sortAlphabetically, sortByAcquisition } from "@/lib/utils";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export default async function RootPage() {
   const [collection, customFields, profile, { t }] = await Promise.all([

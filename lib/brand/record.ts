@@ -2,6 +2,7 @@ import {
   findRecord,
   getFolders,
   type RecordData,
+  RETRY,
   type Revalidate,
 } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
@@ -104,7 +105,7 @@ export async function getRecordImage(
   const instanceid = isCollection ? slug[1] : undefined;
   const found =
     (await findRecord(id, instanceid, revalidate)) ??
-    (await findRecord(id, instanceid));
+    (await findRecord(id, instanceid, RETRY));
   if (!found) return null;
 
   const [fonts, props, folders] = await Promise.all([
