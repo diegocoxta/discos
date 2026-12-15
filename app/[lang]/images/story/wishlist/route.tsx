@@ -1,9 +1,13 @@
-import { notFound } from "next/navigation";
-
-import { createListStory, storyUnavailable } from "@/lib/brand/stories";
+import { createListStory } from "@/lib/brand/stories";
 import { getWishlist } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
+
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function GET(
   _request: Request,
@@ -12,15 +16,8 @@ export async function GET(
   const { lang } = await props.params;
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const t = getDictionary(locale);
-  const wishlist = await getWishlist().catch((error) => {
-    console.error(error);
-    return null;
-  });
-
-  if (!wishlist) return storyUnavailable();
-
-  const { wants } = wishlist;
-  if (wants.length === 0) notFound();
+  const { wants } = await getWishlist(revalidate);
+  if (wants.length === 0) return new Response(null, { status: 404 });
 
   return createListStory({
     title: t.wishlist,

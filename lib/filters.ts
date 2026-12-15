@@ -1,4 +1,9 @@
-import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
+import {
+  getCollection,
+  getCustomFields,
+  getFolders,
+  type Revalidate,
+} from "@/lib/discogs";
 import type { Dictionary } from "@/lib/i18n";
 import type { Instance } from "@/lib/types";
 import {
@@ -55,11 +60,12 @@ export async function getFilteredList(
   value: string,
   t: Dictionary,
   intl: string,
+  revalidate?: Revalidate,
 ) {
   const [collection, folders, customFields] = await Promise.all([
-    getCollection(filter === "folder" ? value : "0"),
-    getFolders(),
-    getCustomFields(),
+    getCollection(filter === "folder" ? value : "0", revalidate),
+    getFolders(revalidate),
+    getCustomFields(revalidate),
   ]);
   const folder =
     filter === "folder"

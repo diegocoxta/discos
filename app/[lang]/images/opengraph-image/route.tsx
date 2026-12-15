@@ -1,16 +1,22 @@
-import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
 import { getCollection, getCustomFields, getProfile } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
-import { isLocale } from "@/lib/i18n/config";
+import { isLocale, LOCALES } from "@/lib/i18n/config";
 import {
+  createCachedImage,
   loadFonts,
   loadImage,
   SHARE_SIZE,
   SiteShareImage,
 } from "@/lib/brand/images";
 import { sortByAcquisition } from "@/lib/utils";
+
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
 export async function GET(
   _request: Request,
@@ -20,23 +26,11 @@ export async function GET(
   if (!isLocale(lang)) notFound();
 
   const t = getDictionary(lang);
-  const data = await Promise.all([
-    getProfile(),
-    getCollection("0"),
-    getCustomFields(),
-  ]).catch((error) => {
-    console.error(error);
-    return null;
-  });
-
-  if (!data) {
-    return new Response(null, {
-      status: 503,
-      headers: { "Cache-Control": "no-store", "Retry-After": "60" },
-    });
-  }
-
-  const [profile, collection, customFields] = data;
+  const [profile, collection, customFields] = await Promise.all([
+    getProfile(revalidate),
+    getCollection("0", revalidate),
+    getCustomFields(revalidate),
+  ]);
   const releases = sortByAcquisition(
     collection.releases,
     customFields.fields.find((field) => field.name === "Acquisition Date")?.id,
@@ -49,20 +43,13 @@ export async function GET(
       .map((release) => loadImage(release.basic_information.cover_image)),
   ]);
 
-  return new ImageResponse(
+  return createCachedImage(
     <SiteShareImage
       subtitle={t.appDescription}
       count={t.records(releases.length)}
       avatar={avatar}
       covers={covers.filter((cover): cover is string => cover !== undefined)}
     />,
-    {
-      ...SHARE_SIZE,
-      fonts,
-      headers: {
-        "Cache-Control":
-          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
-      },
-    },
+    { ...SHARE_SIZE, fonts },
   );
 }

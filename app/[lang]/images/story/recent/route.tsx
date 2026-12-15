@@ -37,6 +37,7 @@ export async function GET(
     getCollection("0"),
     getCustomFields(),
     limit === 1 ? getFolders() : undefined,
+    loadAvatar(),
   ]).catch((error) => {
     console.error(error);
     return null;
@@ -49,7 +50,7 @@ export async function GET(
     });
   }
 
-  const [collection, customFields, folders] = data;
+  const [collection, customFields, folders, avatar] = data;
   const releases = sortByAcquisition(
     collection.releases,
     customFields.fields.find((field) => field.name === "Acquisition Date")?.id,
@@ -68,9 +69,8 @@ export async function GET(
     );
   };
 
-  const [fonts, avatar, records] = await Promise.all([
+  const [fonts, records] = await Promise.all([
     loadFonts(),
-    loadAvatar(),
     Promise.all(releases.map(getProps)),
   ]);
 
@@ -80,7 +80,8 @@ export async function GET(
       ...STORY_SIZE,
       fonts,
       headers: {
-        "Cache-Control": "public, max-age=900, s-maxage=900",
+        "Cache-Control":
+          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
         "Content-Disposition": `inline; filename="recent-story.png"`,
       },
     },

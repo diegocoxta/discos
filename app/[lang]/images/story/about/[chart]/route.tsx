@@ -1,35 +1,27 @@
-import { ImageResponse } from "next/og";
-import { notFound } from "next/navigation";
-
 import { getAbout, getCharts } from "@/lib/about";
 import { loadAvatar } from "@/lib/brand/avatar";
-import { loadFonts, STORY_CACHE, STORY_SIZE } from "@/lib/brand/images";
+import { createCachedImage, loadFonts, STORY_SIZE } from "@/lib/brand/images";
 import { ChartStoryImage } from "@/lib/brand/stories";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
+
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function GET(
   _request: Request,
   props: { params: Promise<{ lang: string; chart: string }> },
 ) {
   const { lang, chart: name } = await props.params;
-  const about = await getAbout(false).catch((error) => {
-    console.error(error);
-    return null;
-  });
-
-  if (!about) {
-    return new Response(null, {
-      status: 503,
-      headers: { "Cache-Control": "no-store", "Retry-After": "60" },
-    });
-  }
-
+  const about = await getAbout(false);
   const chart = getCharts(about).find((item) => item === name);
-  if (!chart) notFound();
+  if (!chart) return new Response(null, { status: 404 });
 
   const [fonts, avatar] = await Promise.all([loadFonts(), loadAvatar()]);
 
-  return new ImageResponse(
+  return createCachedImage(
     <ChartStoryImage
       chart={chart}
       about={about}
@@ -40,7 +32,6 @@ export async function GET(
       ...STORY_SIZE,
       fonts,
       headers: {
-        "Cache-Control": STORY_CACHE,
         "Content-Disposition": `inline; filename="${chart}-story.png"`,
       },
     },

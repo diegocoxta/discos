@@ -2,6 +2,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { ImageResponse } from "next/og";
+
+import type { Revalidate } from "@/lib/discogs";
+
 import {
   BRAND,
   getRecordPalette,
@@ -12,8 +16,8 @@ import { APP_NAME, SITE_HOST } from "./app";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 export const STORY_SIZE = { width: 1080, height: 1920 };
-export const STORY_CACHE =
-  "public, max-age=3600, s-maxage=3600, stale-while-revalidate=604800";
+
+const RETRY = 3600;
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700 }[]>;
 
@@ -29,11 +33,9 @@ export function loadFonts() {
   return fonts;
 }
 
-export async function loadImage(url?: string) {
-  if (!url) return undefined;
-
+async function fetchImage(url: string, revalidate: Revalidate) {
   try {
-    const response = await fetch(url, { cache: "force-cache" });
+    const response = await fetch(url, { next: { revalidate } });
     if (!response.ok) return undefined;
 
     const type = response.headers.get("content-type") ?? "image/jpeg";
@@ -42,6 +44,21 @@ export async function loadImage(url?: string) {
   } catch {
     return undefined;
   }
+}
+
+export async function loadImage(url?: string) {
+  if (!url) return undefined;
+
+  return (await fetchImage(url, false)) ?? fetchImage(url, RETRY);
+}
+
+export function createCachedImage(
+  ...args: ConstructorParameters<typeof ImageResponse>
+) {
+  const image = new ImageResponse(...args);
+  image.headers.delete("Cache-Control");
+
+  return image;
 }
 
 function Wordmark(props: { size: number; accent?: string }) {

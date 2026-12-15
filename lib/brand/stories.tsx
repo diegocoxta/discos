@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-import { ImageResponse } from "next/og";
 
 import { type About, type Chart, getSummary } from "@/lib/about";
 import { type Dictionary, getDictionary } from "@/lib/i18n";
@@ -11,10 +10,10 @@ import { BRAND, RANKING_COLORS, toDataUri } from "./icon";
 import { loadAvatar } from "./avatar";
 import {
   Cover,
+  createCachedImage,
   ImageFooter,
   loadFonts,
   loadImage,
-  STORY_CACHE,
   STORY_SIZE,
   StoryHeader,
 } from "./images";
@@ -937,7 +936,7 @@ export async function createListStory(props: {
     Promise.all(props.covers.slice(0, LIST_STORY_COVERS).map(loadImage)),
   ]);
 
-  return new ImageResponse(
+  return createCachedImage(
     <ListStoryImage
       title={props.title}
       note={props.note}
@@ -949,16 +948,8 @@ export async function createListStory(props: {
       ...STORY_SIZE,
       fonts,
       headers: {
-        "Cache-Control": STORY_CACHE,
         "Content-Disposition": `inline; filename="${props.filename}-story.png"`,
       },
     },
   );
-}
-
-export function storyUnavailable() {
-  return new Response(null, {
-    status: 503,
-    headers: { "Cache-Control": "no-store", "Retry-After": "60" },
-  });
 }

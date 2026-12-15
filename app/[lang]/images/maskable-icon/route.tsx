@@ -1,8 +1,14 @@
 import { ImageResponse } from "next/og";
 
 import { iconDataUri } from "@/lib/brand/icon";
+import { LOCALES } from "@/lib/i18n/config";
 
 export const dynamic = "force-static";
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
 export function GET() {
   return new ImageResponse(

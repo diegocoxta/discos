@@ -1,31 +1,24 @@
-import { ImageResponse } from "next/og";
-
 import { getAbout } from "@/lib/about";
 import { loadAvatar } from "@/lib/brand/avatar";
-import { loadFonts, STORY_CACHE, STORY_SIZE } from "@/lib/brand/images";
+import { createCachedImage, loadFonts, STORY_SIZE } from "@/lib/brand/images";
 import { AboutStoryImage } from "@/lib/brand/stories";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
+
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function GET(
   _request: Request,
   props: { params: Promise<{ lang: string }> },
 ) {
   const { lang } = await props.params;
-  const about = await getAbout(false).catch((error) => {
-    console.error(error);
-    return null;
-  });
-
-  if (!about) {
-    return new Response(null, {
-      status: 503,
-      headers: { "Cache-Control": "no-store", "Retry-After": "60" },
-    });
-  }
-
+  const about = await getAbout(false);
   const [fonts, avatar] = await Promise.all([loadFonts(), loadAvatar()]);
 
-  return new ImageResponse(
+  return createCachedImage(
     <AboutStoryImage
       about={about}
       avatar={avatar}
@@ -35,7 +28,6 @@ export async function GET(
       ...STORY_SIZE,
       fonts,
       headers: {
-        "Cache-Control": STORY_CACHE,
         "Content-Disposition": 'inline; filename="about-story.png"',
       },
     },

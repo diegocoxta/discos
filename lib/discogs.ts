@@ -23,7 +23,7 @@ const EMPTY_PAGINATION: Pagination = {
   urls: { next: "", last: "" },
 };
 
-type Revalidate = number | false;
+export type Revalidate = number | false;
 
 const REVALIDATE = 3600;
 
@@ -182,11 +182,12 @@ export type RecordData = {
 export async function findRecord(
   id: string,
   instanceid?: string,
+  revalidate?: Revalidate,
 ): Promise<RecordData | null> {
   if (instanceid) {
     const [collection, customFields] = await Promise.all([
-      getCollection("0"),
-      getCustomFields(),
+      getCollection("0", revalidate),
+      getCustomFields(revalidate),
     ]);
     const record = collection.releases.find(
       (item) =>
@@ -196,7 +197,7 @@ export async function findRecord(
     return record ? { record, customFields: customFields.fields } : null;
   }
 
-  const record = (await getWishlist()).wants.find(
+  const record = (await getWishlist(revalidate)).wants.find(
     (item) => String(item.id) === id,
   );
 

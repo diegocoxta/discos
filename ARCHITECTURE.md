@@ -14,12 +14,16 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   - a page that fails to revalidate keeps serving its last good version;
   - a page with no good version shows [`error.tsx`](app/[lang]/error.tsx), which retries every minute;
   - a build fails, and the previous deploy stays up;
-  - the route handlers catch it themselves: images answer 503 or fall back, `/random` goes home.
+  - a cached image keeps its last good version, and one never drawn answers 500, which isn't cached;
+  - the recent story and `/random` catch it themselves: the first answers 503, the second goes home.
 - **Pagination.** `getAllPages` walks it.
 - **Caching.**
   - Responses are cached for an hour, and pages revalidate as often. Every request to a stale page, a sidebar prefetch included, renders it again, so a shorter interval costs CPU on every visit.
   - The stats stories and the avatar on every story read whatever the pages last cached, however old (`revalidate: false`). Each would otherwise refresh everything on its own.
-  - The CDN keeps the stats and list stories for an hour, the site's share image for a day and the record images for a week. After that it still serves the old image at once and draws the new one in the background (`stale-while-revalidate`): for a week, or a month for the record images. The recent story keeps 15 minutes with no such grace, so a new record shows up sooner.
+  - Images are drawn once and kept until the next deploy or their `revalidate`: a year for a record's share image, a week for its story (it shows the status), a day for the site's share image and the other stories. The icons, splashes and the site's share image are drawn in the build, the rest on their first visit (`generateStaticParams` returns an empty array). They pass their own `revalidate` to the Discogs functions, since a fetch with a shorter one would shorten the image's too.
+  - That shortening is used on purpose when something is missing: a record not in the cached list is looked up again, and a cover that fails is fetched again, both with an hour, so the 404 or the image without its cover lasts only that. These routes return their 404 instead of calling `notFound()`, which Next would keep for as long as it can.
+  - `createCachedImage` in [`lib/brand/images.tsx`](lib/brand/images.tsx) drops the `max-age=0` that `ImageResponse` sets, which would stop Vercel from keeping an image drawn after the build.
+  - The recent story reads its query, so it can't be kept that way. The CDN holds it for a day, and for another week serves the old one while it draws the new.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
@@ -154,7 +158,7 @@ The layout's metadata links the icons and splashes; the manifest links the rest.
 **Translated.**
 
 - [`opengraph-image/`](app/[lang]/images/opengraph-image/route.tsx): the site's share image, linked from the layout.
-- [`share/vinyl/[...slug]/`](app/[lang]/images/share/vinyl/[...slug]/route.tsx): a record's share image, linked from the record page's `generateMetadata`, since Next allows no `opengraph-image` under a catch-all. When Discogs fails it redirects, uncached, to the site's image.
+- [`share/vinyl/[...slug]/`](app/[lang]/images/share/vinyl/[...slug]/route.tsx): a record's share image, linked from the record page's `generateMetadata`, since Next allows no `opengraph-image` under a catch-all.
 - [`story/vinyl/[...slug]/`](app/[lang]/images/story/vinyl/[...slug]/route.tsx): the same record as an Instagram story, 1080×1920 and clear of the top and bottom 250px that Instagram covers. A collection record also shows its acquisition date, folder and public custom fields (`getStoryProps`); a wishlist record has none of them.
 - [`story/about/[chart]/`](app/[lang]/images/story/about/[chart]/route.tsx): one chart of the collection's stats as a story of the same size, drawn in [`stories.tsx`](lib/brand/stories.tsx). `getCharts` in `lib/about.ts` says which charts have data; any other is a 404.
 - [`story/about/`](app/[lang]/images/story/about/route.tsx): all of `/about` in one story, linked from the page title: the total and its growth, the other numbers with the median value, the top three styles and artists, and the map beside the top three countries. `AboutStoryImage` in `stories.tsx` draws it.

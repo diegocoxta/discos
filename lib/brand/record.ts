@@ -1,6 +1,9 @@
-import { notFound } from "next/navigation";
-
-import { findRecord, getFolders, type RecordData } from "@/lib/discogs";
+import {
+  findRecord,
+  getFolders,
+  type RecordData,
+  type Revalidate,
+} from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
 import { INTL_LOCALES, type Locale } from "@/lib/i18n/config";
 import type { Folder } from "@/lib/types";
@@ -93,25 +96,21 @@ export function getStoryProps(
 export async function getRecordImage(
   slug: string[],
   locale: Locale,
+  revalidate: Revalidate,
   story = false,
 ) {
-  const [id, instanceid] = slug;
+  const id = slug[0];
   const isCollection = isCollectionSlug(slug);
-  const data = await Promise.all([
-    findRecord(id, isCollection ? instanceid : undefined),
-    story && isCollection ? getFolders() : undefined,
-  ]).catch((error) => {
-    console.error(error);
-    return undefined;
-  });
-  if (data === undefined) return null;
+  const instanceid = isCollection ? slug[1] : undefined;
+  const found =
+    (await findRecord(id, instanceid, revalidate)) ??
+    (await findRecord(id, instanceid));
+  if (!found) return null;
 
-  const [found, folders] = data;
-  if (!found) notFound();
-
-  const [fonts, props] = await Promise.all([
+  const [fonts, props, folders] = await Promise.all([
     loadFonts(),
     getRecordImageProps(found, locale),
+    story && isCollection ? getFolders(revalidate) : undefined,
   ]);
 
   return {
@@ -121,6 +120,3 @@ export async function getRecordImage(
     fonts,
   };
 }
-
-export const RECORD_IMAGE_CACHE =
-  "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";

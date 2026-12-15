@@ -1,10 +1,16 @@
 import { notFound } from "next/navigation";
 
-import { createListStory, storyUnavailable } from "@/lib/brand/stories";
+import { createListStory } from "@/lib/brand/stories";
 import { FILTERS, getFilteredList } from "@/lib/filters";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, INTL_LOCALES, isLocale } from "@/lib/i18n/config";
 import { slug } from "@/lib/utils";
+
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function GET(
   _request: Request,
@@ -19,13 +25,9 @@ export async function GET(
     value,
     getDictionary(locale),
     INTL_LOCALES[locale],
-  ).catch((error) => {
-    console.error(error);
-    return undefined;
-  });
-
-  if (filtered === undefined) return storyUnavailable();
-  if (!filtered) notFound();
+    revalidate,
+  );
+  if (!filtered) return new Response(null, { status: 404 });
 
   return createListStory({
     title: filtered.title,
