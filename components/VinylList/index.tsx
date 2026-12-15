@@ -15,6 +15,7 @@ import {
   createVinylLink,
   getStatusField,
   groupByAcquisition,
+  isInTransit,
   sortRecords,
 } from "@/lib/utils";
 import { Field, Instance, Want } from "@/lib/types";
@@ -53,6 +54,8 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const { t } = useI18n();
   const router = useRouter();
   const found = searchRecords(props.list, props.query);
+  const statusField = getStatusField(props.customFields ?? []);
+  const playable = found.filter((item) => !isInTransit(item, statusField));
   const sections: {
     title?: string;
     description?: string;
@@ -60,12 +63,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   }[] =
     props.groupedAt === undefined
       ? [{ records: sortRecords(found, props.sortField, props.sortOrder) }]
-      : groupByAcquisition(
-          found,
-          new Date(props.groupedAt),
-          t,
-          getStatusField(props.customFields ?? []),
-        );
+      : groupByAcquisition(found, new Date(props.groupedAt), t, statusField);
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const listRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useListView();
@@ -154,8 +152,8 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             className={styles.shuffle}
             aria-label={t.random}
             title={t.random}
-            disabled={found.length === 0}
-            onClick={() => router.push(createVinylLink(pickRandom(found)))}
+            disabled={playable.length === 0}
+            onClick={() => router.push(createVinylLink(pickRandom(playable)))}
           >
             <Shuffle aria-hidden />
           </button>

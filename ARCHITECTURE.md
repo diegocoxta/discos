@@ -71,6 +71,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
 - **[`random/`](app/[lang]/random/route.ts) and [`random/wishlist/`](app/[lang]/random/wishlist/route.ts):** dynamic redirects to a random record (`/random?folder=ID` limits it to a folder).
   - They are meant to be printed as QR codes, so they stay uncached and out of `robots.txt`.
   - The shuffle button inside the site doesn't use them. It picks from the list on screen, filter and search included.
+  - Both skip the collection records that are still in transit (`isInTransit` in `lib/utils.ts`).
   - The old `/wishlist/random` redirects to the new one in `next.config.ts`.
 - **[`sitemap.ts`](app/sitemap.ts):** lists the pages, the filter paths and every record. It needs `SITE_URL` for absolute URLs and is empty without it.
 
