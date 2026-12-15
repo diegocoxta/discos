@@ -846,10 +846,7 @@ export function AboutStoryImage(props: {
 const FULL_MOSAIC = 9;
 const LIST_STORY_COVERS = 12;
 
-function Mosaic(props: {
-  covers: (string | undefined)[];
-  coverStyle?: React.CSSProperties;
-}) {
+function Mosaic(props: { covers: (string | undefined)[] }) {
   const gap = 20;
   const columns = Math.min(3, Math.ceil(Math.sqrt(props.covers.length)));
   const size = Math.floor((WIDTH - gap * (columns - 1)) / columns);
@@ -857,7 +854,7 @@ function Mosaic(props: {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", width: WIDTH, gap }}>
       {props.covers.map((cover, index) => (
-        <Cover key={index} src={cover} size={size} style={props.coverStyle} />
+        <Cover key={index} src={cover} size={size} />
       ))}
     </div>
   );
@@ -885,10 +882,7 @@ function FadingMosaic(props: { covers: (string | undefined)[] }) {
           left: MARGIN,
         }}
       >
-        <Mosaic
-          covers={props.covers}
-          coverStyle={{ boxShadow: "0 0 0 transparent" }}
-        />
+        <Mosaic covers={props.covers} />
       </div>
       <div
         style={{

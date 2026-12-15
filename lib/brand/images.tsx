@@ -88,7 +88,6 @@ export function Cover(props: {
 }) {
   const style: React.CSSProperties = {
     borderRadius: Math.round(props.size * 0.02),
-    boxShadow: "0 24px 48px rgba(0, 0, 0, 0.5)",
     ...props.style,
   };
 
