@@ -155,7 +155,7 @@ export function groupByAcquisition<T extends Want | Instance>(
   now: Date,
   t: Dictionary,
   statusField?: Field,
-): { title: string; description?: string; records: T[] }[] {
+): { title: string; status?: string; description?: string; records: T[] }[] {
   const groups = new Map<string, T[]>();
   const sorted = releases.toSorted(
     (a, b) =>
@@ -193,6 +193,7 @@ export function groupByAcquisition<T extends Want | Instance>(
   return [
     {
       title: t.statusInTransit,
+      status: IN_TRANSIT,
       description: t.statusInTransitDescription,
       records: inTransit,
     },

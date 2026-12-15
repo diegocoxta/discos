@@ -20,7 +20,10 @@ import {
 } from "@/lib/utils";
 import { Field, Instance, Want } from "@/lib/types";
 
-import RecordCard, { RecordCardSkeleton } from "./components/RecordCard";
+import RecordCard, {
+  RecordCardSkeleton,
+  STATUS_ICONS,
+} from "./components/RecordCard";
 import RecordPanel from "./components/RecordPanel";
 import useListQuery, {
   DEFAULT_QUERY,
@@ -58,6 +61,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const playable = found.filter((item) => !isInTransit(item, statusField));
   const sections: {
     title?: string;
+    status?: string;
     description?: string;
     records: (Want | Instance)[];
   }[] =
@@ -185,7 +189,10 @@ function VinylListContent(props: VinylListProps & ListQuery) {
         {sections.map((section) => (
           <Fragment key={section.title ?? "all"}>
             {section.title && (
-              <h2 className={styles.sectionTitle}>{section.title}</h2>
+              <h2 className={styles.sectionTitle}>
+                {section.status && STATUS_ICONS[section.status]}
+                {section.title}
+              </h2>
             )}
             {section.description && (
               <p className={styles.sectionDescription}>{section.description}</p>

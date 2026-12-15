@@ -18,7 +18,7 @@ import {
 
 import styles from "./styles.module.css";
 
-const STATUS_ICONS: Record<string, React.ReactNode> = {
+export const STATUS_ICONS: Record<string, React.ReactNode> = {
   [IN_TRANSIT]: <Truck aria-hidden />,
   [NOT_PLAYED]: <HeadphoneOff aria-hidden />,
 };
