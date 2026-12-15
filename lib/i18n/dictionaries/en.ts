@@ -61,8 +61,8 @@ const en = {
   descending: "Descending",
 
   loadingRecords: "Loading records",
-  onTheWay: "On the Way",
-  onTheWayDescription: "Records I've bought that haven't arrived yet.",
+  statusInTransitDescription:
+    "Records that are already mine but haven't arrived yet.",
   thisMonth: "This Month",
   last3Months: "Last 3 Months",
   last6Months: "Last 6 Months",

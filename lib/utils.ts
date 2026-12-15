@@ -160,7 +160,7 @@ export function groupByAcquisition<T extends Want | Instance>(
     (a, b) =>
       new Date(b.date_added).getTime() - new Date(a.date_added).getTime(),
   );
-  const onTheWay = sorted.filter((release) =>
+  const inTransit = sorted.filter((release) =>
     isInTransit(release, statusField),
   );
 
@@ -187,13 +187,13 @@ export function groupByAcquisition<T extends Want | Instance>(
 
   const sections = [...groups].map(([title, records]) => ({ title, records }));
 
-  if (onTheWay.length === 0) return sections;
+  if (inTransit.length === 0) return sections;
 
   return [
     {
-      title: t.onTheWay,
-      description: t.onTheWayDescription,
-      records: onTheWay,
+      title: t.statusInTransit,
+      description: t.statusInTransitDescription,
+      records: inTransit,
     },
     ...sections,
   ];
