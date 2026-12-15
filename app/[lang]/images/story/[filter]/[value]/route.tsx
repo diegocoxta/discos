@@ -20,13 +20,15 @@ export async function GET(
   if (!FILTERS.includes(filter)) notFound();
 
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
-  const filtered = await getFilteredList(
-    filter,
-    value,
-    getDictionary(locale),
-    INTL_LOCALES[locale],
-    revalidate,
-  );
+  const getList = (maxAge?: number) =>
+    getFilteredList(
+      filter,
+      value,
+      getDictionary(locale),
+      INTL_LOCALES[locale],
+      maxAge,
+    );
+  const filtered = (await getList(revalidate)) ?? (await getList());
   if (!filtered) return new Response(null, { status: 404 });
 
   return createListStory({
