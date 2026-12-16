@@ -37,6 +37,7 @@ const es: Dictionary = {
   welcome: "Bienvenida",
   welcomeClose: "Cerrar la bienvenida",
   about: "Sobre la colección",
+  changedIn: (period: string) => `Qué cambió en ${period}`,
   moreInfo: "Más información",
   hello: (name: string) => `Hola, soy ${name}.`,
 

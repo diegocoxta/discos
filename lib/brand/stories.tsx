@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 
-import { type About, type Chart, getSummary } from "@/lib/about";
+import { type About, type Chart, type Figure, getSummary } from "@/lib/about";
 import { type Dictionary, getDictionary } from "@/lib/i18n";
 import { INTL_LOCALES, type Locale } from "@/lib/i18n/config";
 import { getTicks } from "@/lib/utils";
@@ -624,11 +624,11 @@ function OverviewLabel(props: { children: React.ReactNode }) {
 }
 
 function OverviewGrowth(props: {
-  about: About;
+  points: About["growth"];
   width: number;
   height: number;
 }) {
-  const points = props.about.growth;
+  const { points } = props;
   const last = points.length - 1;
   const max = points[last].total || 1;
   const pad = 12;
@@ -658,6 +658,7 @@ function OverviewRanking(props: {
   title: string;
   items: { name: string; count: number }[];
   color?: string;
+  sign?: string;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", width: 420 }}>
@@ -696,25 +697,46 @@ function OverviewRanking(props: {
           >
             {item.name}
           </div>
-          <div style={{ display: "flex", fontWeight: 700 }}>{item.count}</div>
+          <div style={{ display: "flex", fontWeight: 700 }}>
+            {`${props.sign ?? ""}${item.count}`}
+          </div>
         </div>
       ))}
     </div>
   );
 }
 
+function Gain(props: { value?: number; size: number }) {
+  if (!props.value) return null;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        fontSize: props.size,
+        fontWeight: 700,
+        color: BRAND.salmon,
+      }}
+    >
+      {`+${props.value}`}
+    </div>
+  );
+}
+
 export function AboutStoryImage(props: {
-  about: About;
+  about: Pick<
+    About,
+    "growth" | "topStyles" | "topArtists" | "countries" | "countryRecords"
+  >;
+  figures: Figure[];
+  period?: string;
   locale: Locale;
   avatar?: string;
 }) {
   const t = getDictionary(props.locale);
   const { about } = props;
-  const [total, ...rows] = getSummary(about, t);
-  const figures = [
-    ...rows,
-    ...(about.value ? [{ label: t.value, value: about.value.median }] : []),
-  ];
+  const [total, ...figures] = props.figures;
+  const sign = props.period && "+";
   const mapWidth = 490;
   const mapHeight = 280;
   const names = regionNames(INTL_LOCALES[props.locale]);
@@ -734,7 +756,12 @@ export function AboutStoryImage(props: {
   );
 
   return (
-    <Story title={t.about} footer={t.appDescription} avatar={props.avatar}>
+    <Story
+      title={t.about}
+      note={props.period && t.changedIn(props.period)}
+      footer={t.appDescription}
+      avatar={props.avatar}
+    >
       <div style={{ display: "flex", flexDirection: "column", gap: 56 }}>
         <div
           style={{
@@ -744,24 +771,27 @@ export function AboutStoryImage(props: {
           }}
         >
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 170,
-                fontWeight: 700,
-                lineHeight: 1,
-                letterSpacing: "-0.04em",
-                color: BRAND.salmon,
-              }}
-            >
-              {total.value}
+            <div style={{ display: "flex", gap: 20 }}>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 170,
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  letterSpacing: "-0.04em",
+                  color: BRAND.salmon,
+                }}
+              >
+                {total.value}
+              </div>
+              <Gain value={total.gain} size={56} />
             </div>
             <div style={{ display: "flex", fontSize: 36, color: BRAND.text }}>
               {total.label}
             </div>
           </div>
           {about.growth.length > 1 && (
-            <OverviewGrowth about={about} width={400} height={180} />
+            <OverviewGrowth points={about.growth} width={400} height={180} />
           )}
         </div>
         <div
@@ -787,14 +817,18 @@ export function AboutStoryImage(props: {
               >
                 {figure.value}
               </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 26,
-                  color: BRAND.secondary,
-                }}
-              >
-                {figure.label}
+              <div style={{ display: "flex", gap: 10 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexShrink: figure.gain ? 0 : 1,
+                    fontSize: 26,
+                    color: BRAND.secondary,
+                  }}
+                >
+                  {figure.label}
+                </div>
+                <Gain value={figure.gain} size={26} />
               </div>
             </div>
           ))}
@@ -802,10 +836,18 @@ export function AboutStoryImage(props: {
         {(about.topStyles.length > 0 || about.topArtists.length > 0) && (
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             {about.topStyles.length > 0 && (
-              <OverviewRanking title={t.styles} items={about.topStyles} />
+              <OverviewRanking
+                title={t.styles}
+                items={about.topStyles}
+                sign={sign}
+              />
             )}
             {about.topArtists.length > 0 && (
-              <OverviewRanking title={t.artists} items={about.topArtists} />
+              <OverviewRanking
+                title={t.artists}
+                items={about.topArtists}
+                sign={sign}
+              />
             )}
           </div>
         )}
@@ -834,6 +876,7 @@ export function AboutStoryImage(props: {
                 count: folder.count,
               }))}
               color={BRAND.salmon}
+              sign={sign}
             />
           </div>
         )}

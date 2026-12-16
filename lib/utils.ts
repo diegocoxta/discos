@@ -121,6 +121,14 @@ export function getAcquisitionYear(release: Instance) {
   return Number.isNaN(year) ? undefined : String(year);
 }
 
+export function getAcquisitionMonth(release: Instance) {
+  const date = new Date(release.date_added);
+
+  return Number.isNaN(date.getTime())
+    ? undefined
+    : date.toISOString().slice(0, 7);
+}
+
 export function formatDate(
   date: string,
   locale: string,
@@ -396,10 +404,9 @@ export function getCollectionGrowth(releases: Instance[]) {
   const added = new Map<string, number>();
 
   for (const release of releases) {
-    const date = new Date(release.date_added);
-    if (Number.isNaN(date.getTime())) continue;
+    const month = getAcquisitionMonth(release);
+    if (!month) continue;
 
-    const month = date.toISOString().slice(0, 7);
     added.set(month, (added.get(month) ?? 0) + 1);
   }
 

@@ -1,7 +1,8 @@
-import { getAbout } from "@/lib/about";
+import { getAbout, getSummary } from "@/lib/about";
 import { loadAvatar } from "@/lib/brand/avatar";
 import { createCachedImage, loadFonts, STORY_SIZE } from "@/lib/brand/images";
 import { AboutStoryImage } from "@/lib/brand/stories";
+import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 
 export const revalidate = 86400;
@@ -15,14 +16,20 @@ export async function GET(
   props: { params: Promise<{ lang: string }> },
 ) {
   const { lang } = await props.params;
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const t = getDictionary(locale);
   const about = await getAbout(false);
   const [fonts, avatar] = await Promise.all([loadFonts(), loadAvatar()]);
 
   return createCachedImage(
     <AboutStoryImage
       about={about}
+      figures={[
+        ...getSummary(about, t),
+        ...(about.value ? [{ label: t.value, value: about.value.median }] : []),
+      ]}
       avatar={avatar}
-      locale={isLocale(lang) ? lang : DEFAULT_LOCALE}
+      locale={locale}
     />,
     {
       ...STORY_SIZE,
