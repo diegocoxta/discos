@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link, { useLinkStatus } from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   CalendarDays,
   CalendarPlus,
@@ -16,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
+import { SEARCH_PARAM } from "@/components/SearchBox";
 
 import { Folder } from "@/lib/types";
 import {
@@ -44,6 +47,7 @@ interface FiltersProps {
     status: SidebarItem[];
   };
   wishlistCount?: number;
+  wishlistArtists: { name: string; count: number }[];
 }
 
 type Item = {
@@ -53,6 +57,13 @@ type Item = {
   icon?: Icon;
   flag?: string;
 };
+
+interface GroupProps {
+  item: Omit<Item, "href"> & { href?: string };
+  items: Item[];
+  current?: string;
+  prefetch?: false;
+}
 
 export function FiltersButton() {
   const { t } = useI18n();
@@ -86,6 +97,98 @@ function Counter(props: { count?: number }) {
   return <span className={styles.counter}>{renderCounter(props.count)}</span>;
 }
 
+function ItemContent(props: { item: GroupProps["item"] }) {
+  const { item } = props;
+
+  return (
+    <>
+      {item.flag ? (
+        <span className={styles.flag} aria-hidden>
+          {item.flag}
+        </span>
+      ) : (
+        item.icon && <item.icon className={styles.icon} />
+      )}
+      <span className={styles.name}>{item.name}</span>
+      <Counter count={item.count} />
+    </>
+  );
+}
+
+function ItemLink(props: { item: Item; current?: string; prefetch?: false }) {
+  const active = props.current === props.item.href;
+
+  return (
+    <li>
+      <Link
+        href={props.item.href}
+        prefetch={props.prefetch}
+        className={`${styles.item} ${active ? styles.active : ""}`}
+        aria-current={active ? "page" : undefined}
+      >
+        <ItemContent item={props.item} />
+        <ChevronRight aria-hidden className={styles.trailing} />
+      </Link>
+    </li>
+  );
+}
+
+function Group(props: GroupProps) {
+  const { href } = props.item;
+  const active = href !== undefined && props.current === href;
+
+  return (
+    <li>
+      <details
+        className={styles.group}
+        open={active || props.items.some((item) => item.href === props.current)}
+      >
+        <summary className={`${styles.item} ${active ? styles.active : ""}`}>
+          <ChevronRight aria-hidden className={styles.disclosure} />
+          {href ? (
+            <Link
+              href={href}
+              className={styles.link}
+              aria-current={active ? "page" : undefined}
+              onClick={(event) => {
+                event.currentTarget.closest("details")!.open = true;
+              }}
+            >
+              <ItemContent item={props.item} />
+            </Link>
+          ) : (
+            <ItemContent item={props.item} />
+          )}
+          <ChevronRight aria-hidden className={styles.trailing} />
+        </summary>
+        <ul className={`${styles.list} ${styles.children}`}>
+          {props.items.map((item) => (
+            <ItemLink
+              key={item.href}
+              item={item}
+              current={props.current}
+              prefetch={props.prefetch}
+            />
+          ))}
+        </ul>
+      </details>
+    </li>
+  );
+}
+
+function SearchGroup(props: GroupProps) {
+  const query = useSearchParams().get(SEARCH_PARAM);
+  const searched = props.items.find((item) => item.name === query);
+  const isCurrent = props.current === props.item.href;
+
+  return (
+    <Group
+      {...props}
+      current={isCurrent && searched ? searched.href : props.current}
+    />
+  );
+}
+
 export default function Filters(props: FiltersProps) {
   const { t, intl } = useI18n();
   const all = props.folders?.find(
@@ -105,46 +208,30 @@ export default function Filters(props: FiltersProps) {
     icon: Clock,
   };
 
-  const lists: Item[] = [
-    {
-      href: "/wishlist",
-      name: t.wishlist,
-      count: props.wishlistCount,
-      icon: Gift,
-    },
-    ...getCustomFolders(props.folders).map((folder) => ({
-      href: `/folder/${folder.id}`,
-      name: getFolderName(folder.name, intl),
-      count: folder.count,
-      icon: FolderIcon,
-      flag: getFolderCountry(folder.name)?.flag,
+  const wishlistItem: Item = {
+    href: "/wishlist",
+    name: t.wishlist,
+    count: props.wishlistCount,
+    icon: Gift,
+  };
+
+  const wishlist: GroupProps = {
+    item: wishlistItem,
+    items: props.wishlistArtists.map((artist) => ({
+      ...artist,
+      href: `/wishlist?${new URLSearchParams({ [SEARCH_PARAM]: artist.name })}`,
     })),
-  ];
+    current: props.current,
+    prefetch: false,
+  };
 
-  function renderItem(item: Item) {
-    const active = props.current === item.href;
-
-    return (
-      <li key={item.href}>
-        <Link
-          href={item.href}
-          className={`${styles.item} ${active ? styles.active : ""}`}
-          aria-current={active ? "page" : undefined}
-        >
-          {item.flag ? (
-            <span className={styles.flag} aria-hidden>
-              {item.flag}
-            </span>
-          ) : (
-            item.icon && <item.icon className={styles.icon} />
-          )}
-          <span className={styles.name}>{item.name}</span>
-          <Counter count={item.count} />
-          <ChevronRight aria-hidden className={styles.trailing} />
-        </Link>
-      </li>
-    );
-  }
+  const folders: Item[] = getCustomFolders(props.folders).map((folder) => ({
+    href: `/folder/${folder.id}`,
+    name: getFolderName(folder.name, intl),
+    count: folder.count,
+    icon: FolderIcon,
+    flag: getFolderCountry(folder.name)?.flag,
+  }));
 
   const groups = [
     { title: t.artists, items: props.groups.artists, icon: MicVocal },
@@ -174,30 +261,36 @@ export default function Filters(props: FiltersProps) {
       title: t.collection,
       content: (
         <>
-          {renderItem(allRecords)}
-          {renderItem(recent)}
+          <ItemLink item={allRecords} current={props.current} />
+          <ItemLink item={recent} current={props.current} />
           {groups.map((group) => (
-            <li key={group.title}>
-              <details
-                className={styles.group}
-                open={group.items.some((item) => item.href === props.current)}
-              >
-                <summary className={styles.item}>
-                  <ChevronRight aria-hidden className={styles.disclosure} />
-                  <group.icon className={styles.icon} />
-                  <span className={styles.name}>{group.title}</span>
-                  <ChevronRight aria-hidden className={styles.trailing} />
-                </summary>
-                <ul className={`${styles.list} ${styles.children}`}>
-                  {group.items.map(renderItem)}
-                </ul>
-              </details>
-            </li>
+            <Group
+              key={group.title}
+              item={{ name: group.title, icon: group.icon }}
+              items={group.items}
+              current={props.current}
+            />
           ))}
         </>
       ),
     },
-    { title: t.lists, content: lists.map(renderItem) },
+    {
+      title: t.lists,
+      content: (
+        <>
+          {wishlist.items.length > 0 ? (
+            <Suspense fallback={<Group {...wishlist} />}>
+              <SearchGroup {...wishlist} />
+            </Suspense>
+          ) : (
+            <ItemLink item={wishlistItem} current={props.current} />
+          )}
+          {folders.map((folder) => (
+            <ItemLink key={folder.href} item={folder} current={props.current} />
+          ))}
+        </>
+      ),
+    },
   ];
 
   return (

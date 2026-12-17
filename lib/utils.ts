@@ -309,17 +309,28 @@ function countBy(values: string[]) {
 
 export type SidebarItem = { href: string; name: string; count: number };
 
-export function getSidebarGroups(releases: Instance[], statusField?: Field) {
-  const byName = (a: SidebarItem, b: SidebarItem) =>
-    collator.compare(sortKey(a.name), sortKey(b.name));
+function byName(a: { name: string }, b: { name: string }) {
+  return compareText(a.name, b.name);
+}
 
-  const artists = countBy(
-    releases.flatMap((release) =>
-      release.basic_information.artists.map((artist) => cleanName(artist.name)),
+function countArtists(records: (Want | Instance)[]) {
+  return countBy(
+    records.flatMap((record) =>
+      record.basic_information.artists.map((artist) => cleanName(artist.name)),
     ),
-  )
-    .map(({ name, count }) => ({ href: `/artist/${slug(name)}`, name, count }))
-    .toSorted(byName);
+  );
+}
+
+export function getArtists(records: (Want | Instance)[]) {
+  return countArtists(records).toSorted(byName);
+}
+
+export function getSidebarGroups(releases: Instance[], statusField?: Field) {
+  const artists = getArtists(releases).map(({ name, count }) => ({
+    href: `/artist/${slug(name)}`,
+    name,
+    count,
+  }));
 
   const styles = countBy(
     releases.flatMap((release) => release.basic_information.styles),
@@ -442,11 +453,7 @@ export function getTicks(max: number) {
 }
 
 export function getCollectionStats(releases: Instance[]) {
-  const artists = countBy(
-    releases.flatMap((release) =>
-      release.basic_information.artists.map((artist) => cleanName(artist.name)),
-    ),
-  );
+  const artists = countArtists(releases);
 
   const decadeCounts = countBy(
     releases
