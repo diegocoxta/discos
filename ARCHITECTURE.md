@@ -4,7 +4,7 @@ How the code is organized and why. [README.md](README.md) covers what the site d
 
 ## Overview
 
-A read-only site over one person's [Discogs](https://www.discogs.com) account. There is no database and no auth. It is a Next.js App Router app: every page is rendered on the server from Discogs data and revalidated every hour. The UI is in English, Portuguese and Spanish.
+A read-only site over one person's [Discogs](https://www.discogs.com) account. There is no database and no auth. It is a Next.js App Router app: every page is rendered on the server from Discogs data and revalidated every 30 minutes. The UI is in English, Portuguese and Spanish.
 
 ## Data layer
 
@@ -18,7 +18,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   - the recent story and `/random` catch it themselves: the first answers 503, the second goes home.
 - **Pagination.** `getAllPages` walks it.
 - **Caching.**
-  - Responses are cached for a day, and pages revalidate as often, so a change in Discogs usually shows within a day. The record page revalidates every hour, since it may have been saved without its tracklist. Every request to a stale page, a sidebar prefetch included, renders it again, so a shorter interval costs CPU on every visit.
+  - Responses are cached for 30 minutes, and pages revalidate as often, so a change in Discogs usually shows within an hour. Every request to a stale page, a sidebar prefetch included, renders it again, so a shorter interval costs CPU on every visit.
   - The stats stories and the avatar on every story read whatever the pages last cached, however old (`revalidate: false`). Each would otherwise refresh everything on its own.
   - Images are drawn once and kept until the next deploy or their `revalidate`: a year for a record's share image, a week for its story (it shows the status), a day for the site's share image and the other stories. The icons, splashes and the site's share image are drawn in the build, the rest on their first visit (`generateStaticParams` returns an empty array). They pass their own `revalidate` to the Discogs functions, since a fetch with a shorter one would shorten the image's too.
   - That shortening is used on purpose when something is missing: a record or a filter not in the cached list is looked up again, and a cover that fails is fetched again, both with an hour (`RETRY`), so the 404 or the image without its cover lasts only that. These routes return their 404 instead of calling `notFound()`, which Next would keep for as long as it can.

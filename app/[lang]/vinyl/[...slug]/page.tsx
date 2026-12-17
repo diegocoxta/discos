@@ -8,7 +8,7 @@ import { findRecord, getTracklist } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
 import { cleanName, isCollectionSlug } from "@/lib/utils";
 
-export const revalidate = 3600;
+export const revalidate = 1800;
 export const dynamicParams = true;
 
 export function generateStaticParams() {
