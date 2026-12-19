@@ -30,10 +30,10 @@ export const RETRY = 3600;
 
 let pausedUntil = 0;
 
-async function getResource<T>(
+async function getResponse(
   url: string,
   revalidate: Revalidate = REVALIDATE,
-): Promise<T | null> {
+): Promise<Response | null> {
   if (Date.now() < pausedUntil) {
     throw new Error(`[discogs] paused after a 429 — ${url}`);
   }
@@ -57,7 +57,16 @@ async function getResource<T>(
     );
   }
 
-  return (await request.json()) as T;
+  return request;
+}
+
+async function getResource<T>(
+  url: string,
+  revalidate?: Revalidate,
+): Promise<T | null> {
+  const response = await getResponse(url, revalidate);
+
+  return response ? ((await response.json()) as T) : null;
 }
 
 async function getAllPages<K extends string, I>(
@@ -68,26 +77,25 @@ async function getAllPages<K extends string, I>(
   type PageType = ApiResponse & Record<K, I[]>;
 
   const separator = url.includes("?") ? "&" : "?";
-  const getPage = (page: number) =>
-    getResource<PageType>(
-      `${url}${separator}per_page=${PER_PAGE}&page=${page}`,
-      revalidate,
-    );
+  const getPageUrl = (page: number) =>
+    `${url}${separator}per_page=${PER_PAGE}&page=${page}`;
 
-  const first = await getPage(1);
+  const response = await getResponse(getPageUrl(1), revalidate);
 
-  if (!first) {
+  if (!response) {
     return { pagination: EMPTY_PAGINATION, [key]: [] } as unknown as PageType;
   }
 
+  const first = (await response.json()) as PageType;
   const remaining = await Promise.all(
     Array.from({ length: first.pagination.pages - 1 }, (_, index) =>
-      getPage(index + 2),
+      getResource<PageType>(getPageUrl(index + 2), revalidate),
     ),
   );
 
   return {
     ...first,
+    date: response.headers.get("date"),
     [key]: [first, ...remaining].flatMap((page) => page?.[key] ?? []),
   };
 }

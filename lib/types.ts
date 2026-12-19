@@ -1,5 +1,6 @@
 export interface ApiResponse {
   pagination: Pagination;
+  date?: string | null;
 }
 
 export interface Pagination {
