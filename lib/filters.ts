@@ -123,5 +123,6 @@ export async function getFilteredList(
         ? getStatusLabel(status, t)
         : getFilterName(list[0], filter, value, t),
     subtitle: t.records(list.length),
+    date: collection.date,
   };
 }

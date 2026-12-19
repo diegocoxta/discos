@@ -31,12 +31,13 @@ async function getRecent() {
   return {
     list: sortByAcquisition(collection.releases, acquisitionFieldId),
     customFields: customFields.fields,
+    date: collection.date,
     builtAt: Date.now(),
   };
 }
 
 export default async function RecentPage() {
-  const [{ list, customFields, builtAt }, { t }] = await Promise.all([
+  const [{ list, customFields, date, builtAt }, { t }] = await Promise.all([
     getRecent(),
     getI18n(),
   ]);
@@ -49,6 +50,7 @@ export default async function RecentPage() {
           customFields={customFields}
           title={t.recent}
           subtitle={t.records(list.length)}
+          updatedAt={date}
           story="/images/story/recent"
           groupedAt={builtAt}
         />

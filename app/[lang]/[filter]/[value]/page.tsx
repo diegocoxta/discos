@@ -64,6 +64,7 @@ export default async function FilterPage(props: FilterPageProps) {
       customFields={filtered.customFields}
       title={filtered.title}
       subtitle={filtered.subtitle}
+      updatedAt={filtered.date}
       story={`/images/story/${filter}/${value}`}
     />
   );

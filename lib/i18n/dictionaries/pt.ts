@@ -124,6 +124,7 @@ const pt: Dictionary = {
   madeBy: (name: string) => `Feito por ${name}.`,
   dataFrom: "Os dados vêm da",
   account: "minha conta no Discogs",
+  updated: (time: string) => `atualizado ${time}`,
   source: "Código-fonte no GitHub",
 
   unavailableTitle: "O Discogs não está respondendo",

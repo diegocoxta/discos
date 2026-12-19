@@ -16,10 +16,16 @@ export default async function FolderLayoutPage({
 }>) {
   const { slug } = await params;
   const isCollection = isCollectionSlug(slug);
-  const [count, { t }] = await Promise.all([
+  const [{ count, date }, { t }] = await Promise.all([
     isCollection
-      ? getCollection("0").then((collection) => collection.releases.length)
-      : getWishlist().then((wishlist) => wishlist.wants.length),
+      ? getCollection("0").then((collection) => ({
+          count: collection.releases.length,
+          date: collection.date,
+        }))
+      : getWishlist().then((wishlist) => ({
+          count: wishlist.wants.length,
+          date: wishlist.date,
+        })),
     getI18n(),
   ]);
   const title = isCollection ? t.collection : t.wishlist;
@@ -27,7 +33,12 @@ export default async function FolderLayoutPage({
   return (
     <Container>
       <Library current={isCollection ? "/" : "/wishlist"}>
-        <PageHeader as="p" title={title} subtitle={t.records(count)}>
+        <PageHeader
+          as="p"
+          title={title}
+          subtitle={t.records(count)}
+          updatedAt={date}
+        >
           <SearchBox
             placeholder={t.searchIn(title)}
             pathname={isCollection ? "/" : "/wishlist"}

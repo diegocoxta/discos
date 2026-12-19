@@ -25,6 +25,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   - `createCachedImage` in [`lib/brand/images.tsx`](lib/brand/images.tsx) drops the `max-age=0` that `ImageResponse` sets, which would stop Vercel from keeping an image drawn after the build.
   - The recent story reads its query, so it can't be kept that way. The CDN holds it for a day, and for another week serves the old one while it draws the new.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
+  - The fetch cache keeps the response headers, so a list's `date` (its first page's `Date` header) is when Discogs last answered, however old the page. `PageHeader` shows it beside the count as "updated 5 minutes ago", worked out in the browser.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
 - **Profile.** The user comes from `DISCOGS_USERNAME`. The name, avatar and bio shown across the site come from the Discogs profile (`getProfile`), never from code. The bio is the whole text of the welcome banner and the `/about` header, so it changes without a deploy.

@@ -39,6 +39,7 @@ interface VinylListProps {
   customFields?: Field[];
   title: string;
   subtitle?: string;
+  updatedAt?: string | null;
   story?: string;
   groupedAt?: number;
   banner?: React.ReactNode;
@@ -136,6 +137,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
       <PageHeader
         title={props.title}
         subtitle={props.subtitle}
+        updatedAt={props.updatedAt}
         share={
           props.story && (
             <ShareLink

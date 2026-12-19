@@ -30,6 +30,7 @@ export default async function WishlistPage() {
           list={list}
           title={t.wishlist}
           subtitle={t.records(list.length)}
+          updatedAt={wishlist.date}
           story="/images/story/wishlist"
         />
       </Library>
