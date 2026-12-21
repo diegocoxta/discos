@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import VinylDetails from "@/components/VinylDetails";
+import RecordPage from "@/components/RecordPage";
 
 import { APP_NAME } from "@/lib/brand/app";
-import { findRecord, getTracklist } from "@/lib/discogs";
+import { findRecord, getCollection, getWishlist } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
-import { cleanName, isCollectionSlug } from "@/lib/utils";
+import { LOCALES } from "@/lib/i18n/config";
+import { cleanName, createVinylLink, isCollectionSlug } from "@/lib/utils";
 
-export const revalidate = 1800;
-export const dynamicParams = true;
+export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  const [collection, wishlist] = await Promise.all([
+    getCollection("0"),
+    getWishlist(),
+  ]);
+  const slugs = [...collection.releases, ...wishlist.wants].map((record) =>
+    createVinylLink(record).split("/").slice(2),
+  );
+
+  return LOCALES.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
 }
 
 interface VinylPageProps {
@@ -30,7 +38,7 @@ export async function generateMetadata(
   props: VinylPageProps,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const [found, { locale, t, intl }] = await Promise.all([
+  const [found, { t, intl }] = await Promise.all([
     findRecord(...getIds(slug)),
     getI18n(),
   ]);
@@ -48,35 +56,17 @@ export async function generateMetadata(
       type: "website",
       locale: intl.replace("-", "_"),
       description: t.appDescription,
-      images: [
-        {
-          url: `/${locale}/images/share/vinyl/${slug.map(encodeURIComponent).join("/")}`,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
     },
   };
 }
 
 export default async function VinylPage(props: VinylPageProps) {
   const { slug } = await props.params;
-  const ids = getIds(slug);
-  const found = await findRecord(...ids);
+  const found = await findRecord(...getIds(slug));
 
   if (!found) {
     notFound();
   }
 
-  const tracklist = await getTracklist(...ids).catch(() => null);
-
-  return (
-    <VinylDetails
-      record={found.record}
-      customFields={found.customFields}
-      tracklist={tracklist}
-      as="h1"
-    />
-  );
+  return <RecordPage record={found.record} customFields={found.customFields} />;
 }

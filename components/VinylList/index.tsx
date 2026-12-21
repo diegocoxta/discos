@@ -18,6 +18,7 @@ import {
   isInTransit,
   sortRecords,
 } from "@/lib/utils";
+import { pickRandom } from "@/lib/random";
 import { Field, Instance, Want } from "@/lib/types";
 
 import RecordCard, { RecordCardSkeleton } from "./components/RecordCard";
@@ -46,10 +47,6 @@ interface VinylListProps {
 }
 
 const GRID_GAP = 20;
-
-function pickRandom<T>(items: T[]) {
-  return items[Math.floor(Math.random() * items.length)];
-}
 
 function VinylListContent(props: VinylListProps & ListQuery) {
   const { t } = useI18n();

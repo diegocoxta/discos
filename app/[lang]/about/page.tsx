@@ -12,8 +12,6 @@ import { getAbout } from "@/lib/about";
 import { getProfile } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
 
-export const revalidate = 1800;
-
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
 
@@ -24,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [about, profile, { locale, t }] = await Promise.all([
+  const [about, profile, { t }] = await Promise.all([
     getAbout(),
     getProfile(),
     getI18n(),
@@ -37,7 +35,7 @@ export default async function AboutPage() {
           title={t.about}
           share={
             <ShareLink
-              href={`/${locale}/images/story/about`}
+              href="/images/story/about"
               title={t.share}
               label={`${t.share}: ${t.about}`}
             />

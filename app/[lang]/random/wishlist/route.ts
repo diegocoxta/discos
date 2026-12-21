@@ -1,19 +1,11 @@
 import { redirect } from "next/navigation";
 
-import { getWishlist } from "@/lib/discogs";
-import { createVinylLink } from "@/lib/utils";
+import { getRandomList, pickRandom } from "@/lib/random";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const wants = await getWishlist().then(
-    (wishlist) => wishlist.wants,
-    () => [],
-  );
+export async function GET(request: Request) {
+  const list = await getRandomList(request);
 
-  if (wants.length === 0) {
-    redirect("/wishlist");
-  }
-
-  redirect(createVinylLink(wants[Math.floor(Math.random() * wants.length)]));
+  redirect(list?.wishlist.length ? pickRandom(list.wishlist) : "/wishlist");
 }

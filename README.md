@@ -18,17 +18,17 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Grid or list view**, remembered in the browser like the light/dark theme (which follows the system until you pick one).
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
-- **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the 9 newest records; `?limit=N` (up to 9) shows the N newest. A single record shows its folder and public custom fields; 2 or 3 show as rows with the details beside each record, 4 in a 2×2 grid and from 5 in 3 columns, all with the vinyl out and each with its title, artist, year, styles and date. `?skip=N` skips the N newest, to feature older ones.
+- **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the 9 newest records; `/images/story/recent/N` (1 to 9) shows the N newest. A single record shows its country and custom fields; 2 or 3 show as rows with the details beside each record, 4 in a 2×2 grid and from 5 in 3 columns, all with the vinyl out and each with its title, artist, year, styles and date.
 - **Record details** in a panel inside the list (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
-- **Random record** at `/random` (optionally `/random?folder=ID`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
+- **Random record** at `/random` (optionally `/random?country=ar`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
 - **About page** (`/about`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
 - **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed until the next deploy.
-- **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon and launch screen.
-- **Sharing:** each record has a share button that opens its Instagram story image. Every list (the collection, Recently Added, the wishlist, each folder, artist, style and year) and each chart in About has a share button beside its title that opens its story image. Links shared elsewhere show a preview image of the site (your newest covers) or of the record (its cover, with the vinyl in the record's `Color`), in the visitor's language.
+- **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon.
+- **Sharing:** the collection, Recently Added, the wishlist and About (and each of its charts) have a share button beside their title that opens an Instagram story image. Links shared elsewhere show a preview image of the site (your newest covers), in the visitor's language.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
-The interface is in English, Portuguese and Spanish. The language comes from the browser (English when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.
+The interface is in Portuguese, English and Spanish. The language comes from the browser (Portuguese when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.
 
 ## Getting started
 
@@ -48,7 +48,7 @@ Fill in `.env`:
 | `DISCOGS_USERNAME` | yes      | The Discogs user whose collection and wishlist are shown. Must be public.                                             |
 | `DISCOGS_TOKEN`    | yes      | A personal access token, generated at [discogs.com/settings/developers](https://www.discogs.com/settings/developers). |
 | `SITE_URL`         | no       | Public URL of the site, used for absolute links in share previews and shown on the share images.                      |
-| `APP_NAME`         | no       | Name of the site in titles, share images, the launch screen and the installed app. Defaults to `discos.`.             |
+| `APP_NAME`         | no       | Name of the site in titles, share images and the installed app. Defaults to `discos.`.                                |
 | `DISCOGS_API_URL`  | no       | Another address for the Discogs API, to test against a local mock without spending the rate limit.                    |
 
 Then start the dev server:

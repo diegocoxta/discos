@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { getCollection, getCustomFields, getProfile } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
-import { isLocale, LOCALES } from "@/lib/i18n/config";
+import { isLocale, DEFAULT_LOCALE } from "@/lib/i18n/config";
 import {
   createCachedImage,
   loadFonts,
@@ -14,8 +14,10 @@ import { sortByAcquisition } from "@/lib/utils";
 
 export const revalidate = 86400;
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return LOCALES.map((lang) => ({ lang }));
+  return [DEFAULT_LOCALE].map((lang) => ({ lang }));
 }
 
 export async function GET(

@@ -25,7 +25,7 @@ const EMPTY_PAGINATION: Pagination = {
 
 export type Revalidate = number | false;
 
-const REVALIDATE = 1800;
+const REVALIDATE = false;
 export const RETRY = 3600;
 
 let pausedUntil = 0;
@@ -41,6 +41,7 @@ async function getResponse(
   const request = await fetch(`${API_URL}/${url}`, {
     headers: {
       Authorization: `Discogs token=${process.env.DISCOGS_TOKEN}`,
+      "X-Build": process.env.BUILD_ID ?? "",
     },
     next: { revalidate },
   });

@@ -2,13 +2,13 @@ import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
 import { ICON_SIZES, iconDataUri } from "@/lib/brand/icon";
-import { LOCALES } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return LOCALES.flatMap((lang) =>
+  return [DEFAULT_LOCALE].flatMap((lang) =>
     ICON_SIZES.map((size) => ({ lang, size: String(size) })),
   );
 }

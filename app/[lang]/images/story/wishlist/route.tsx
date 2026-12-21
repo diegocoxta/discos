@@ -3,10 +3,12 @@ import { getWishlist } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 
-export const revalidate = 86400;
+export const revalidate = false;
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [];
+  return [DEFAULT_LOCALE].map((lang) => ({ lang }));
 }
 
 export async function GET(

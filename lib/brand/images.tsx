@@ -6,12 +6,7 @@ import { ImageResponse } from "next/og";
 
 import { RETRY, type Revalidate } from "@/lib/discogs";
 
-import {
-  BRAND,
-  getRecordPalette,
-  type RecordPalette,
-  recordDataUri,
-} from "./icon";
+import { BRAND, recordDataUri } from "./icon";
 import { APP_NAME, SITE_HOST } from "./app";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
@@ -282,13 +277,9 @@ function Sleeve(props: {
   );
 }
 
-function RecordTitle(props: {
-  record: RecordImageProps;
-  size: number;
-  palette?: RecordPalette;
-}) {
+function RecordTitle(props: { record: RecordImageProps; size: number }) {
   const { record, size } = props;
-  const secondary = props.palette?.secondary ?? BRAND.secondary;
+  const secondary = BRAND.secondary;
   const title = Math.round(record.title.length > 40 ? size * 0.82 : size);
 
   return (
@@ -317,7 +308,7 @@ function RecordTitle(props: {
         style={{
           display: "flex",
           fontSize: Math.round(size * 0.64),
-          color: props.palette?.accent ?? BRAND.salmon,
+          color: BRAND.salmon,
         }}
       >
         {record.artist}
@@ -400,7 +391,6 @@ export function ImageFooter(props: {
   text: string;
   size: number;
   avatar?: string;
-  palette?: RecordPalette;
 }) {
   const small = Math.round(props.size * 0.6);
   const gap = Math.round(props.size * 0.25);
@@ -412,7 +402,7 @@ export function ImageFooter(props: {
       <div
         style={{
           height: 2,
-          background: props.palette?.line ?? BRAND.line,
+          background: BRAND.line,
         }}
       />
       <div
@@ -432,53 +422,19 @@ export function ImageFooter(props: {
           />
         )}
         <div style={{ display: "flex", flexDirection: "column", gap }}>
-          <Wordmark size={props.size} accent={props.palette?.accent} />
+          <Wordmark size={props.size} />
           <div
             style={{
               display: "flex",
               fontSize: small,
-              color: props.palette?.secondary ?? BRAND.secondary,
+              color: BRAND.secondary,
             }}
           >
             {props.text}
           </div>
-          <Host size={small} color={props.palette?.accent} />
+          <Host size={small} />
         </div>
       </div>
-    </div>
-  );
-}
-
-export function RecordStoryImage(
-  props: RecordImageProps & { avatar?: string },
-) {
-  const palette = getRecordPalette(props.color);
-
-  return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        overflow: "hidden",
-        background: palette?.background ?? BRAND.background,
-        padding: "250px 100px",
-      }}
-    >
-      <StoryRecord
-        record={props}
-        cover={props.title.length > 40 ? 440 : 520}
-        size={64}
-        palette={palette}
-      />
-      <ImageFooter
-        text={props.footer}
-        size={40}
-        avatar={props.avatar}
-        palette={palette}
-      />
     </div>
   );
 }
@@ -577,20 +533,11 @@ function StoryRecord(props: {
   record: RecordImageProps;
   cover: number;
   size: number;
-  palette?: RecordPalette;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-      <Sleeve
-        record={props.record}
-        cover={props.cover}
-        background={props.palette?.background}
-      />
-      <RecordTitle
-        record={props.record}
-        size={props.size}
-        palette={props.palette}
-      />
+      <Sleeve record={props.record} cover={props.cover} />
+      <RecordTitle record={props.record} size={props.size} />
     </div>
   );
 }
@@ -679,76 +626,6 @@ export function RecentStoryImage(props: {
         text={props.records[0].footer}
         size={40}
         avatar={props.avatar}
-      />
-    </div>
-  );
-}
-
-export function RecordShareImage(props: RecordImageProps) {
-  const palette = getRecordPalette(props.color);
-
-  return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        overflow: "hidden",
-        background: palette?.background ?? BRAND.background,
-        padding: "0 70px",
-      }}
-    >
-      <Sleeve record={props} cover={420} background={palette?.background} />
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: 420,
-          height: 470,
-          marginLeft: 2,
-        }}
-      >
-        <RecordTitle record={props} size={56} palette={palette} />
-        <ImageFooter text={props.footer} size={40} palette={palette} />
-      </div>
-    </div>
-  );
-}
-
-export function SplashImage(props: { width: number; height: number }) {
-  const { width, height } = props;
-  const unit = Math.min(width, height);
-  const record = Math.round(Math.min(unit * 1.3, (height * 0.32) / 0.38));
-  const title = Math.round(unit * 0.16);
-  const recordTop = height - record * 0.38;
-
-  return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        position: "relative",
-        overflow: "hidden",
-        background: BRAND.background,
-        paddingTop: Math.round((recordTop - title) / 2),
-      }}
-    >
-      <Wordmark size={title} />
-      <img
-        src={recordDataUri(record, BRAND.wine)}
-        width={record}
-        height={record}
-        alt=""
-        style={{
-          position: "absolute",
-          left: (width - record) / 2,
-          top: recordTop,
-        }}
       />
     </div>
   );

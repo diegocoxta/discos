@@ -5,7 +5,6 @@ import { I18nProvider } from "@/components/I18n";
 
 import { ICON_SIZES } from "@/lib/brand/icon";
 import { APP_NAME } from "@/lib/brand/app";
-import { SPLASH_SCREENS } from "@/lib/brand/splash";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -16,7 +15,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale, t, intl } = await getI18n();
+  const { t, intl } = await getI18n();
   const title = APP_NAME;
   const description = t.appDescription;
 
@@ -45,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: intl.replace("-", "_"),
       images: [
         {
-          url: `/${locale}/images/opengraph-image`,
+          url: "/images/opengraph-image",
           width: 1200,
           height: 630,
           alt: APP_NAME,
@@ -59,10 +58,6 @@ export async function generateMetadata(): Promise<Metadata> {
       capable: true,
       title: APP_NAME,
       statusBarStyle: "black-translucent",
-      startupImage: SPLASH_SCREENS.map(({ size, media }) => ({
-        url: `/images/splash/${size}`,
-        media,
-      })),
     },
   };
 }
