@@ -73,7 +73,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
 - **[`not-found.tsx`](app/[lang]/not-found.tsx):** the translated 404 inside the app shell. It serves `notFound()`, and any URL no route matches through the catch-all [`[...missing]/`](app/[lang]/[...missing]/page.tsx).
 - **[`random/`](app/[lang]/random/route.ts) and [`random/wishlist/`](app/[lang]/random/wishlist/route.ts):** dynamic redirects to a random record (`/random?country=ar` limits it to a country).
   - They are meant to be printed as QR codes, so they stay uncached and out of `robots.txt`.
-  - They make no Discogs request: they pick from [`random/list`](app/[lang]/random/list/route.ts), a JSON of record URLs (the collection, by country, and the wishlist) built with the site and fetched from their own origin (`lib/random.ts`).
+  - They make no Discogs request: they pick from [`random/list`](app/[lang]/random/list/route.ts), a JSON of record URLs (the collection, by country, and the wishlist) built with the site in the default locale only and fetched from their own origin (`lib/random.ts`).
   - The shuffle button inside the site doesn't use them. It picks from the list on screen, filter and search included.
   - Both skip the collection records that are still in transit (`isInTransit` in `lib/utils.ts`).
   - The old `/wishlist/random` redirects to the new one in `next.config.ts`.

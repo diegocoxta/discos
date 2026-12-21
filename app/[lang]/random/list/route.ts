@@ -1,5 +1,5 @@
 import { getCollection, getCustomFields, getWishlist } from "@/lib/discogs";
-import { LOCALES } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 import {
   createVinylLink,
   getCountry,
@@ -10,8 +10,10 @@ import {
 
 export const revalidate = false;
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return LOCALES.map((lang) => ({ lang }));
+  return [{ lang: DEFAULT_LOCALE }];
 }
 
 export async function GET() {
