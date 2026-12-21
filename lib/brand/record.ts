@@ -1,25 +1,18 @@
-import {
-  findRecord,
-  getFolders,
-  type RecordData,
-  RETRY,
-  type Revalidate,
-} from "@/lib/discogs";
+import type { RecordData } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
 import { INTL_LOCALES, type Locale } from "@/lib/i18n/config";
-import type { Folder } from "@/lib/types";
 import {
   cleanName,
   formatAddedDate,
   getAddedDate,
-  getFieldLabel,
-  getFieldValue,
-  getFolderTitle,
-  isCollectionSlug,
+  getCountry,
+  getCountryField,
+  getCountryName,
+  getVisibleFields,
   mergeNoteData,
 } from "@/lib/utils";
 
-import { loadFonts, loadImage, type RecordImageProps } from "./images";
+import { loadImage, type RecordImageProps } from "./images";
 
 export async function getRecordImageProps(
   data: RecordData,
@@ -30,7 +23,7 @@ export async function getRecordImageProps(
   const color =
     "instance_id" in item
       ? mergeNoteData(item.notes, data.customFields)?.find(
-          (note) => note.name === "Color",
+          (note) => note.name === "Media Color",
         )?.value
       : undefined;
 
@@ -46,14 +39,11 @@ export async function getRecordImageProps(
   };
 }
 
-const HIDDEN_FIELDS = ["Story", "Streaming", "Acquisition Date"];
-const UNFILED_FOLDERS = [0, 1];
-
 export function getStoryProps(
   props: RecordImageProps,
   data: RecordData,
   locale: Locale,
-  folders?: Folder[],
+  detailed?: boolean,
   month?: "long" | "short",
 ): RecordImageProps {
   const item = data.record;
@@ -69,55 +59,16 @@ export function getStoryProps(
     month,
   );
 
-  if (!folders) return { ...props, date };
+  if (!detailed) return { ...props, date };
 
-  const folder = UNFILED_FOLDERS.includes(item.folder_id)
-    ? undefined
-    : folders.find((folder) => folder.id === item.folder_id);
+  const country = getCountry(item, getCountryField(data.customFields));
 
   return {
     ...props,
-    meta: [props.meta, folder && getFolderTitle(folder.name, t, intl)]
+    meta: [props.meta, country && getCountryName(country, intl)]
       .filter(Boolean)
       .join(" · "),
     date,
-    fields: notes
-      .filter(
-        (field) =>
-          field.public && field.value && !HIDDEN_FIELDS.includes(field.name!),
-      )
-      .sort((a, b) => a.position! - b.position!)
-      .map((field) => ({
-        label: getFieldLabel(field.name!, t),
-        value: getFieldValue(field, t, intl),
-      })),
-  };
-}
-
-export async function getRecordImage(
-  slug: string[],
-  locale: Locale,
-  revalidate: Revalidate,
-  story = false,
-) {
-  const id = slug[0];
-  const isCollection = isCollectionSlug(slug);
-  const instanceid = isCollection ? slug[1] : undefined;
-  const found =
-    (await findRecord(id, instanceid, revalidate)) ??
-    (await findRecord(id, instanceid, RETRY));
-  if (!found) return null;
-
-  const [fonts, props, folders] = await Promise.all([
-    loadFonts(),
-    getRecordImageProps(found, locale),
-    story && isCollection ? getFolders(revalidate) : undefined,
-  ]);
-
-  return {
-    props: story
-      ? getStoryProps(props, found, locale, folders?.folders ?? [])
-      : props,
-    fonts,
+    fields: getVisibleFields(notes, t, intl),
   };
 }

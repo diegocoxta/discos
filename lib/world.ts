@@ -4,8 +4,8 @@ import type { Feature, MultiPolygon, Polygon } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import countries from "world-atlas/countries-110m.json";
 
-import { Folder } from "@/lib/types";
-import { getCustomFolders, getFolderCountry } from "@/lib/utils";
+import { Field, Instance } from "@/lib/types";
+import { getCountry, getCountryField, getCountryFlag } from "@/lib/utils";
 
 const NATURAL_EARTH_CODES: Record<string, string> = {
   "Antigua and Barb.": "AG",
@@ -86,20 +86,26 @@ const WORLD = (
 export type Country = {
   code: string;
   flag: string;
-  folder: Folder;
+  count: number;
   country: CountryFeature;
 };
 
-export function getCountries(folders: Folder[]): Country[] {
-  const byCode = new Map<string, { flag: string; folder: Folder }>();
-  for (const folder of getCustomFolders(folders)) {
-    const country = getFolderCountry(folder.name);
-    if (country) byCode.set(country.code, { flag: country.flag, folder });
+export function getCountries(
+  releases: Instance[],
+  customFields: Field[],
+): Country[] {
+  const countryField = getCountryField(customFields);
+  const counts = new Map<string, number>();
+  for (const release of releases) {
+    const code = getCountry(release, countryField);
+    if (code) counts.set(code, (counts.get(code) ?? 0) + 1);
   }
 
   return WORLD.flatMap(({ country, code }) => {
-    const match = code ? byCode.get(code) : undefined;
-    return code && match ? [{ code, ...match, country }] : [];
+    const count = code ? counts.get(code) : undefined;
+    return code && count
+      ? [{ code, flag: getCountryFlag(code), count, country }]
+      : [];
   });
 }
 
@@ -112,7 +118,7 @@ export function drawWorld(places: Country[], width: number, height: number) {
     { type: "Sphere" },
   );
   const path = geoPath(projection).digits(1);
-  const max = Math.max(1, ...places.map((place) => place.folder.count));
+  const max = Math.max(1, ...places.map((place) => place.count));
 
   return {
     land: WORLD.map(({ country }) => path(country) ?? ""),
@@ -124,10 +130,10 @@ export function drawWorld(places: Country[], width: number, height: number) {
         d: path(place.country) ?? "",
         x,
         y,
-        ratio: Math.sqrt(place.folder.count / max),
+        ratio: Math.sqrt(place.count / max),
       };
     }),
     max,
-    ranking: places.toSorted((a, b) => b.folder.count - a.folder.count),
+    ranking: places.toSorted((a, b) => b.count - a.count),
   };
 }

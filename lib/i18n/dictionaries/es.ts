@@ -1,5 +1,12 @@
 import type { Dictionary } from "./en";
 
+const COUNTRY_PREPOSITIONS = {
+  del: "BQ EH GB IO UK",
+  "de la": "AC AQ BV CD CF CP CX DO EU EZ IM NF VA ZR",
+  "de los": "AE NL PS TF",
+  "de las": "AX BS CC CK FK FO GS HM KY MH MP PN SB TC UM UN VG VI",
+};
+
 const es: Dictionary = {
   appDescription: "Mi pequeña colección de vinilos",
   records: (count: number) => `${count} ${count === 1 ? "disco" : "discos"}`,
@@ -47,6 +54,12 @@ const es: Dictionary = {
     "Números y curiosidades de mi colección de discos: artistas, estilos, décadas y países.",
   inCollection: "En la colección",
   uncategorized: "Sin categoría",
+  countryArtists: (code: string, country: string) => {
+    const preposition = Object.entries(COUNTRY_PREPOSITIONS).find(([, codes]) =>
+      codes.split(" ").includes(code),
+    )?.[0];
+    return `Artistas ${preposition ?? "de"} ${country}`;
+  },
   acquiredIn: (year: string) => `Adquiridos en ${year}`,
   releasedIn: (year: string) => `Lanzados en ${year}`,
 
@@ -87,10 +100,9 @@ const es: Dictionary = {
   tracks: "Canciones",
   side: (side: string) => `Lado ${side}`,
   tracksFailed: "No se pudieron cargar las canciones.",
-  color: "Color",
-  acquisitionLocation: "Lugar de adquisición",
   sleeveCondition: "Estado de la funda",
   mediaCondition: "Estado del disco",
+  notes: "Notas",
 
   follow: "Sígueme en Discogs",
   summary: "Resumen",

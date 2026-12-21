@@ -1,3 +1,6 @@
+const COUNTRIES_WITH_THE =
+  "AE AX BQ BS CC CF CK DO EU EZ FK FO GB GM GS HM IC IO KM KY MH MP MV NL PH PN PS SB SC TC TF UK UM UN US VG VI";
+
 const en = {
   appDescription: "My little vinyl collection",
   records: (count: number) => `${count} ${count === 1 ? "record" : "records"}`,
@@ -45,6 +48,8 @@ const en = {
     "Numbers and trivia from my record collection: artists, styles, decades and countries.",
   inCollection: "In the collection",
   uncategorized: "Uncategorized",
+  countryArtists: (code: string, country: string) =>
+    `Artists from ${COUNTRIES_WITH_THE.split(" ").includes(code) ? "the " : ""}${country}`,
   acquiredIn: (year: string) => `Acquired in ${year}`,
   releasedIn: (year: string) => `Released in ${year}`,
 
@@ -85,10 +90,9 @@ const en = {
   tracks: "Tracks",
   side: (side: string) => `Side ${side}`,
   tracksFailed: "The tracklist couldn't be loaded.",
-  color: "Color",
-  acquisitionLocation: "Acquired at",
   sleeveCondition: "Sleeve condition",
   mediaCondition: "Media condition",
+  notes: "Notes",
 
   follow: "Follow me on Discogs",
   summary: "Summary",

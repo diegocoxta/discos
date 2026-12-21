@@ -1,5 +1,12 @@
 import type { Dictionary } from "./en";
 
+const COUNTRY_PREPOSITIONS = {
+  do: "AF AZ BH BI BJ BN BR BT CA CD CL DJ DY EC EG EH GA GB HT IO IQ IR JP KE KG KH KW KZ LA LB LI LK LS MA ML MW MX NE NP PA PE PK PY QA RH SD SN SR SS TD TG TJ TM UK UY UZ VD VN XK YD YE ZR ZW",
+  da: "AC AL AM AQ AR AS AT AU BA BE BG BO BV BY CF CG CH CI CN CO CP CR CS CX CZ DD DE DK DM DO DZ EE ER ES ET EU EZ FI FM FR FX GE GF GL GM GN GQ GR GT GW GY HR HU ID IE IM IN IS IT JM JO KP KR LR LT LV LY MD MK MN MQ MR MY NA NC NF NG NI NO NZ PF PL QO RE RO RS RU SA SE SI SK SO SU SY TH TN TR TZ UA VA VE YU ZA ZM ZZ",
+  dos: "AE BQ CM NL PS TF US",
+  das: "AX BM BS CC CK FK FO GS HM IC KM KY MH MP MV PH PN SB TC UM UN VG VI",
+};
+
 const pt: Dictionary = {
   appDescription: "Minha pequena coleção de vinis",
   records: (count: number) => `${count} ${count === 1 ? "disco" : "discos"}`,
@@ -47,6 +54,12 @@ const pt: Dictionary = {
     "Números e curiosidades da minha coleção de discos: artistas, estilos, décadas e países.",
   inCollection: "Na coleção",
   uncategorized: "Sem categoria",
+  countryArtists: (code: string, country: string) => {
+    const preposition = Object.entries(COUNTRY_PREPOSITIONS).find(([, codes]) =>
+      codes.split(" ").includes(code),
+    )?.[0];
+    return `Artistas ${preposition ?? "de"} ${country}`;
+  },
   acquiredIn: (year: string) => `Adquiridos em ${year}`,
   releasedIn: (year: string) => `Lançados em ${year}`,
 
@@ -87,10 +100,9 @@ const pt: Dictionary = {
   tracks: "Faixas",
   side: (side: string) => `Lado ${side}`,
   tracksFailed: "Não foi possível carregar as faixas.",
-  color: "Cor",
-  acquisitionLocation: "Local de aquisição",
   sleeveCondition: "Condição da capa",
   mediaCondition: "Condição da mídia",
+  notes: "Notas",
 
   follow: "Me siga no Discogs",
   summary: "Resumo",

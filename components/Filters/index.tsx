@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import {
   CalendarDays,
   CalendarPlus,
-  ChevronRight,
   Clock,
   Disc3,
   Folder as FolderIcon,
@@ -22,9 +21,9 @@ import { SEARCH_PARAM } from "@/components/SearchBox";
 
 import { Folder } from "@/lib/types";
 import {
+  getCountryFlag,
+  getCountryTitle,
   getCustomFolders,
-  getFolderCountry,
-  getFolderName,
   getStatusLabel,
   SidebarItem,
 } from "@/lib/utils";
@@ -45,6 +44,7 @@ interface FiltersProps {
     released: SidebarItem[];
     years: SidebarItem[];
     status: SidebarItem[];
+    countries: SidebarItem[];
   };
   wishlistCount?: number;
   wishlistArtists: { name: string; count: number }[];
@@ -78,6 +78,10 @@ export function FiltersButton() {
       <Menu aria-hidden />
     </button>
   );
+}
+
+function Chevron(props: { className: string }) {
+  return <span aria-hidden className={`${styles.arrow} ${props.className}`} />;
 }
 
 function renderCounter(count: number) {
@@ -127,7 +131,7 @@ function ItemLink(props: { item: Item; current?: string; prefetch?: false }) {
         aria-current={active ? "page" : undefined}
       >
         <ItemContent item={props.item} />
-        <ChevronRight aria-hidden className={styles.trailing} />
+        <Chevron className={styles.trailing} />
       </Link>
     </li>
   );
@@ -144,7 +148,7 @@ function Group(props: GroupProps) {
         open={active || props.items.some((item) => item.href === props.current)}
       >
         <summary className={`${styles.item} ${active ? styles.active : ""}`}>
-          <ChevronRight aria-hidden className={styles.disclosure} />
+          <Chevron className={styles.disclosure} />
           {href ? (
             <Link
               href={href}
@@ -159,7 +163,7 @@ function Group(props: GroupProps) {
           ) : (
             <ItemContent item={props.item} />
           )}
-          <ChevronRight aria-hidden className={styles.trailing} />
+          <Chevron className={styles.trailing} />
         </summary>
         <ul className={`${styles.list} ${styles.children}`}>
           {props.items.map((item) => (
@@ -225,12 +229,17 @@ export default function Filters(props: FiltersProps) {
     prefetch: false,
   };
 
+  const countries: Item[] = props.groups.countries.map((country) => ({
+    ...country,
+    name: getCountryTitle(country.name, t, intl),
+    flag: getCountryFlag(country.name),
+  }));
+
   const folders: Item[] = getCustomFolders(props.folders).map((folder) => ({
     href: `/folder/${folder.id}`,
-    name: getFolderName(folder.name, intl),
+    name: folder.name,
     count: folder.count,
     icon: FolderIcon,
-    flag: getFolderCountry(folder.name)?.flag,
   }));
 
   const groups = [
@@ -285,8 +294,8 @@ export default function Filters(props: FiltersProps) {
           ) : (
             <ItemLink item={wishlistItem} current={props.current} />
           )}
-          {folders.map((folder) => (
-            <ItemLink key={folder.href} item={folder} current={props.current} />
+          {[...countries, ...folders].map((item) => (
+            <ItemLink key={item.href} item={item} current={props.current} />
           ))}
         </>
       ),
@@ -299,7 +308,7 @@ export default function Filters(props: FiltersProps) {
         <details key={section.title} className={styles.section} open>
           <summary className={styles.title}>
             {section.title}
-            <ChevronRight aria-hidden className={styles.chevron} />
+            <Chevron className={styles.chevron} />
           </summary>
           <ul className={styles.list}>{section.content}</ul>
         </details>

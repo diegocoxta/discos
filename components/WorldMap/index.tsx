@@ -24,11 +24,11 @@ export default async function WorldMap(props: { countries: Country[] }) {
         label={t.mapLabel}
         width={WIDTH}
         height={HEIGHT}
-        places={places.map(({ code, folder, d, x, y, ratio }) => ({
-          href: `/folder/${folder.id}`,
-          name: names.of(code) ?? folder.name,
-          records: t.records(folder.count),
-          count: folder.count,
+        places={places.map(({ code, count, d, x, y, ratio }) => ({
+          href: `/country/${code.toLowerCase()}`,
+          name: names.of(code) ?? code,
+          records: t.records(count),
+          count,
           d,
           x,
           y,
@@ -42,17 +42,20 @@ export default async function WorldMap(props: { countries: Country[] }) {
       </Places>
 
       <ol className={styles.ranking}>
-        {ranking.map(({ code, flag, folder }) => (
+        {ranking.map(({ code, flag, count }) => (
           <li key={code}>
-            <Link href={`/folder/${folder.id}`} className={styles.row}>
+            <Link
+              href={`/country/${code.toLowerCase()}`}
+              className={styles.row}
+            >
               <span className={styles.flag} aria-hidden>
                 {flag}
               </span>
               <span className={styles.name}>{names.of(code)}</span>
               <span className={styles.bar}>
-                <span style={{ width: `${(folder.count / max) * 100}%` }} />
+                <span style={{ width: `${(count / max) * 100}%` }} />
               </span>
-              <span className={styles.total}>{folder.count}</span>
+              <span className={styles.total}>{count}</span>
             </Link>
           </li>
         ))}

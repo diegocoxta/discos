@@ -496,7 +496,7 @@ function CountriesChart(props: ChartProps) {
           justifyContent: "space-between",
         }}
       >
-        {world.ranking.slice(0, 10).map(({ code, folder }) => (
+        {world.ranking.slice(0, 10).map(({ code, count }) => (
           <div
             key={code}
             style={{
@@ -519,11 +519,9 @@ function CountriesChart(props: ChartProps) {
                 whiteSpace: "nowrap",
               }}
             >
-              {names.of(code) ?? folder.name}
+              {names.of(code) ?? code}
             </div>
-            <div style={{ display: "flex", fontWeight: 700 }}>
-              {folder.count}
-            </div>
+            <div style={{ display: "flex", fontWeight: 700 }}>{count}</div>
           </div>
         ))}
       </div>
@@ -871,9 +869,9 @@ export function AboutStoryImage(props: {
                 about.countries.length,
                 about.countryRecords,
               )}
-              items={world.ranking.map(({ code, folder }) => ({
-                name: names.of(code) ?? folder.name,
-                count: folder.count,
+              items={world.ranking.map(({ code, count }) => ({
+                name: names.of(code) ?? code,
+                count,
               }))}
               color={BRAND.salmon}
               sign={sign}

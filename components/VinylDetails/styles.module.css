@@ -61,29 +61,6 @@
   }
 }
 
-.shareSpot {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 1;
-  display: flex;
-  border-radius: 50%;
-  outline: none;
-}
-
-.share {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-
-  .shareSpot:hover > &,
-  .shareSpot:focus-within > &,
-  &:focus-visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
 .cover {
   flex: 0 0 auto;
   margin: 0 auto;
@@ -255,15 +232,6 @@
     font-size: var(--font-caption);
     background-color: rgb(255 255 255 / 12%);
   }
-}
-
-.story {
-  margin-top: 18px;
-  padding-left: 14px;
-  border-left: 3px solid var(--panel-accent);
-  font-size: var(--font-headline);
-  font-style: italic;
-  line-height: 1.45;
 }
 
 .tracklist {

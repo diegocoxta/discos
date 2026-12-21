@@ -2,13 +2,11 @@ import {
   getCollection,
   getCollectionValue,
   getCustomFields,
-  getFolders,
   getWishlist,
 } from "@/lib/discogs";
 import type { Dictionary } from "@/lib/i18n";
 import type { Instance } from "@/lib/types";
 import {
-  formatDate,
   getAcquisitionMonth,
   getCollectionGrowth,
   getCollectionStats,
@@ -31,14 +29,12 @@ export type Chart = (typeof CHARTS)[number];
 export type About = Awaited<ReturnType<typeof getAbout>>;
 
 export async function getAbout(revalidate?: false) {
-  const [collection, wishlist, customFields, folders, value] =
-    await Promise.all([
-      getCollection("0", revalidate),
-      getWishlist(revalidate),
-      getCustomFields(revalidate),
-      getFolders(revalidate),
-      getCollectionValue(revalidate),
-    ]);
+  const [collection, wishlist, customFields, value] = await Promise.all([
+    getCollection("0", revalidate),
+    getWishlist(revalidate),
+    getCustomFields(revalidate),
+    getCollectionValue(revalidate),
+  ]);
 
   const customFieldDateId = customFields.fields.find(
     (field) => field.name === "Acquisition Date",
@@ -46,7 +42,7 @@ export async function getAbout(revalidate?: false) {
 
   const acquired = sortByAcquisition(collection.releases, customFieldDateId);
   const oldest = acquired.at(-1);
-  const countries = getCountries(folders.folders);
+  const countries = getCountries(collection.releases, customFields.fields);
 
   return {
     ...getCollectionStats(collection.releases),
@@ -54,51 +50,54 @@ export async function getAbout(revalidate?: false) {
     wishlistCount: wishlist.pagination.items,
     growth: getCollectionGrowth(acquired),
     countries,
-    countryRecords: countries.reduce(
-      (sum, country) => sum + country.folder.count,
-      0,
-    ),
+    countryRecords: countries.reduce((sum, country) => sum + country.count, 0),
     value,
   };
 }
 
-export type Changes = NonNullable<Awaited<ReturnType<typeof getChanges>>>;
-
-export async function getChanges(year: string, month?: string) {
-  const [collection, customFields, folders] = await Promise.all([
+export async function getYears() {
+  const [collection, customFields] = await Promise.all([
     getCollection("0", false),
     getCustomFields(false),
-    getFolders(false),
   ]);
 
-  const period = month ? `${year}-${month}` : year;
-  const previous = month
-    ? new Date(Date.UTC(Number(year), Number(month) - 2))
-        .toISOString()
-        .slice(0, 7)
-    : String(Number(year) - 1);
+  return [
+    ...new Set(
+      sortByAcquisition(
+        collection.releases,
+        customFields.fields.find((field) => field.name === "Acquisition Date")
+          ?.id,
+      ).flatMap((release) => getAcquisitionMonth(release)?.slice(0, 4) ?? []),
+    ),
+  ];
+}
+
+export type Changes = NonNullable<Awaited<ReturnType<typeof getChanges>>>;
+
+export async function getChanges(year: string) {
+  const [collection, customFields] = await Promise.all([
+    getCollection("0", false),
+    getCustomFields(false),
+  ]);
+
+  const previous = String(Number(year) - 1);
   const getPeriod = (release: Instance) =>
-    getAcquisitionMonth(release)?.slice(0, period.length) ?? "";
+    getAcquisitionMonth(release)?.slice(0, 4) ?? "";
 
   const acquired = sortByAcquisition(
     collection.releases,
     customFields.fields.find((field) => field.name === "Acquisition Date")?.id,
-  ).filter((release) => getPeriod(release) && getPeriod(release) <= period);
-  const added = acquired.filter((release) => getPeriod(release) === period);
+  ).filter((release) => getPeriod(release) && getPeriod(release) <= year);
+  const added = acquired.filter((release) => getPeriod(release) === year);
   if (added.length === 0) return null;
 
-  const before = acquired.filter((release) => getPeriod(release) < period);
+  const before = acquired.filter((release) => getPeriod(release) < year);
   const { total, artistCount, topDecade } = getCollectionStats(acquired);
   const addedStats = getCollectionStats(added);
-  const countries = getCountries(
-    folders.folders.map((folder) => ({
-      ...folder,
-      count: added.filter((release) => release.folder_id === folder.id).length,
-    })),
-  );
+  const countries = getCountries(added, customFields.fields);
 
   return {
-    period,
+    year,
     previous,
     total,
     artistCount,
@@ -116,10 +115,7 @@ export async function getChanges(year: string, month?: string) {
     topStyles: addedStats.topStyles,
     topArtists: addedStats.topArtists,
     countries,
-    countryRecords: countries.reduce(
-      (sum, country) => sum + country.folder.count,
-      0,
-    ),
+    countryRecords: countries.reduce((sum, country) => sum + country.count, 0),
   };
 }
 
@@ -139,19 +135,7 @@ export function getCharts(about: About): Chart[] {
 
 export type Figure = { label: string; value: string | number; gain?: number };
 
-export function formatPeriod(
-  period: string,
-  intl: string,
-  month?: "long" | "short",
-) {
-  return period.length === 4 ? period : formatDate(period, intl, month);
-}
-
-export function getChangesSummary(
-  changes: Changes,
-  t: Dictionary,
-  intl: string,
-): Figure[] {
+export function getChangesSummary(changes: Changes, t: Dictionary): Figure[] {
   const { topDecade, previous, previousTotal } = changes;
 
   return [
@@ -173,7 +157,7 @@ export function getChangesSummary(
     ...(previousTotal !== undefined
       ? [
           {
-            label: t.acquiredIn(formatPeriod(previous, intl, "short")),
+            label: t.acquiredIn(previous),
             value: previousTotal,
           },
         ]

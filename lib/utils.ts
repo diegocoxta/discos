@@ -12,52 +12,66 @@ export function getCustomFolders(folders: Folder[] = []) {
     .toSorted((a, b) => b.count - a.count);
 }
 
-const FLAG = /^(\p{Regional_Indicator}{2})\s*/u;
-const REGIONS = new Intl.DisplayNames(["en"], {
-  type: "region",
-  fallback: "none",
-});
-
-export function getFolderCountry(name: string) {
-  const flag = name.match(FLAG)?.[1];
-  if (!flag) return undefined;
-
-  const code = String.fromCharCode(
-    ...[...flag].map((letter) => letter.codePointAt(0)! - 0x1f1a5),
-  );
-
-  return REGIONS.of(code) ? { code, flag } : undefined;
-}
-
-export function getFolderName(name: string, intl: string) {
-  const country = getFolderCountry(name);
-  if (!country) return name;
-
-  return (
-    new Intl.DisplayNames([intl], { type: "region" }).of(country.code) ?? name
-  );
-}
-
-export function getFolderTitle(name: string, t: Dictionary, intl: string) {
+export function getFolderTitle(name: string, t: Dictionary) {
   const names: Record<string, string> = {
     all: t.inCollection,
     uncategorized: t.uncategorized,
   };
 
-  return names[name.toLowerCase()] ?? getFolderName(name, intl);
+  return names[name.toLowerCase()] ?? name;
 }
 
-export function getFieldLabel(name: string, t: Dictionary) {
+const REGIONS = new Intl.DisplayNames(["en"], {
+  type: "region",
+  fallback: "none",
+});
+
+export function getCountryFlag(code: string) {
+  return String.fromCodePoint(
+    ...[...code].map((letter) => letter.charCodeAt(0) + 0x1f1a5),
+  );
+}
+
+export function getCountryName(code: string, intl: string) {
+  return new Intl.DisplayNames([intl], { type: "region" }).of(code) ?? code;
+}
+
+export function getCountryTitle(code: string, t: Dictionary, intl: string) {
+  return t.countryArtists(code, getCountryName(code, intl));
+}
+
+export function getCountryField(fields: Field[]) {
+  return fields.find((field) => field.name === "Artist Country");
+}
+
+export function getCountry(release: Instance, countryField?: Field) {
+  const code = release.notes
+    ?.find((note) => note.field_id === countryField?.id)
+    ?.value.trim()
+    .toUpperCase();
+
+  return code && /^[A-Z]{2}$/.test(code) && REGIONS.of(code) ? code : undefined;
+}
+
+export function getVisibleFields(
+  notes: ReturnType<typeof mergeNoteData>,
+  t: Dictionary,
+  intl: string,
+) {
   const labels: Record<string, string> = {
-    Color: t.color,
-    "Acquisition Date": t.acquiredDate,
-    "Acquisition Location": t.acquisitionLocation,
-    "Sleeve Condition": t.sleeveCondition,
-    "Media Condition": t.mediaCondition,
     Status: t.status,
+    "Media Condition": t.mediaCondition,
+    "Sleeve Condition": t.sleeveCondition,
+    Notes: t.notes,
   };
 
-  return labels[name] ?? name;
+  return (notes ?? [])
+    .filter((field) => field.value && field.name && field.name in labels)
+    .sort((a, b) => a.position! - b.position!)
+    .map((field) => ({
+      label: labels[field.name!],
+      value: getFieldValue(field, t, intl),
+    }));
 }
 
 export const IN_TRANSIT = "In transit";
@@ -325,7 +339,7 @@ export function getArtists(records: (Want | Instance)[]) {
   return countArtists(records).toSorted(byName);
 }
 
-export function getSidebarGroups(releases: Instance[], statusField?: Field) {
+export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
   const artists = getArtists(releases).map(({ name, count }) => ({
     href: `/artist/${slug(name)}`,
     name,
@@ -352,6 +366,7 @@ export function getSidebarGroups(releases: Instance[], statusField?: Field) {
     .map(({ name, count }) => ({ href: `/acquired/${name}`, name, count }))
     .toSorted((a, b) => Number(b.name) - Number(a.name));
 
+  const statusField = getStatusField(customFields);
   const options = statusField?.options ?? [];
   const status = countBy(
     releases.flatMap((release) => getStatus(release, statusField) || []),
@@ -359,7 +374,16 @@ export function getSidebarGroups(releases: Instance[], statusField?: Field) {
     .map(({ name, count }) => ({ href: `/status/${slug(name)}`, name, count }))
     .toSorted((a, b) => options.indexOf(a.name) - options.indexOf(b.name));
 
-  return { artists, styles, released, years, status };
+  const countryField = getCountryField(customFields);
+  const countries = countBy(
+    releases.flatMap((release) => getCountry(release, countryField) ?? []),
+  ).map(({ name, count }) => ({
+    href: `/country/${name.toLowerCase()}`,
+    name,
+    count,
+  }));
+
+  return { artists, styles, released, years, status, countries };
 }
 
 export function getFilterPaths(
@@ -372,7 +396,7 @@ export function getFilterPaths(
   )?.id;
   const groups = getSidebarGroups(
     sortByAcquisition(releases, acquisitionFieldId),
-    getStatusField(customFields),
+    customFields,
   );
 
   return [

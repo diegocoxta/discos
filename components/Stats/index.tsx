@@ -14,14 +14,14 @@ import styles from "./styles.module.css";
 type RankingType = { name: string; count: number }[];
 
 async function Heading(props: { chart: Chart; note?: string }) {
-  const { locale, t } = await getI18n();
+  const { t } = await getI18n();
 
   return (
     <div className={styles.headingRow}>
       <div className={styles.headingTitle} tabIndex={-1}>
         <h2 className={styles.heading}>{t[props.chart]}</h2>
         <ShareLink
-          href={`/${locale}/images/story/about/${props.chart}`}
+          href={`/images/story/about/${props.chart}`}
           title={t.share}
           label={`${t.share}: ${t[props.chart]}`}
         />

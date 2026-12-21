@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronDown, ExternalLink, Play, Share, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Play, X } from "lucide-react";
 
-import { useI18n, useLocalPathname } from "@/components/I18n";
+import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
 import Sleeve from "@/components/Sleeve";
 
@@ -17,8 +17,7 @@ import {
   cleanName,
   formatDate,
   getAddedDate,
-  getFieldLabel,
-  getFieldValue,
+  getVisibleFields,
   mergeNoteData,
   slug,
 } from "@/lib/utils";
@@ -34,9 +33,7 @@ interface VinylDetailsProps {
   onClose?: () => void;
 }
 
-const STORY_FIELD = "Story";
-const STREAMING_FIELD = "Streaming";
-const HIDDEN_FIELDS = [STORY_FIELD, STREAMING_FIELD, "Acquisition Date"];
+const STREAMING_FIELD = "Streaming URL";
 
 const STREAMING_SERVICES: Record<string, string> = {
   "music.apple.com": "Apple Music",
@@ -130,17 +127,13 @@ function TracklistSkeleton() {
 
 export default function VinylDetails(props: VinylDetailsProps) {
   const { t, intl } = useI18n();
-  const pathname = useLocalPathname();
   const { record } = props;
   const isCollection = "instance_id" in record;
   const notes = isCollection
     ? mergeNoteData(record.notes, props.customFields)
     : undefined;
-  const color = notes?.find((note) => note.name === "Color")?.value;
-  const fields = notes
-    ?.filter((field) => field.public && !HIDDEN_FIELDS.includes(field.name!))
-    .sort((a, b) => a.position! - b.position!);
-  const story = notes?.find((note) => note.name === STORY_FIELD)?.value;
+  const color = notes?.find((note) => note.name === "Media Color")?.value;
+  const fields = getVisibleFields(notes, t, intl);
   const streamingUrl = isCollection
     ? notes?.find((note) => note.name === STREAMING_FIELD)?.value?.trim()
     : record.notes?.match(/https?:\/\/\S+/)?.[0];
@@ -189,18 +182,6 @@ export default function VinylDetails(props: VinylDetailsProps) {
           </button>
         </div>
       )}
-      <span className={styles.shareSpot} tabIndex={-1}>
-        <a
-          className={`${styles.cornerButton} ${styles.share}`}
-          href={`/images/story${pathname}`}
-          target="_blank"
-          rel="nofollow noopener noreferrer"
-          title={t.share}
-          aria-label={`${t.share}: ${release.title}`}
-        >
-          <Share aria-hidden />
-        </a>
-      </span>
       <div className={styles.cover}>
         <Sleeve size={200} cover={release.cover_image} color={color} />
       </div>
@@ -262,18 +243,15 @@ export default function VinylDetails(props: VinylDetailsProps) {
           </div>
         </div>
 
-        {fields && fields.length > 0 && (
+        {fields.length > 0 && (
           <ul className={styles.fields}>
             {fields.map((field) => (
-              <li key={field.name}>
-                {getFieldLabel(field.name!, t)}{" "}
-                <strong>{getFieldValue(field, t, intl)}</strong>
+              <li key={field.label}>
+                {field.label} <strong>{field.value}</strong>
               </li>
             ))}
           </ul>
         )}
-
-        {story && <blockquote className={styles.story}>{story}</blockquote>}
 
         {props.tracklist === undefined ? (
           <TracklistSkeleton />

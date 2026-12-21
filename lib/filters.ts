@@ -9,6 +9,9 @@ import type { Instance } from "@/lib/types";
 import {
   cleanName,
   getAcquisitionYear,
+  getCountry,
+  getCountryField,
+  getCountryTitle,
   getFolderTitle,
   getStatus,
   getStatusField,
@@ -19,6 +22,7 @@ import {
 
 export const FILTERS = [
   "folder",
+  "country",
   "artist",
   "style",
   "acquired",
@@ -78,6 +82,7 @@ export async function getFilteredList(
     (field) => field.name === "Acquisition Date",
   )?.id;
   const statusField = getStatusField(customFields.fields);
+  const countryField = getCountryField(customFields.fields);
 
   const list = sortByAcquisition(collection.releases, customFieldDateId).filter(
     (release) => {
@@ -101,6 +106,10 @@ export async function getFilteredList(
         return String(release.basic_information.year) === value;
       }
 
+      if (filter === "country") {
+        return getCountry(release, countryField) === value.toUpperCase();
+      }
+
       if (filter === "status") {
         return slug(getStatus(release, statusField) ?? "") === slug(value);
       }
@@ -118,10 +127,12 @@ export async function getFilteredList(
     list,
     customFields: customFields.fields,
     title: folder
-      ? getFolderTitle(folder.name, t, intl)
-      : status
-        ? getStatusLabel(status, t)
-        : getFilterName(list[0], filter, value, t),
+      ? getFolderTitle(folder.name, t)
+      : filter === "country"
+        ? getCountryTitle(value.toUpperCase(), t, intl)
+        : status
+          ? getStatusLabel(status, t)
+          : getFilterName(list[0], filter, value, t),
     subtitle: t.records(list.length),
     date: collection.date,
   };

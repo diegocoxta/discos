@@ -8,7 +8,6 @@ import { FILTERS, getFilteredList } from "@/lib/filters";
 import { getI18n } from "@/lib/i18n/server";
 import { getFilterPaths, sortAlphabetically } from "@/lib/utils";
 
-export const revalidate = 1800;
 export const dynamicParams = true;
 
 interface FilterPageProps {
@@ -65,7 +64,6 @@ export default async function FilterPage(props: FilterPageProps) {
       title={filtered.title}
       subtitle={filtered.subtitle}
       updatedAt={filtered.date}
-      story={`/images/story/${filter}/${value}`}
     />
   );
 }
