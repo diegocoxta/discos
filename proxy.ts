@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { LOCALE_COOKIE, isLocale, matchLocale } from "@/lib/i18n/config";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  isLocale,
+  matchLocale,
+} from "@/lib/i18n/config";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -11,9 +16,12 @@ export function proxy(request: NextRequest) {
   }
 
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = isLocale(saved)
-    ? saved
-    : matchLocale(request.headers.get("accept-language"));
+  const locale =
+    first === "images"
+      ? DEFAULT_LOCALE
+      : isLocale(saved)
+        ? saved
+        : matchLocale(request.headers.get("accept-language"));
 
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
