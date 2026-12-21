@@ -24,6 +24,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   - `createCachedImage` in [`lib/brand/images.tsx`](lib/brand/images.tsx) drops the `max-age=0` that `ImageResponse` sets, which would stop Vercel from keeping an image drawn after the build.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
   - The fetch cache keeps the response headers, so a list's `date` (its first page's `Date` header) is when the build fetched it. `PageHeader` shows it beside the count as "updated 5 minutes ago", worked out in the browser.
+- **Shelf position.** `getCollection` numbers every copy that has a `Shelf` and isn't in transit in the home's order (`addShelfPositions` in `lib/utils.ts`), per shelf (the `Shelf` field), overall and within the artist's initial, before any folder filter, so a record keeps its numbers in every list. The record shows them in its top corner, in the panel and on its page.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
 - **Profile.** The user comes from `DISCOGS_USERNAME`. The name, avatar and bio shown across the site come from the Discogs profile (`getProfile`), never from code. The bio is the whole text of the welcome banner and the `/about` header, so it changes without a deploy.
@@ -130,6 +131,7 @@ The collection reads Discogs custom fields by their exact English name:
 | `Acquisition Date` | Sorting and the "acquired on" date                                     |
 | `Artist Country`   | `/country/…` listings, the sidebar's countries, the world map          |
 | `Media Color`      | Record tint                                                            |
+| `Shelf`            | Which physical shelf; each one is numbered on its own                  |
 | `Status`           | Sidebar group, `/status/…` listings, card icons and what shuffle skips |
 | `Streaming URL`    | Album link behind the "Listen" button, hidden when empty               |
 

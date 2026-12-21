@@ -75,6 +75,8 @@ const en = {
   cover: (title: string) => `Cover of ${title}`,
   artistRecords: (artist: string) => `See records by ${artist}`,
   searchArtist: (artist: string) => `Search for ${artist}`,
+  shelfPosition: (position: number, letter: string, letterPosition: number) =>
+    `Shelf position: ${position} overall, ${letterPosition} in ${letter}`,
   acquiredDate: "Date acquired",
   addedDate: "Date added",
   added: (date: string) => `Added ${date}`,

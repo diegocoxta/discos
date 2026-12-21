@@ -10,6 +10,7 @@ import {
   Tracklist,
   Want,
 } from "@/lib/types";
+import { addShelfPositions } from "@/lib/utils";
 
 const PER_PAGE = 100;
 const USERNAME = process.env.DISCOGS_USERNAME;
@@ -109,11 +110,15 @@ export async function getCollection(
   folderid: string,
   revalidate?: Revalidate,
 ): Promise<GetCollectionType> {
-  const all = await getAllPages<"releases", Instance>(
-    `users/${USERNAME}/collection/folders/0/releases?sort=added&sort_order=desc`,
-    "releases",
-    revalidate,
-  );
+  const [data, { fields }] = await Promise.all([
+    getAllPages<"releases", Instance>(
+      `users/${USERNAME}/collection/folders/0/releases?sort=added&sort_order=desc`,
+      "releases",
+      revalidate,
+    ),
+    getCustomFields(revalidate),
+  ]);
+  const all = { ...data, releases: addShelfPositions(data.releases, fields) };
 
   if (folderid === "0") return all;
 

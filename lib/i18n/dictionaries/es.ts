@@ -85,6 +85,8 @@ const es: Dictionary = {
   cover: (title: string) => `Portada del disco ${title}`,
   artistRecords: (artist: string) => `Ver los discos de ${artist}`,
   searchArtist: (artist: string) => `Buscar ${artist}`,
+  shelfPosition: (position: number, letter: string, letterPosition: number) =>
+    `Posición en el estante: ${position} en general, ${letterPosition} en ${letter}`,
   acquiredDate: "Fecha de adquisición",
   addedDate: "Fecha en la lista",
   added: (date: string) => `Agregado en ${date}`,

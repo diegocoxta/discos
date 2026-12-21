@@ -37,6 +37,12 @@ export interface Instance extends Release {
   folder_id: number;
   notes: Note[];
   fields: Field[];
+  shelf?: {
+    name: string;
+    position: number;
+    letter: string;
+    letterPosition: number;
+  };
 }
 
 export interface BasicInformation {

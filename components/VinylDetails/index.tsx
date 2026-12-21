@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ExternalLink, Play, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Library, Play, X } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
@@ -132,6 +132,15 @@ export default function VinylDetails(props: VinylDetailsProps) {
   const notes = isCollection
     ? mergeNoteData(record.notes, props.customFields)
     : undefined;
+  const shelf = "instance_id" in record ? record.shelf : undefined;
+  const shelfTitle =
+    shelf &&
+    [
+      shelf.name,
+      t.shelfPosition(shelf.position, shelf.letter, shelf.letterPosition),
+    ]
+      .filter(Boolean)
+      .join(" — ");
   const color = notes?.find((note) => note.name === "Media Color")?.value;
   const fields = getVisibleFields(notes, t, intl);
   const streamingUrl = isCollection
@@ -170,16 +179,31 @@ export default function VinylDetails(props: VinylDetailsProps) {
           aria-hidden
         />
       )}
-      {props.onClose && (
+      {(shelf || props.onClose) && (
         <div className={styles.corner}>
-          <button
-            type="button"
-            className={styles.cornerButton}
-            aria-label={t.close}
-            onClick={props.onClose}
-          >
-            <X aria-hidden />
-          </button>
+          {shelf && (
+            <span
+              className={styles.shelf}
+              role="img"
+              aria-label={shelfTitle}
+              title={shelfTitle}
+            >
+              <Library aria-hidden />
+              {shelf.name}-{shelf.position}
+              {shelf.letter}
+              {shelf.letterPosition}
+            </span>
+          )}
+          {props.onClose && (
+            <button
+              type="button"
+              className={styles.cornerButton}
+              aria-label={t.close}
+              onClick={props.onClose}
+            >
+              <X aria-hidden />
+            </button>
+          )}
         </div>
       )}
       <div className={styles.cover}>

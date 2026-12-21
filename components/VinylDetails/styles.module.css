@@ -32,6 +32,28 @@
   top: 14px;
   right: 14px;
   z-index: 1;
+  display: flex;
+  gap: 8px;
+}
+
+.shelf {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+  font-size: var(--font-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .cornerButton {
@@ -79,6 +101,14 @@
 
     .corner:has(button) ~ & {
       padding-right: 84px;
+    }
+
+    .corner:has([role="img"]) ~ & {
+      padding-right: 100px;
+    }
+
+    .corner:has([role="img"]):has(button) ~ & {
+      padding-right: 144px;
     }
   }
 }

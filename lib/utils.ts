@@ -273,6 +273,57 @@ export function sortAlphabetically<T extends Want | Instance>(
   return sortRecords(releases);
 }
 
+export function addShelfPositions(
+  releases: Instance[],
+  customFields: Field[],
+): Instance[] {
+  const acquisitionFieldId = customFields.find(
+    (field) => field.name === "Acquisition Date",
+  )?.id;
+  const statusField = getStatusField(customFields);
+  const shelfFieldId = customFields.find((field) => field.name === "Shelf")?.id;
+  const getShelfName = (release: Instance) =>
+    release.notes?.find((note) => note.field_id === shelfFieldId)?.value.trim();
+  const onShelf = releases.filter(
+    (release) => getShelfName(release) && !isInTransit(release, statusField),
+  );
+  const counts = new Map<string, number>();
+  const count = (key: string) => {
+    const next = (counts.get(key) ?? 0) + 1;
+    counts.set(key, next);
+    return next;
+  };
+  const shelf = new Map(
+    sortAlphabetically(sortByAcquisition(onShelf, acquisitionFieldId)).map(
+      (release) => {
+        const name = getShelfName(release)!;
+        const initial = sortKey(
+          cleanName(release.basic_information.artists[0].name),
+        )
+          .normalize("NFD")
+          .charAt(0)
+          .toUpperCase();
+        const letter = /\p{L}/u.test(initial) ? initial : "#";
+
+        return [
+          release.instance_id,
+          {
+            name,
+            position: count(JSON.stringify([name])),
+            letter,
+            letterPosition: count(JSON.stringify([name, letter])),
+          },
+        ];
+      },
+    ),
+  );
+
+  return releases.map((release) => ({
+    ...release,
+    shelf: shelf.get(release.instance_id),
+  }));
+}
+
 export function mergeNoteData(notes?: Note[], customFields?: Field[]) {
   return (
     notes &&
