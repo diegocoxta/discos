@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   Clock,
   Disc3,
+  Earth,
   Folder as FolderIcon,
   Gift,
   ListChecks,
@@ -19,8 +20,7 @@ import { useI18n } from "@/components/I18n";
 import { Folder } from "@/lib/types";
 import {
   createWishlistArtistLink,
-  getCountryFlag,
-  getCountryTitle,
+  getCountryName,
   getCustomFolders,
   getStatusLabel,
   SidebarItem,
@@ -53,7 +53,6 @@ type Item = {
   name: string;
   count?: number;
   icon?: Icon;
-  flag?: string;
 };
 
 interface GroupProps {
@@ -103,13 +102,7 @@ function ItemContent(props: { item: GroupProps["item"] }) {
 
   return (
     <>
-      {item.flag ? (
-        <span className={styles.flag} aria-hidden>
-          {item.flag}
-        </span>
-      ) : (
-        item.icon && <item.icon className={styles.icon} />
-      )}
+      {item.icon && <item.icon className={styles.icon} />}
       <span className={styles.name}>{item.name}</span>
       <Counter count={item.count} />
     </>
@@ -208,8 +201,7 @@ export default function Filters(props: FiltersProps) {
 
   const countries: Item[] = props.groups.countries.map((country) => ({
     ...country,
-    name: getCountryTitle(country.name, t, intl),
-    flag: getCountryFlag(country.name),
+    name: getCountryName(country.name, intl),
   }));
 
   const folders: Item[] = getCustomFolders(props.folders).map((folder) => ({
@@ -221,6 +213,7 @@ export default function Filters(props: FiltersProps) {
 
   const groups = [
     { title: t.artists, items: props.groups.artists, icon: MicVocal },
+    { title: t.countries, items: countries, icon: Earth },
     { title: t.genres, items: props.groups.styles, icon: GuitarsIcon },
     {
       title: t.releaseYear,
@@ -269,7 +262,7 @@ export default function Filters(props: FiltersProps) {
           ) : (
             <ItemLink item={wishlistItem} current={props.current} />
           )}
-          {[...countries, ...folders].map((item) => (
+          {folders.map((item) => (
             <ItemLink key={item.href} item={item} current={props.current} />
           ))}
         </>

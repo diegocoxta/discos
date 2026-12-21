@@ -89,7 +89,7 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
 
 - **Desktop.** A sidebar with:
   - the window controls;
-  - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, genres, years and status as disclosure groups, then "Lists" with the wishlist, the artists' countries and the Discogs folders;
+  - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, their countries, genres, years and status as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
     - the wishlist row is a link and a disclosure at once: the link opens `/wishlist` and expands its artists, the chevron only toggles them. Each artist links to its own page (`/wishlist/artist/name`);
   - the Discogs profile pinned at the bottom, linking to `/about`.
 - **Phones.** It follows the iOS app:
