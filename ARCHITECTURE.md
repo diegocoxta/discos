@@ -65,6 +65,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
 - **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, country, artist, style, release-year, acquisition-year and status listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page and its `generateMetadata` share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).
+- **[`wishlist/artist/[name]/`](app/[lang]/wishlist/artist/[name]/page.tsx):** the wishlist records of one artist, matched by the whole name. The sidebar and the artist name on a wishlist card link to it; `createWishlistArtistLink` builds the URL.
 - **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
   - Every record is rendered in the build (`generateStaticParams` lists the collection and the wishlist; any other URL is a 404), without its tracklist: `RecordPage` loads it in the browser through `loadTracklist`.
   - The segment count tells the two cases apart: `id/instanceId/title` is a collection copy (shows your notes), `id/title` is a wishlist record (shows store links). `isCollectionSlug` in `lib/utils.ts` is the one place that decides.
@@ -88,7 +89,7 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
 - **Desktop.** A sidebar with:
   - the window controls;
   - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, genres, years and status as disclosure groups, then "Lists" with the wishlist, the artists' countries and the Discogs folders;
-    - the wishlist row is a link and a disclosure at once: the link opens `/wishlist` and expands its artists, the chevron only toggles them. Each artist links to the list's own search (`/wishlist?s=Name`), without prefetch, since they are all the same page;
+    - the wishlist row is a link and a disclosure at once: the link opens `/wishlist` and expands its artists, the chevron only toggles them. Each artist links to its own page (`/wishlist/artist/name`);
   - the Discogs profile pinned at the bottom, linking to `/about`.
 - **Phones.** It follows the iOS app:
   - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.

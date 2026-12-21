@@ -339,6 +339,10 @@ export function getArtists(records: (Want | Instance)[]) {
   return countArtists(records).toSorted(byName);
 }
 
+export function createWishlistArtistLink(name: string) {
+  return `/wishlist/artist/${slug(name)}`;
+}
+
 export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
   const artists = getArtists(releases).map(({ name, count }) => ({
     href: `/artist/${slug(name)}`,

@@ -13,6 +13,7 @@ import Skeleton from "@/components/Skeleton";
 
 import {
   createVinylLink,
+  createWishlistArtistLink,
   getStatusField,
   groupByAcquisition,
   isInTransit,
@@ -111,7 +112,11 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             recordKey={recordKey(item)}
             isOpen={index === openIndex}
             onToggle={(event) => record.toggle(event, item)}
-            onSearchArtist={(artist) => searchFor(artist, record.listPath)}
+            onSearchArtist={(artist) =>
+              isWishlist
+                ? router.push(createWishlistArtistLink(artist))
+                : searchFor(artist, record.listPath)
+            }
           />,
           index === panelAfter && (
             <RecordPanel
