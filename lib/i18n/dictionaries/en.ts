@@ -37,7 +37,7 @@ const en = {
 
   welcome: "Welcome",
   welcomeClose: "Close the welcome message",
-  about: "About the collection",
+  about: "About my vinyl collection",
   changedIn: (period: string) => `What changed in ${period}`,
   moreInfo: "More information",
   hello: (name: string) => `Hi, I'm ${name}.`,
