@@ -5,7 +5,7 @@ import {
   ExternalLink,
   Library,
   Play,
-  Flag,
+  ChevronsUp,
   X,
 } from "lucide-react";
 
@@ -201,7 +201,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
               aria-label={t.priority}
               title={t.priority}
             >
-              <Flag aria-hidden fill="currentColor" />
+              <ChevronsUp aria-hidden />
             </span>
           )}
           {shelf && (

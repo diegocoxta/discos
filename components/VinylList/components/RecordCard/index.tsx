@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HeadphoneOff, Flag, Truck } from "lucide-react";
+import { HeadphoneOff, ChevronsUp, Truck } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
@@ -70,7 +70,7 @@ export default function RecordCard(props: RecordCardProps) {
               aria-label={t.priority}
               title={t.priority}
             >
-              <Flag aria-hidden fill="currentColor" />
+              <ChevronsUp aria-hidden />
             </span>
           )}
           {status && STATUS_ICONS[status] && (
