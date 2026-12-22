@@ -80,7 +80,6 @@ export async function getChanges(year: string) {
     getCustomFields(false),
   ]);
 
-  const previous = String(Number(year) - 1);
   const getPeriod = (release: Instance) =>
     getAcquisitionMonth(release)?.slice(0, 4) ?? "";
 
@@ -98,7 +97,6 @@ export async function getChanges(year: string) {
 
   return {
     year,
-    previous,
     total,
     artistCount,
     topDecade,
@@ -107,10 +105,6 @@ export async function getChanges(year: string) {
     addedInTopDecade: addedStats.decades.find(
       ({ decade }) => decade === topDecade?.decade,
     )?.count,
-    previousTotal:
-      before.length > 0
-        ? before.filter((release) => getPeriod(release) === previous).length
-        : undefined,
     growth: getCollectionGrowth(acquired),
     topStyles: addedStats.topStyles,
     topArtists: addedStats.topArtists,
@@ -136,7 +130,7 @@ export function getCharts(about: About): Chart[] {
 export type Figure = { label: string; value: string | number; gain?: number };
 
 export function getChangesSummary(changes: Changes, t: Dictionary): Figure[] {
-  const { topDecade, previous, previousTotal } = changes;
+  const { topDecade } = changes;
 
   return [
     { label: t.total, value: changes.total, gain: changes.addedTotal },
@@ -154,14 +148,7 @@ export function getChangesSummary(changes: Changes, t: Dictionary): Figure[] {
           },
         ]
       : []),
-    ...(previousTotal !== undefined
-      ? [
-          {
-            label: t.acquiredIn(previous),
-            value: previousTotal,
-          },
-        ]
-      : []),
+    { label: t.acquiredIn(changes.year), value: changes.addedTotal },
   ];
 }
 
