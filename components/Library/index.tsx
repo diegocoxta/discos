@@ -16,7 +16,11 @@ import {
   getWishlist,
 } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
-import { getArtists, getSidebarGroups, sortByAcquisition } from "@/lib/utils";
+import {
+  getSidebarGroups,
+  getWishlistTags,
+  sortByAcquisition,
+} from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -88,7 +92,7 @@ export default async function Library(
                 current={props.current}
                 groups={groups}
                 wishlistCount={wishlist.pagination.items}
-                wishlistArtists={getArtists(wishlist.wants)}
+                wishlistTags={getWishlistTags(wishlist.wants)}
               />
             </Sheet>
             <div className={styles.footer}>

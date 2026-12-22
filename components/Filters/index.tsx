@@ -15,6 +15,7 @@ import {
   LoaderCircle,
   Menu,
   MicVocal,
+  Tag,
 } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
@@ -47,7 +48,7 @@ interface FiltersProps {
     countries: SidebarItem[];
   };
   wishlistCount?: number;
-  wishlistArtists: { name: string; count: number }[];
+  wishlistTags: SidebarItem[];
 }
 
 type Item = {
@@ -214,10 +215,7 @@ export default function Filters(props: FiltersProps) {
 
   const wishlist: GroupProps = {
     item: wishlistItem,
-    items: props.wishlistArtists.map((artist) => ({
-      ...artist,
-      href: `/wishlist?${new URLSearchParams({ [SEARCH_PARAM]: artist.name })}`,
-    })),
+    items: props.wishlistTags.map((tag) => ({ ...tag, icon: Tag })),
     current: props.current,
     prefetch: false,
   };

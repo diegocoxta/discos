@@ -257,12 +257,43 @@ function compareBy(field: SortField, a: Want | Instance, b: Want | Instance) {
   }
 }
 
+export function getNotesText(record: Want | Instance) {
+  if (typeof record.notes === "string") return record.notes;
+  return (record.notes ?? []).map((note) => note.value).join("\n");
+}
+
+export function getTags(record: Want | Instance) {
+  const notes = getNotesText(record);
+
+  return [
+    ...new Set(
+      [...notes.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]+)/gu)].map((match) =>
+        match[1].toLowerCase(),
+      ),
+    ),
+  ];
+}
+
 export function isPriority(record: Want | Instance) {
-  return (
-    "notes" in record &&
-    typeof record.notes === "string" &&
-    /(^|\s)#priority(?!\S)/i.test(record.notes)
-  );
+  return getTags(record).includes("priority");
+}
+
+export function getWishlistTags(wants: Want[]) {
+  const counts = new Map<string, number>();
+
+  for (const want of wants) {
+    for (const tag of getTags(want)) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+
+  return [...counts]
+    .map(([tag, count]) => ({
+      href: `/wishlist?${new URLSearchParams({ s: `#${tag}` })}`,
+      name: `#${tag}`,
+      count,
+    }))
+    .toSorted(byName);
 }
 
 export function sortRecords<T extends Want | Instance>(
