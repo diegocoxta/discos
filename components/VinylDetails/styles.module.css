@@ -56,6 +56,12 @@
   }
 }
 
+.priority {
+  width: 36px;
+  justify-content: center;
+  padding: 0;
+}
+
 .cornerButton {
   width: 36px;
   height: 36px;

@@ -1,6 +1,13 @@
 "use client";
 
-import { ChevronDown, ExternalLink, Library, Play, X } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Library,
+  Play,
+  Flag,
+  X,
+} from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
@@ -18,6 +25,7 @@ import {
   formatDate,
   getAddedDate,
   getVisibleFields,
+  isPriority,
   mergeNoteData,
   slug,
 } from "@/lib/utils";
@@ -141,6 +149,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
     ]
       .filter(Boolean)
       .join(" — ");
+  const priority = isPriority(record);
   const color = notes?.find((note) => note.name === "Media Color")?.value;
   const fields = getVisibleFields(notes, t, intl);
   const streamingUrl = isCollection
@@ -179,8 +188,18 @@ export default function VinylDetails(props: VinylDetailsProps) {
           aria-hidden
         />
       )}
-      {(shelf || props.onClose) && (
+      {(shelf || priority || props.onClose) && (
         <div className={styles.corner}>
+          {priority && (
+            <span
+              className={`${styles.shelf} ${styles.priority}`}
+              role="img"
+              aria-label={t.priority}
+              title={t.priority}
+            >
+              <Flag aria-hidden fill="currentColor" />
+            </span>
+          )}
           {shelf && (
             <span
               className={styles.shelf}
