@@ -18,7 +18,6 @@ interface HeaderProps {
 function isWishlistPage(pathname: string) {
   return (
     pathname === "/wishlist" ||
-    pathname.startsWith("/wishlist/") ||
     (pathname.startsWith("/vinyl/") &&
       !isCollectionSlug(pathname.split("/").slice(2)))
   );

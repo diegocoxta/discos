@@ -87,6 +87,7 @@ const en = {
   listen: "Listen",
   listenOn: (service: string) => `Listen on ${service}`,
   streaming: "streaming",
+  priority: "Priority",
   viewOnDiscogs: "View on Discogs",
   share: "Share",
   tracks: "Tracks",

@@ -6,12 +6,7 @@ import {
   getFolders,
   getWishlist,
 } from "@/lib/discogs";
-import {
-  createVinylLink,
-  createWishlistArtistLink,
-  getArtists,
-  getFilterPaths,
-} from "@/lib/utils";
+import { createVinylLink, getFilterPaths } from "@/lib/utils";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.SITE_URL;
@@ -29,9 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/recent",
     "/wishlist",
     "/about",
-    ...getArtists(wishlist.wants).map((artist) =>
-      createWishlistArtistLink(artist.name),
-    ),
     ...getFilterPaths(
       folders.folders,
       collection.releases,

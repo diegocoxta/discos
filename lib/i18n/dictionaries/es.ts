@@ -97,6 +97,7 @@ const es: Dictionary = {
   listen: "Escuchar",
   listenOn: (service: string) => `Escuchar en ${service}`,
   streaming: "streaming",
+  priority: "Prioridad",
   viewOnDiscogs: "Ver en Discogs",
   share: "Compartir",
   tracks: "Canciones",

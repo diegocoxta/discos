@@ -66,7 +66,6 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
 - **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, country, artist, style, release-year, acquisition-year and status listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page and its `generateMetadata` share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).
-- **[`wishlist/artist/[name]/`](app/[lang]/wishlist/artist/[name]/page.tsx):** the wishlist records of one artist, matched by the whole name. The sidebar and the artist name on a wishlist card link to it; `createWishlistArtistLink` builds the URL.
 - **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
   - Every record is rendered in the build (`generateStaticParams` lists the collection and the wishlist; any other URL is a 404), without its tracklist: `RecordPage` loads it in the browser through `loadTracklist`.
   - The segment count tells the two cases apart: `id/instanceId/title` is a collection copy (shows your notes), `id/title` is a wishlist record (shows store links). `isCollectionSlug` in `lib/utils.ts` is the one place that decides.
@@ -90,7 +89,7 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
 - **Desktop.** A sidebar with:
   - the window controls;
   - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, their countries, genres, years and status as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
-    - the wishlist row is a link and a disclosure at once: the link opens `/wishlist` and expands its artists, the chevron only toggles them. Each artist links to its own page (`/wishlist/artist/name`);
+    - the wishlist row is a link and a disclosure at once: the link opens `/wishlist` and expands its artists, the chevron only toggles them. Each artist links to the list's own search (`/wishlist?s=Name`), without prefetch, since they are all the same page;
   - the Discogs profile pinned at the bottom, linking to `/about`.
 - **Phones.** It follows the iOS app:
   - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.
@@ -135,7 +134,7 @@ The collection reads Discogs custom fields by their exact English name:
 | `Status`           | Sidebar group, `/status/…` listings, card icons and what shuffle skips |
 | `Streaming URL`    | Album link behind the "Listen" button, hidden when empty               |
 
-- **Wishlist.** Wishlist items have no custom fields, so their streaming link is the first URL in the want's notes.
+- **Wishlist.** Wishlist items have no custom fields, so their streaming link is the first URL in the want's notes. The notes can hold several tags and links: a `#priority` tag (`isPriority` in `lib/utils.ts`) puts the want at the top of every sort and marks its card with a star.
 - **Renaming.** Renaming a field in Discogs turns its feature off without warning.
 - **Visible fields.** Every field is private in Discogs, which the owner's token still reads. The detail page and the story show only `Status`, `Media Condition`, `Sleeve Condition` and `Notes`, listed with their translated labels in `getVisibleFields` in `lib/utils.ts`.
 - **Status values.** The `Status` options are translated too, mapped from their exact Discogs text in `getStatusLabel`. The `/status/…` URL keeps the Discogs text, so it is the same in every language. Renaming an option in Discogs, or adding one, shows it untranslated until the map has it.

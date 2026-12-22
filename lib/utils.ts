@@ -257,6 +257,14 @@ function compareBy(field: SortField, a: Want | Instance, b: Want | Instance) {
   }
 }
 
+export function isPriority(record: Want | Instance) {
+  return (
+    "notes" in record &&
+    typeof record.notes === "string" &&
+    /(^|\s)#priority(?!\S)/i.test(record.notes)
+  );
+}
+
 export function sortRecords<T extends Want | Instance>(
   releases: T[],
   field: SortField = "artist",
@@ -264,7 +272,11 @@ export function sortRecords<T extends Want | Instance>(
 ): T[] {
   const direction = order === "desc" ? -1 : 1;
 
-  return releases.toSorted((a, b) => direction * compareBy(field, a, b));
+  return releases.toSorted(
+    (a, b) =>
+      Number(isPriority(b)) - Number(isPriority(a)) ||
+      direction * compareBy(field, a, b),
+  );
 }
 
 export function sortAlphabetically<T extends Want | Instance>(
@@ -388,10 +400,6 @@ function countArtists(records: (Want | Instance)[]) {
 
 export function getArtists(records: (Want | Instance)[]) {
   return countArtists(records).toSorted(byName);
-}
-
-export function createWishlistArtistLink(name: string) {
-  return `/wishlist/artist/${slug(name)}`;
 }
 
 export function getSidebarGroups(releases: Instance[], customFields: Field[]) {

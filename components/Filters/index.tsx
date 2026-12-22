@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link, { useLinkStatus } from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   CalendarDays,
   CalendarPlus,
@@ -16,10 +18,10 @@ import {
 } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
+import { SEARCH_PARAM } from "@/components/SearchBox";
 
 import { Folder } from "@/lib/types";
 import {
-  createWishlistArtistLink,
   getCountryName,
   getCustomFolders,
   getStatusLabel,
@@ -59,6 +61,7 @@ interface GroupProps {
   item: Omit<Item, "href"> & { href?: string };
   items: Item[];
   current?: string;
+  prefetch?: false;
 }
 
 export function FiltersButton() {
@@ -109,13 +112,14 @@ function ItemContent(props: { item: GroupProps["item"] }) {
   );
 }
 
-function ItemLink(props: { item: Item; current?: string }) {
+function ItemLink(props: { item: Item; current?: string; prefetch?: false }) {
   const active = props.current === props.item.href;
 
   return (
     <li>
       <Link
         href={props.item.href}
+        prefetch={props.prefetch}
         className={`${styles.item} ${active ? styles.active : ""}`}
         aria-current={active ? "page" : undefined}
       >
@@ -156,11 +160,29 @@ function Group(props: GroupProps) {
         </summary>
         <ul className={`${styles.list} ${styles.children}`}>
           {props.items.map((item) => (
-            <ItemLink key={item.href} item={item} current={props.current} />
+            <ItemLink
+              key={item.href}
+              item={item}
+              current={props.current}
+              prefetch={props.prefetch}
+            />
           ))}
         </ul>
       </details>
     </li>
+  );
+}
+
+function SearchGroup(props: GroupProps) {
+  const query = useSearchParams().get(SEARCH_PARAM);
+  const searched = props.items.find((item) => item.name === query);
+  const isCurrent = props.current === props.item.href;
+
+  return (
+    <Group
+      {...props}
+      current={isCurrent && searched ? searched.href : props.current}
+    />
   );
 }
 
@@ -194,9 +216,10 @@ export default function Filters(props: FiltersProps) {
     item: wishlistItem,
     items: props.wishlistArtists.map((artist) => ({
       ...artist,
-      href: createWishlistArtistLink(artist.name),
+      href: `/wishlist?${new URLSearchParams({ [SEARCH_PARAM]: artist.name })}`,
     })),
     current: props.current,
+    prefetch: false,
   };
 
   const countries: Item[] = props.groups.countries.map((country) => ({
@@ -258,7 +281,9 @@ export default function Filters(props: FiltersProps) {
       content: (
         <>
           {wishlist.items.length > 0 ? (
-            <Group {...wishlist} />
+            <Suspense fallback={<Group {...wishlist} />}>
+              <SearchGroup {...wishlist} />
+            </Suspense>
           ) : (
             <ItemLink item={wishlistItem} current={props.current} />
           )}

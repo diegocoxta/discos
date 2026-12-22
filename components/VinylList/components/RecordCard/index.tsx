@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HeadphoneOff, Truck } from "lucide-react";
+import { HeadphoneOff, Star, Truck } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
@@ -11,6 +11,7 @@ import {
   createVinylLink,
   getStatus,
   getStatusLabel,
+  isPriority,
   IN_TRANSIT,
   NOT_PLAYED,
   slug,
@@ -62,6 +63,16 @@ export default function RecordCard(props: RecordCardProps) {
         </span>
         <span className={styles.heading}>
           <span className={styles.title}>{record.basic_information.title}</span>
+          {isPriority(record) && (
+            <span
+              className={styles.status}
+              role="img"
+              aria-label={t.priority}
+              title={t.priority}
+            >
+              <Star aria-hidden fill="currentColor" />
+            </span>
+          )}
           {status && STATUS_ICONS[status] && (
             <span
               className={styles.status}
