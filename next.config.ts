@@ -22,6 +22,24 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    const hidden = process.env.DEPLOY_WEBHOOK_ROUTE;
+    if (!hidden || !/^[\w-]+$/.test(hidden)) return [];
+
+    return [
+      {
+        source: `/${hidden}`,
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow, noarchive, nosnippet, noimageindex",
+          },
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/recentes", destination: "/recent", permanent: true },

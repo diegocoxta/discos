@@ -138,6 +138,15 @@ const en = {
   retry: "Try again",
   retryIn: (seconds: number) => `Trying again in ${seconds}s`,
 
+  refresh: "Refresh",
+  refreshPassword: "Password",
+  refreshSubmit: "Refresh the site",
+  refreshWrong: "Wrong password.",
+  refreshFailed: "Could not start the deploy.",
+  refreshStarted: "Deploy started.",
+  refreshBlocked: "Too many attempts. Try again later.",
+  refreshCooldown: "A deploy ran recently. Try again in a few minutes.",
+
   notFoundTitle: "Page not found",
   notFoundDescription:
     "This address doesn't exist, or the record has left the collection.",

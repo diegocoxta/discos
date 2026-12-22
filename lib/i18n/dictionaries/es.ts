@@ -149,6 +149,16 @@ const es: Dictionary = {
   retry: "Reintentar",
   retryIn: (seconds: number) => `Reintentando en ${seconds} s`,
 
+  refresh: "Actualizar",
+  refreshPassword: "Contraseña",
+  refreshSubmit: "Actualizar el sitio",
+  refreshWrong: "Contraseña incorrecta.",
+  refreshFailed: "No se pudo iniciar el deploy.",
+  refreshStarted: "Deploy iniciado.",
+  refreshBlocked: "Demasiados intentos. Inténtalo más tarde.",
+  refreshCooldown:
+    "Hubo un deploy hace poco. Inténtalo de nuevo en unos minutos.",
+
   notFoundTitle: "Página no encontrada",
   notFoundDescription:
     "Esta dirección no existe, o el disco salió de la colección.",

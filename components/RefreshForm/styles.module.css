@@ -1,0 +1,56 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.field {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  outline: none;
+  background-color: var(--field-color);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+  }
+}
+
+.submit {
+  min-height: 32px;
+  border: 0;
+  border-radius: 16px;
+  font-size: var(--font-body);
+  font-weight: 600;
+  background-color: var(--accent-color);
+  color: var(--on-accent-color);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.message {
+  text-align: center;
+  font-size: var(--font-caption);
+  color: var(--secondary-text-color);
+}
