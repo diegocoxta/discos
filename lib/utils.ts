@@ -262,6 +262,12 @@ export function getNotesText(record: Want | Instance) {
   return (record.notes ?? []).map((note) => note.value).join("\n");
 }
 
+export function getNoteLink(notes: string | undefined, field: string) {
+  return notes?.match(
+    new RegExp(`\\[${field}:\\s*(https?://[^\\]\\s]+)\\s*\\]`),
+  )?.[1];
+}
+
 export function getTags(record: Want | Instance) {
   const notes = getNotesText(record);
 

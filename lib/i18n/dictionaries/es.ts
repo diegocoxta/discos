@@ -94,6 +94,7 @@ const es: Dictionary = {
   noResultsFor: (query: string) => `Ningún resultado para «${query}»`,
 
   loadingRecord: "Cargando disco",
+  buy: "Comprar",
   listen: "Escuchar",
   listenOn: (service: string) => `Escuchar en ${service}`,
   streaming: "streaming",

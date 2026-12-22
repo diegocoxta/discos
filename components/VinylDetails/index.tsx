@@ -24,6 +24,7 @@ import {
   cleanName,
   formatDate,
   getAddedDate,
+  getNoteLink,
   getVisibleFields,
   isPriority,
   mergeNoteData,
@@ -154,7 +155,10 @@ export default function VinylDetails(props: VinylDetailsProps) {
   const fields = getVisibleFields(notes, t, intl);
   const streamingUrl = isCollection
     ? notes?.find((note) => note.name === STREAMING_FIELD)?.value?.trim()
-    : record.notes?.match(/https?:\/\/\S+/)?.[0];
+    : getNoteLink(record.notes, "streamingUrl");
+  const purchaseUrl = isCollection
+    ? undefined
+    : getNoteLink(record.notes, "purchaseLink");
   const streamingService =
     streamingUrl && URL.canParse(streamingUrl)
       ? (STREAMING_SERVICES[new URL(streamingUrl).hostname] ?? t.streaming)
@@ -261,7 +265,17 @@ export default function VinylDetails(props: VinylDetailsProps) {
             >
               {t.viewOnDiscogs}
             </a>
-            {!isCollection && (
+            {purchaseUrl && (
+              <a
+                href={purchaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.primary}
+              >
+                {t.buy}
+              </a>
+            )}
+            {!isCollection && !purchaseUrl && (
               <details className={styles.buy}>
                 <summary className={styles.primary}>
                   {t.search}

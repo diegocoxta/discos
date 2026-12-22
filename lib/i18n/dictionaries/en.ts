@@ -84,6 +84,7 @@ const en = {
   noResultsFor: (query: string) => `No results for “${query}”`,
 
   loadingRecord: "Loading record",
+  buy: "Buy",
   listen: "Listen",
   listenOn: (service: string) => `Listen on ${service}`,
   streaming: "streaming",
