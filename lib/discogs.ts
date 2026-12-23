@@ -44,7 +44,7 @@ async function getResponse(
       Authorization: `Discogs token=${process.env.DISCOGS_TOKEN}`,
       "X-Build": process.env.BUILD_ID ?? "",
     },
-    next: { revalidate },
+    next: { revalidate, tags: ["discogs"] },
   });
 
   if (request.status === 404) return null;

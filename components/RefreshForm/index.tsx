@@ -16,7 +16,6 @@ export default function RefreshForm() {
     failed: t.refreshFailed,
     started: t.refreshStarted,
     blocked: t.refreshBlocked,
-    cooldown: t.refreshCooldown,
   };
 
   return (

@@ -2,22 +2,20 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 
+import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 
 import { getTracklist } from "@/lib/discogs";
 
-export type RefreshStatus =
-  "idle" | "wrong" | "failed" | "started" | "blocked" | "cooldown";
+export type RefreshStatus = "idle" | "wrong" | "failed" | "started" | "blocked";
 
 export async function loadTracklist(id: string, instanceid?: string) {
   return getTracklist(String(id), instanceid ? String(instanceid) : undefined);
 }
 
-const COOLDOWN = 15 * 60 * 1000;
 const ATTEMPTS_WINDOW = 60 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const attempts = new Map<string, { count: number; since: number }>();
-let lastStart = 0;
 
 function digest(value: string) {
   return createHash("sha256").update(value).digest();
@@ -28,10 +26,9 @@ export async function refresh(
   formData: FormData,
 ): Promise<RefreshStatus> {
   const expected = process.env.DEPLOY_WEBHOOK_PASSWORD;
-  const url = process.env.DEPLOY_WEBHOOK_URL;
   const password = formData.get("password");
 
-  if (!expected || !url) return "failed";
+  if (!expected) return "failed";
 
   const now = Date.now();
   const forwarded = (await headers()).get("x-forwarded-for");
@@ -53,21 +50,7 @@ export async function refresh(
   }
 
   attempts.delete(client);
+  revalidateTag("discogs", "max");
 
-  if (
-    now - lastStart < COOLDOWN ||
-    now - Number(process.env.BUILD_ID) < COOLDOWN
-  ) {
-    return "cooldown";
-  }
-
-  try {
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) return "failed";
-
-    lastStart = now;
-    return "started";
-  } catch {
-    return "failed";
-  }
+  return "started";
 }

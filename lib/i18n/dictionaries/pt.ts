@@ -153,10 +153,9 @@ const pt: Dictionary = {
   refreshPassword: "Senha",
   refreshSubmit: "Atualizar o site",
   refreshWrong: "Senha incorreta.",
-  refreshFailed: "Não foi possível iniciar o deploy.",
-  refreshStarted: "Deploy iniciado.",
+  refreshFailed: "Não foi possível atualizar o site.",
+  refreshStarted: "Site atualizado. As páginas mudam na próxima visita.",
   refreshBlocked: "Muitas tentativas. Tente novamente mais tarde.",
-  refreshCooldown: "Um deploy rodou há pouco. Tente de novo em alguns minutos.",
 
   notFoundTitle: "Página não encontrada",
   notFoundDescription: "Este endereço não existe, ou o disco saiu da coleção.",

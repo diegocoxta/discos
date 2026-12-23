@@ -143,10 +143,9 @@ const en = {
   refreshPassword: "Password",
   refreshSubmit: "Refresh the site",
   refreshWrong: "Wrong password.",
-  refreshFailed: "Could not start the deploy.",
-  refreshStarted: "Deploy started.",
+  refreshFailed: "Could not refresh the site.",
+  refreshStarted: "Site refreshed. Pages update on their next visit.",
   refreshBlocked: "Too many attempts. Try again later.",
-  refreshCooldown: "A deploy ran recently. Try again in a few minutes.",
 
   notFoundTitle: "Page not found",
   notFoundDescription:

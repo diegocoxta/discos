@@ -4,7 +4,7 @@ How the code is organized and why. [README.md](README.md) covers what the site d
 
 ## Overview
 
-A read-only site over one person's [Discogs](https://www.discogs.com) account. There is no database and no auth. It is a Next.js App Router app: every page and image is rendered in the build from Discogs data, and Discogs changes show only after a new deploy. The one request made later is a record's tracklist, loaded in the browser. The UI is in English, Portuguese and Spanish.
+A read-only site over one person's [Discogs](https://www.discogs.com) account. There is no database and no auth. It is a Next.js App Router app: every page and image is rendered in the build from Discogs data and kept until a deploy or the hidden refresh page invalidates it. The one request made later is a record's tracklist, loaded in the browser. The UI is in English, Portuguese and Spanish.
 
 ## Data layer
 
@@ -17,9 +17,10 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   - a cached image keeps its last good version, and one never drawn answers 500, which isn't cached;
 - **Pagination.** `getAllPages` walks it.
 - **Caching.**
-  - Nothing revalidates: responses are cached forever (`revalidate: false`), and every request carries the build's `X-Build` header, so a deploy never reuses an earlier build's cache.
-  - The stories and the avatar on them read whatever the pages last cached, however old (`revalidate: false`), and are drawn in the build, so they change only with a deploy.
-  - Images are drawn once and kept until the next deploy: all in the build. They pass their own `revalidate` to the Discogs functions, since a fetch with a shorter one would shorten the image's too.
+  - Nothing revalidates on a timer: responses are cached forever (`revalidate: false`), and every request carries the build's `X-Build` header, so a deploy never reuses an earlier build's cache.
+  - Every Discogs response is tagged `discogs`. The `refresh` action calls `revalidateTag("discogs", "max")`: each page and image keeps serving its cached version and redraws in the background on its next visit, so Discogs is hit page by page, not all at once, and a failed redraw keeps the old one.
+  - The stories and the avatar on them read whatever the pages last cached, however old (`revalidate: false`), and are drawn in the build, so they change only with a deploy or a refresh.
+  - Images are drawn once and kept until the next deploy or refresh: all in the build. They pass their own `revalidate` to the Discogs functions, since a fetch with a shorter one would shorten the image's too.
   - That shortening is used on purpose when something is missing: a record or a filter not in the cached list is looked up again, and a cover that fails is fetched again, both with an hour (`RETRY`), so the image without its cover lasts only that. These routes return their 404 instead of calling `notFound()`, which Next would keep for as long as it can.
   - `createCachedImage` in [`lib/brand/images.tsx`](lib/brand/images.tsx) drops the `max-age=0` that `ImageResponse` sets, which would stop Vercel from keeping an image drawn after the build.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
@@ -29,7 +30,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
 - **Profile.** The user comes from `DISCOGS_USERNAME`. The name, avatar and bio shown across the site come from the Discogs profile (`getProfile`), never from code. The bio is the whole text of the welcome banner and the `/about` header, so it changes without a deploy.
 
-`lib/discogs.ts` is plain server code, not a server action. The browser reaches it only through [`lib/actions.ts`](lib/actions.ts). That file holds the one server action, `loadTracklist`, which the record panel calls. Everything exported from a `"use server"` file is a public endpoint, so it must stay small.
+`lib/discogs.ts` is plain server code, not a server action. The browser reaches it only through [`lib/actions.ts`](lib/actions.ts). That file holds two server actions: `loadTracklist`, which the record panel calls, and `refresh`, which checks the password from the hidden page at `DEPLOY_WEBHOOK_ROUTE` against `DEPLOY_WEBHOOK_PASSWORD` and invalidates the Discogs cache. Everything exported from a `"use server"` file is a public endpoint, so it must stay small.
 
 `findRecord` looks a record up in the collection (by id and instance) or the wishlist; the record page, its metadata and its images all go through it. A record shows everything from that list entry: title, artist, cover, styles, year, the copy's notes and the custom fields. Only the tracklist needs the release, and `getTracklist` fetches it only for a record `findRecord` found. So a made-up id, in a URL or in an action call, makes no request and gets a 404. When the release fails, the record still shows, with a notice where the tracklist would be.
 

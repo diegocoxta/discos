@@ -154,11 +154,9 @@ const es: Dictionary = {
   refreshPassword: "Contraseña",
   refreshSubmit: "Actualizar el sitio",
   refreshWrong: "Contraseña incorrecta.",
-  refreshFailed: "No se pudo iniciar el deploy.",
-  refreshStarted: "Deploy iniciado.",
+  refreshFailed: "No se pudo actualizar el sitio.",
+  refreshStarted: "Sitio actualizado. Las páginas cambian en su próxima visita.",
   refreshBlocked: "Demasiados intentos. Inténtalo más tarde.",
-  refreshCooldown:
-    "Hubo un deploy hace poco. Inténtalo de nuevo en unos minutos.",
 
   notFoundTitle: "Página no encontrada",
   notFoundDescription:

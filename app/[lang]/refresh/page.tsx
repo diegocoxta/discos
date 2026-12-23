@@ -28,8 +28,7 @@ export default async function RefreshPage() {
 
   if (
     !process.env.DEPLOY_WEBHOOK_ROUTE ||
-    !process.env.DEPLOY_WEBHOOK_PASSWORD ||
-    !process.env.DEPLOY_WEBHOOK_URL
+    !process.env.DEPLOY_WEBHOOK_PASSWORD
   ) {
     notFound();
   }
