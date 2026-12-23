@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 import { useI18n } from "@/components/I18n";
 
@@ -10,6 +11,7 @@ import styles from "./styles.module.css";
 
 export default function RefreshForm() {
   const { t } = useI18n();
+  const router = useRouter();
   const [status, action, pending] = useActionState(refresh, "idle");
   const messages = {
     wrong: t.refreshWrong,
@@ -17,6 +19,16 @@ export default function RefreshForm() {
     started: t.refreshStarted,
     blocked: t.refreshBlocked,
   };
+
+  useEffect(() => {
+    if (status !== "started") {
+      return;
+    }
+
+    const timeout = setTimeout(() => router.push("/"), 3000);
+
+    return () => clearTimeout(timeout);
+  }, [status, router]);
 
   return (
     <main className={styles.container}>
