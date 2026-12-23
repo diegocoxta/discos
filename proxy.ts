@@ -25,7 +25,7 @@ function rewrite(request: NextRequest, lang: string, path: string) {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const [, first, second] = pathname.split("/");
-  const hidden = process.env.DEPLOY_WEBHOOK_ROUTE;
+  const hidden = process.env.REFRESH_ROUTE;
 
   if (first === "refresh" || (isLocale(first) && second === "refresh")) {
     return rewrite(request, isLocale(first) ? first : locale(request), "/404");

@@ -25,7 +25,7 @@ export async function refresh(
   _status: RefreshStatus,
   formData: FormData,
 ): Promise<RefreshStatus> {
-  const expected = process.env.DEPLOY_WEBHOOK_PASSWORD;
+  const expected = process.env.REFRESH_PASSWORD;
   const password = formData.get("password");
 
   if (!expected) return "failed";

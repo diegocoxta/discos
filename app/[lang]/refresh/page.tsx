@@ -26,10 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RefreshPage() {
   await connection();
 
-  if (
-    !process.env.DEPLOY_WEBHOOK_ROUTE ||
-    !process.env.DEPLOY_WEBHOOK_PASSWORD
-  ) {
+  if (!process.env.REFRESH_ROUTE || !process.env.REFRESH_PASSWORD) {
     notFound();
   }
 

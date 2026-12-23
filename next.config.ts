@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    const hidden = process.env.DEPLOY_WEBHOOK_ROUTE;
+    const hidden = process.env.REFRESH_ROUTE;
     if (!hidden || !/^[\w-]+$/.test(hidden)) return [];
 
     return [
