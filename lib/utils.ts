@@ -214,6 +214,12 @@ function sortKey(value: string) {
   return value.replace(/^[^\p{L}\p{N}]+/u, "");
 }
 
+export function getInitial(name: string) {
+  const initial = sortKey(name).normalize("NFD").charAt(0).toUpperCase();
+
+  return /\p{L}/u.test(initial) ? initial : "#";
+}
+
 export type SortField = "artist" | "title" | "year" | "genre" | "date";
 export type SortOrder = "asc" | "desc";
 
@@ -346,13 +352,9 @@ export function addShelfPositions(
     sortAlphabetically(sortByAcquisition(onShelf, acquisitionFieldId)).map(
       (release) => {
         const name = getShelfName(release)!;
-        const initial = sortKey(
+        const letter = getInitial(
           cleanName(release.basic_information.artists[0].name),
-        )
-          .normalize("NFD")
-          .charAt(0)
-          .toUpperCase();
-        const letter = /\p{L}/u.test(initial) ? initial : "#";
+        );
 
         return [
           release.instance_id,
