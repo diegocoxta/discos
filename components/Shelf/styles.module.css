@@ -54,6 +54,7 @@
 
 .locked {
   overflow: hidden;
+  scroll-snap-type: none;
   overscroll-behavior: auto;
 }
 

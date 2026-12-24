@@ -21,6 +21,7 @@ import styles from "./styles.module.css";
 const STEP = 60;
 const VISIBLE = 9;
 const SETTLE_DELAY = 120;
+const SPIN_DURATION = 450;
 
 interface ShelfProps {
   records: (Want | Instance)[];
@@ -108,9 +109,33 @@ export default function Shelf(props: ShelfProps) {
   }, []);
 
   useEffect(() => {
-    if (openIndex >= 0) {
-      spinToIndex(scrollerRef.current!, indexRef.current, openIndex);
-    }
+    const scroller = scrollerRef.current;
+    if (openIndex < 0 || !scroller) return;
+
+    const distance = openIndex - indexRef.current;
+    const from =
+      openIndex - Math.sign(distance) * Math.min(Math.abs(distance), VISIBLE);
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches
+      ? 1
+      : SPIN_DURATION;
+    const startedAt = performance.now();
+    let frame = requestAnimationFrame(function spin(now) {
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
+      const position = openIndex - (openIndex - from) * (1 - progress) ** 3;
+
+      scrollToIndex(scroller, position, "instant");
+      scroller.style.setProperty("--position", String(position));
+      indexRef.current = Math.round(position);
+      setIndex(indexRef.current);
+
+      if (progress < 1) frame = requestAnimationFrame(spin);
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      scrollToIndex(scroller, openIndex, "instant");
+    };
   }, [openIndex]);
 
   function onScroll(event: React.UIEvent<HTMLDivElement>) {
