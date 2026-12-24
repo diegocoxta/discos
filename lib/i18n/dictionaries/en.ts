@@ -16,6 +16,7 @@ const en = {
   collection: "Collection",
   all: "All",
   recent: "Recently Added",
+  shelf: "Shelf",
   artists: "Artists",
   genres: "Genres",
   releaseYear: "Release year",
@@ -43,6 +44,8 @@ const en = {
   hello: (name: string) => `Hi, I'm ${name}.`,
 
   recentDescription: "The records in the collection in the order they arrived.",
+  shelfDescription:
+    "The collection on a 3D shelf, to flip through record by record.",
   wishlistDescription: "The records I'm still looking for.",
   aboutDescription:
     "Numbers and trivia from my record collection: artists, styles, decades and countries.",
@@ -53,6 +56,7 @@ const en = {
   acquiredIn: (year: string) => `Acquired in ${year}`,
   releasedIn: (year: string) => `Released in ${year}`,
 
+  shelfMode: "Switch between horizontal shelf and vertical crate",
   random: "Open a random record",
   viewAndSort: "View and sort",
   viewAs: "View as",

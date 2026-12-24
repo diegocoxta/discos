@@ -11,7 +11,9 @@ function subscribe(onChange: () => void) {
 }
 
 function getView(): ListView {
-  return document.documentElement.dataset.view === "list" ? "list" : "grid";
+  const { view } = document.documentElement.dataset;
+
+  return view === "list" || view === "shelf" ? view : "grid";
 }
 
 function getServerView(): ListView {
@@ -21,12 +23,12 @@ function getServerView(): ListView {
 function updateView(view: ListView) {
   const root = document.documentElement;
 
-  if (view === "list") {
-    root.dataset.view = "list";
-    savePreference("view", "list");
-  } else {
+  if (view === "grid") {
     delete root.dataset.view;
     savePreference("view", null);
+  } else {
+    root.dataset.view = view;
+    savePreference("view", view);
   }
 
   window.dispatchEvent(new Event(VIEW_EVENT));

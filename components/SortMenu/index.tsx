@@ -9,7 +9,7 @@ import { SortField, SortOrder } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
-export type ListView = "grid" | "list";
+export type ListView = "grid" | "list" | "shelf";
 
 interface SortMenuProps {
   field: SortField;
@@ -58,6 +58,7 @@ export default function SortMenu(props: SortMenuProps) {
   const views: { value: ListView; label: string }[] = [
     { value: "grid", label: t.grid },
     { value: "list", label: t.list },
+    { value: "shelf", label: t.shelf },
   ];
 
   const orders: { value: SortOrder; label: string }[] = [

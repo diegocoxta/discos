@@ -62,6 +62,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
 - **Top-level pages:**
   - [`page.tsx`](app/[lang]/page.tsx): the whole collection, under a closable [`Welcome`](components/Welcome/index.tsx) banner (saved as `data-welcome` on `<html>`, like the theme, but only until the next build: the saved value is the `BUILD_ID` from `next.config.ts`).
   - [`recent/`](app/[lang]/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
+  - [`shelf/`](app/[lang]/shelf/page.tsx): the whole collection, opened in the shelf view (see VinylList) whatever the saved one is. Picking another view there goes to the home page.
   - [`wishlist/`](app/[lang]/wishlist/page.tsx).
   - [`about/`](app/[lang]/about/page.tsx): stats, with the artists' countries on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Only its links and their hover labels run in the browser ([`Places`](components/WorldMap/components/Places/index.tsx)). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image. The collection value (minimum, median and maximum) is shown as Discogs formats it, in the account's currency.
 - **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, country, artist, style, release-year, acquisition-year and status listings.
@@ -113,7 +114,8 @@ Its files:
   - the tab title;
   - loading the tracklist through `loadTracklist`. The rest of the panel shows at once from the list.
 - [`hooks/useListQuery.ts`](components/VinylList/hooks/useListQuery.ts): search and sort in the URL.
-- [`hooks/useListView.ts`](components/VinylList/hooks/useListView.ts): grid or list, saved like the theme as `data-view` on `<html>`.
+- [`hooks/useListView.ts`](components/VinylList/hooks/useListView.ts): grid, list or shelf, saved like the theme as `data-view` on `<html>`.
+- [`Shelf`](components/Shelf/index.tsx): the shelf view, in 3D with CSS transforms, of whatever the list shows (filter, search and sort included). The scroll position becomes the `--position` variable each record's transform is computed from, and only the records around it are in the DOM. `data-shelf` on `<html>` picks the layout: a crate (scrolls down) on upright phones, a curved shelf (scrolls sideways) otherwise. A header button switches it without saving. The panel opens under it, and the shelf turns to the open record. While the panel is open the shelf is locked: it can't be scrolled, and the other records and the letters don't respond.
 - [`components/RecordCard`](components/VinylList/components/RecordCard/index.tsx) and [`components/RecordPanel`](components/VinylList/components/RecordPanel/index.tsx): a card, with an icon for its `Status` beside the title (`STATUS_ICONS`), and the open panel.
 - [`search.ts`](components/VinylList/search.ts): the Fuse.js search.
 

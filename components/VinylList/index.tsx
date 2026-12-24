@@ -2,13 +2,18 @@
 
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Shuffle } from "lucide-react";
+import {
+  GalleryHorizontalEnd,
+  GalleryVerticalEnd,
+  Shuffle,
+} from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
 import PageHeader from "@/components/PageHeader";
 import SearchBox from "@/components/SearchBox";
 import ShareLink from "@/components/ShareLink";
-import SortMenu from "@/components/SortMenu";
+import Shelf from "@/components/Shelf";
+import SortMenu, { type ListView } from "@/components/SortMenu";
 import Skeleton from "@/components/Skeleton";
 
 import {
@@ -48,6 +53,12 @@ interface VinylListProps {
 
 const GRID_GAP = 20;
 
+function toggleShelfMode() {
+  const root = document.documentElement;
+
+  root.dataset.shelf = root.dataset.shelf === "crate" ? "row" : "crate";
+}
+
 function VinylListContent(props: VinylListProps & ListQuery) {
   const { t } = useI18n();
   const router = useRouter();
@@ -67,6 +78,13 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const [columns, setColumns] = useState(1);
   const record = useOpenRecord(found);
 
+  function changeView(next: ListView) {
+    setView(next);
+    if (next !== "shelf" && record.listPath === "/shelf") {
+      router.push(`/${window.location.search}`);
+    }
+  }
+
   useEffect(() => {
     const element = listRef.current;
     if (!element) return;
@@ -83,6 +101,20 @@ function VinylListContent(props: VinylListProps & ListQuery) {
 
     return () => observer.disconnect();
   }, [view]);
+
+  function renderPanel(item: Want | Instance, notch: string) {
+    return (
+      <RecordPanel
+        key="panel"
+        ref={record.panelRef}
+        record={item}
+        customFields={props.customFields}
+        tracklist={record.tracklist}
+        notch={notch}
+        onClose={record.close}
+      />
+    );
+  }
 
   function renderRecords(records: (Want | Instance)[]) {
     const openIndex = records.findIndex(
@@ -113,24 +145,16 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             onToggle={(event) => record.toggle(event, item)}
             onSearchArtist={(artist) => searchFor(artist, record.listPath)}
           />,
-          index === panelAfter && (
-            <RecordPanel
-              key="panel"
-              ref={record.panelRef}
-              record={records[openIndex]}
-              customFields={props.customFields}
-              tracklist={record.tracklist}
-              notch={notch}
-              onClose={record.close}
-            />
-          ),
+          index === panelAfter && renderPanel(records[openIndex], notch),
         ])}
       </ul>
     );
   }
 
   return (
-    <section>
+    <section
+      className={`${styles.container} ${view === "shelf" ? styles.shelf : ""}`}
+    >
       <PageHeader
         title={props.title}
         subtitle={props.subtitle}
@@ -146,9 +170,21 @@ function VinylListContent(props: VinylListProps & ListQuery) {
         }
       >
         <div className={styles.tools}>
+          {view === "shelf" && (
+            <button
+              type="button"
+              className={styles.tool}
+              aria-label={t.shelfMode}
+              title={t.shelfMode}
+              onClick={toggleShelfMode}
+            >
+              <GalleryVerticalEnd aria-hidden className={styles.toCrate} />
+              <GalleryHorizontalEnd aria-hidden className={styles.toRow} />
+            </button>
+          )}
           <button
             type="button"
-            className={styles.shuffle}
+            className={styles.tool}
             aria-label={t.random}
             title={t.random}
             disabled={playable.length === 0}
@@ -162,7 +198,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             dateLabel={isWishlist ? t.addedDate : t.acquiredDate}
             onChange={props.groupedAt === undefined ? updateSort : undefined}
             view={view}
-            onViewChange={setView}
+            onViewChange={changeView}
           />
         </div>
         <SearchBox
@@ -171,7 +207,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
         />
       </PageHeader>
 
-      {props.query === "" && props.banner}
+      {props.query === "" && view !== "shelf" && props.banner}
 
       {found.length === 0 && (
         <p className={styles.empty}>
@@ -179,16 +215,35 @@ function VinylListContent(props: VinylListProps & ListQuery) {
         </p>
       )}
 
-      <div ref={listRef}>
-        {sections.map((section) => (
-          <Fragment key={section.title ?? "all"}>
-            {section.title && (
-              <h2 className={styles.sectionTitle}>{section.title}</h2>
+      {view === "shelf" ? (
+        found.length > 0 && (
+          <>
+            <Shelf
+              key={`${props.query} ${props.sortField} ${props.sortOrder}`}
+              records={sections.flatMap((section) => section.records)}
+              sortField={
+                props.groupedAt === undefined ? props.sortField : "date"
+              }
+              openKey={record.openKey}
+              onToggle={record.toggle}
+            />
+            {record.open && (
+              <ul className={styles.list}>{renderPanel(record.open, "50%")}</ul>
             )}
-            {renderRecords(section.records)}
-          </Fragment>
-        ))}
-      </div>
+          </>
+        )
+      ) : (
+        <div ref={listRef}>
+          {sections.map((section) => (
+            <Fragment key={section.title ?? "all"}>
+              {section.title && (
+                <h2 className={styles.sectionTitle}>{section.title}</h2>
+              )}
+              {renderRecords(section.records)}
+            </Fragment>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -211,7 +266,11 @@ export function VinylListSkeleton() {
   const { t } = useI18n();
 
   return (
-    <section role="status" aria-label={t.loadingRecords}>
+    <section
+      className={styles.container}
+      role="status"
+      aria-label={t.loadingRecords}
+    >
       <PageHeader
         title={<Skeleton className={styles.titleSkeleton} />}
         subtitle={<Skeleton className={styles.subtitleSkeleton} />}

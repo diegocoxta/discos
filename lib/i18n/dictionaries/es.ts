@@ -22,6 +22,7 @@ const es: Dictionary = {
   collection: "Colección",
   all: "Todos",
   recent: "Agregados recientemente",
+  shelf: "Estante",
   artists: "Artistas",
   genres: "Géneros",
   releaseYear: "Año de lanzamiento",
@@ -49,6 +50,8 @@ const es: Dictionary = {
   hello: (name: string) => `Hola, soy ${name}.`,
 
   recentDescription: "Los discos de la colección en el orden en que llegaron.",
+  shelfDescription:
+    "La colección en un estante 3D, para recorrer disco por disco.",
   wishlistDescription: "Los discos que todavía estoy buscando.",
   aboutDescription:
     "Números y curiosidades de mi colección de discos: artistas, estilos, décadas y países.",
@@ -63,6 +66,7 @@ const es: Dictionary = {
   acquiredIn: (year: string) => `Adquiridos en ${year}`,
   releasedIn: (year: string) => `Lanzados en ${year}`,
 
+  shelfMode: "Cambiar entre estante horizontal y cajón vertical",
   random: "Abrir un disco al azar",
   viewAndSort: "Ver y ordenar",
   viewAs: "Ver como",
@@ -155,7 +159,8 @@ const es: Dictionary = {
   refreshSubmit: "Actualizar el sitio",
   refreshWrong: "Contraseña incorrecta.",
   refreshFailed: "No se pudo actualizar el sitio.",
-  refreshStarted: "Sitio actualizado. Las páginas cambian en su próxima visita.",
+  refreshStarted:
+    "Sitio actualizado. Las páginas cambian en su próxima visita.",
   refreshBlocked: "Demasiados intentos. Inténtalo más tarde.",
 
   notFoundTitle: "Página no encontrada",

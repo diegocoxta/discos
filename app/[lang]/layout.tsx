@@ -78,9 +78,16 @@ const PREFERENCES_SCRIPT = `(function () {
   }
   applyTheme();
   light.addEventListener("change", applyTheme);
+  var crate = window.matchMedia("(orientation: portrait) and (width < 768px)");
+  function applyShelf() {
+    root.dataset.shelf = crate.matches ? "crate" : "row";
+  }
+  applyShelf();
+  crate.addEventListener("change", applyShelf);
   if (read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
   if (read("layout") === "full") root.dataset.layout = "full";
-  if (read("view") === "list") root.dataset.view = "list";
+  var view = location.pathname === "/shelf" ? "shelf" : read("view");
+  if (view === "list" || view === "shelf") root.dataset.view = view;
   if (read("welcome") === "${process.env.BUILD_ID}") root.dataset.welcome = "hidden";
 })();`;
 

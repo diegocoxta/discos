@@ -22,6 +22,7 @@ const pt: Dictionary = {
   collection: "Coleção",
   all: "Todos",
   recent: "Adicionados recentemente",
+  shelf: "Estante",
   artists: "Artistas",
   genres: "Gêneros",
   releaseYear: "Ano de lançamento",
@@ -49,6 +50,8 @@ const pt: Dictionary = {
   hello: (name: string) => `Oi, eu sou ${name}.`,
 
   recentDescription: "Os discos da coleção na ordem em que chegaram.",
+  shelfDescription:
+    "A coleção em uma estante 3D, para folhear disco por disco.",
   wishlistDescription: "Os discos que ainda estou procurando.",
   aboutDescription:
     "Números e curiosidades da minha coleção de discos: artistas, estilos, décadas e países.",
@@ -63,6 +66,7 @@ const pt: Dictionary = {
   acquiredIn: (year: string) => `Adquiridos em ${year}`,
   releasedIn: (year: string) => `Lançados em ${year}`,
 
+  shelfMode: "Alternar entre estante horizontal e caixote vertical",
   random: "Abrir um disco aleatório",
   viewAndSort: "Ver e ordenar",
   viewAs: "Ver como",
