@@ -57,7 +57,6 @@ export default function RecordCard(props: RecordCardProps) {
               alt={t.cover(record.basic_information.title)}
               width={300}
               height={300}
-              sizes="(width < 768px) 50vw, 220px"
             />
           )}
         </span>
