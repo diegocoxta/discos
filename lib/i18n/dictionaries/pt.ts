@@ -10,6 +10,7 @@ const COUNTRY_PREPOSITIONS = {
 const pt: Dictionary = {
   appDescription: "Minha pequena coleção de vinis",
   records: (count: number) => `${count} ${count === 1 ? "disco" : "discos"}`,
+  recordsOf: (count: number, total: number) => `${count} de ${total} discos`,
   close: "Fechar",
 
   theme: "Alternar entre tema claro e escuro",

@@ -4,6 +4,7 @@ const COUNTRIES_WITH_THE =
 const en = {
   appDescription: "My little vinyl collection",
   records: (count: number) => `${count} ${count === 1 ? "record" : "records"}`,
+  recordsOf: (count: number, total: number) => `${count} of ${total} records`,
   close: "Close",
 
   theme: "Switch between light and dark theme",

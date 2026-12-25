@@ -35,7 +35,7 @@ export async function GET(
 
   return createListStory({
     title: folder.name,
-    note: getDictionary(locale).records(releases.length),
+    note: getDictionary(locale).recordsOf(releases.length, WEEKS),
     locale,
     covers: releases
       .toReversed()
