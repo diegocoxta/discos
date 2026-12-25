@@ -21,6 +21,8 @@ export function getFolderTitle(name: string, t: Dictionary) {
   return names[name.toLowerCase()] ?? name;
 }
 
+export const WEEKS_FOLDER_ID = "9731586";
+
 const REGIONS = new Intl.DisplayNames(["en"], {
   type: "region",
   fallback: "none",

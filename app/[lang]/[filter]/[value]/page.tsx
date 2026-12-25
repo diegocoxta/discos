@@ -6,7 +6,11 @@ import VinylList from "@/components/VinylList";
 import { getCollection, getCustomFields, getFolders } from "@/lib/discogs";
 import { FILTERS, getFilteredList } from "@/lib/filters";
 import { getI18n } from "@/lib/i18n/server";
-import { getFilterPaths, sortAlphabetically } from "@/lib/utils";
+import {
+  getFilterPaths,
+  sortAlphabetically,
+  WEEKS_FOLDER_ID,
+} from "@/lib/utils";
 
 export const dynamicParams = true;
 
@@ -64,6 +68,11 @@ export default async function FilterPage(props: FilterPageProps) {
       title={filtered.title}
       subtitle={filtered.subtitle}
       updatedAt={filtered.date}
+      story={
+        filter === "folder" && value === WEEKS_FOLDER_ID
+          ? "/images/story/weeks"
+          : undefined
+      }
     />
   );
 }

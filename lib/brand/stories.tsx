@@ -557,6 +557,7 @@ function getNote(chart: Chart, about: About, t: Dictionary) {
 function Story(
   props: React.PropsWithChildren<{
     title: string;
+    titleSize?: number;
     note?: string;
     footer: string;
     avatar?: string;
@@ -575,7 +576,11 @@ function Story(
         padding: `250px ${MARGIN}px`,
       }}
     >
-      <StoryHeader title={props.title} note={props.note} />
+      <StoryHeader
+        title={props.title}
+        titleSize={props.titleSize}
+        note={props.note}
+      />
       {!props.fill && <div style={{ flexShrink: 0, height: 60 }} />}
       {props.children}
       {!props.fill && <div style={{ flexGrow: 1 }} />}
@@ -938,24 +943,64 @@ function FadingMosaic(props: { covers: (string | undefined)[] }) {
   );
 }
 
+function WeekGrid(props: { covers: (string | undefined)[]; weeks: number }) {
+  const gap = 12;
+  const columns = 7;
+  const size = Math.floor((WIDTH - gap * (columns - 1)) / columns);
+
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", width: WIDTH, gap }}>
+      {Array.from({ length: props.weeks }, (_, index) => (
+        <div
+          key={index}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: size,
+            height: size,
+            border: `1px solid ${BRAND.salmon}`,
+            fontSize: 40,
+            color: BRAND.salmon,
+          }}
+        >
+          {index < props.covers.length ? (
+            <Cover
+              src={props.covers[index]}
+              size={size - 18}
+              style={{ borderRadius: 0 }}
+            />
+          ) : (
+            "?"
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ListStoryImage(props: {
   title: string;
   note: string;
   footer: string;
   covers: (string | undefined)[];
+  weeks?: number;
   avatar?: string;
 }) {
-  const hasMore = props.covers.length > FULL_MOSAIC;
+  const hasMore = !props.weeks && props.covers.length > FULL_MOSAIC;
 
   return (
     <Story
       title={props.title}
+      titleSize={props.weeks && 74}
       note={props.note}
       footer={props.footer}
       avatar={props.avatar}
       fill={hasMore}
     >
-      {hasMore ? (
+      {props.weeks ? (
+        <WeekGrid covers={props.covers} weeks={props.weeks} />
+      ) : hasMore ? (
         <FadingMosaic covers={props.covers} />
       ) : (
         <Mosaic covers={props.covers} />
@@ -969,12 +1014,15 @@ export async function createListStory(props: {
   note: string;
   locale: Locale;
   covers: (string | undefined)[];
+  weeks?: number;
   filename: string;
 }) {
   const [fonts, avatar, covers] = await Promise.all([
     loadFonts(),
     loadAvatar(),
-    Promise.all(props.covers.slice(0, LIST_STORY_COVERS).map(loadImage)),
+    Promise.all(
+      props.covers.slice(0, props.weeks ?? LIST_STORY_COVERS).map(loadImage),
+    ),
   ]);
 
   return createCachedImage(
@@ -983,6 +1031,7 @@ export async function createListStory(props: {
       note={props.note}
       footer={getDictionary(props.locale).appDescription}
       covers={covers}
+      weeks={props.weeks}
       avatar={avatar}
     />,
     {
