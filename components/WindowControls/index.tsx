@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useState } from "react";
 import {
   Maximize2,
   Minimize2,
@@ -9,7 +10,7 @@ import {
   Sun,
 } from "lucide-react";
 
-import { useI18n } from "@/components/I18n";
+import { useI18n, useLocalPathname } from "@/components/I18n";
 import LanguagePicker from "@/components/LanguagePicker";
 
 import styles from "./styles.module.css";
@@ -22,6 +23,14 @@ export function savePreference(key: string, value: string | null) {
       localStorage.removeItem(key);
     }
   } catch {}
+}
+
+function readPreference(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
 
 function toggleTheme() {
@@ -43,15 +52,13 @@ function toggleLayout() {
   }
 }
 
-function toggleSidebar() {
+function setSidebarHidden(isHidden: boolean) {
   const root = document.documentElement;
 
-  if (root.dataset.sidebar === "hidden") {
-    delete root.dataset.sidebar;
-    savePreference("sidebar", null);
-  } else {
+  if (isHidden) {
     root.dataset.sidebar = "hidden";
-    savePreference("sidebar", "hidden");
+  } else {
+    delete root.dataset.sidebar;
   }
 }
 
@@ -74,6 +81,22 @@ export function ThemeButton(props: { className?: string }) {
 
 export default function WindowControls() {
   const { t } = useI18n();
+  const pathname = useLocalPathname();
+  const [isShelf] = useState(pathname === "/shelf");
+
+  useLayoutEffect(() => {
+    if (!isShelf) return;
+
+    setSidebarHidden(true);
+    return () => setSidebarHidden(readPreference("sidebar") === "hidden");
+  }, [isShelf]);
+
+  function toggleSidebar() {
+    const isHidden = document.documentElement.dataset.sidebar !== "hidden";
+
+    setSidebarHidden(isHidden);
+    if (!isShelf) savePreference("sidebar", isHidden ? "hidden" : null);
+  }
 
   return (
     <div className={styles.container}>
