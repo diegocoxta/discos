@@ -40,25 +40,13 @@ function toggleTheme() {
   savePreference("theme", next);
 }
 
-function toggleLayout() {
+function applyPreference(key: "sidebar" | "layout", value: string | null) {
   const root = document.documentElement;
 
-  if (root.dataset.layout === "full") {
-    delete root.dataset.layout;
-    savePreference("layout", null);
+  if (value) {
+    root.dataset[key] = value;
   } else {
-    root.dataset.layout = "full";
-    savePreference("layout", "full");
-  }
-}
-
-function setSidebarHidden(isHidden: boolean) {
-  const root = document.documentElement;
-
-  if (isHidden) {
-    root.dataset.sidebar = "hidden";
-  } else {
-    delete root.dataset.sidebar;
+    delete root.dataset[key];
   }
 }
 
@@ -87,15 +75,19 @@ export default function WindowControls() {
   useLayoutEffect(() => {
     if (!isShelf) return;
 
-    setSidebarHidden(true);
-    return () => setSidebarHidden(readPreference("sidebar") === "hidden");
+    applyPreference("sidebar", "hidden");
+    applyPreference("layout", "full");
+    return () => {
+      applyPreference("sidebar", readPreference("sidebar"));
+      applyPreference("layout", readPreference("layout"));
+    };
   }, [isShelf]);
 
-  function toggleSidebar() {
-    const isHidden = document.documentElement.dataset.sidebar !== "hidden";
+  function togglePreference(key: "sidebar" | "layout", value: string) {
+    const next = document.documentElement.dataset[key] ? null : value;
 
-    setSidebarHidden(isHidden);
-    if (!isShelf) savePreference("sidebar", isHidden ? "hidden" : null);
+    applyPreference(key, next);
+    if (!isShelf) savePreference(key, next);
   }
 
   return (
@@ -103,7 +95,7 @@ export default function WindowControls() {
       <button
         type="button"
         className={styles.button}
-        onClick={toggleSidebar}
+        onClick={() => togglePreference("sidebar", "hidden")}
         aria-label={t.sidebar}
         title={t.sidebar}
       >
@@ -119,7 +111,7 @@ export default function WindowControls() {
       <button
         type="button"
         className={`${styles.button} ${styles.extra}`}
-        onClick={toggleLayout}
+        onClick={() => togglePreference("layout", "full")}
         aria-label={t.layout}
         title={t.layout}
       >

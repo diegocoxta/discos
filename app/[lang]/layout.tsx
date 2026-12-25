@@ -86,7 +86,7 @@ const PREFERENCES_SCRIPT = `(function () {
   crate.addEventListener("change", applyShelf);
   var isShelf = location.pathname === "/shelf";
   if (isShelf || read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
-  if (read("layout") === "full") root.dataset.layout = "full";
+  if (isShelf || read("layout") === "full") root.dataset.layout = "full";
   var view = isShelf ? "shelf" : read("view");
   if (view === "list" || view === "shelf") root.dataset.view = view;
   if (read("welcome") === "${process.env.BUILD_ID}") root.dataset.welcome = "hidden";
