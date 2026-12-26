@@ -83,10 +83,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
               counted: true,
               records: sorted.filter(isPriority),
             },
-            {
-              title: t.others,
-              records: sorted.filter((item) => !isPriority(item)),
-            },
+            { records: sorted.filter((item) => !isPriority(item)) },
           ].filter((section) => section.records.length > 0)
         : [{ records: sorted }];
   const listRef = useRef<HTMLDivElement>(null);
@@ -249,8 +246,9 @@ function VinylListContent(props: VinylListProps & ListQuery) {
         )
       ) : (
         <div ref={listRef}>
-          {sections.map((section) => (
+          {sections.map((section, index) => (
             <Fragment key={section.title ?? "all"}>
+              {!section.title && index > 0 && <hr className={styles.divider} />}
               {section.title && (
                 <h2 className={styles.sectionTitle}>
                   {section.title}

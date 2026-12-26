@@ -103,6 +103,16 @@
   }
 }
 
+.divider {
+  margin: 28px 0;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+
+  @media (width >= 768px) {
+    margin-inline: 8px;
+  }
+}
+
 .empty {
   color: var(--secondary-text-color);
 }

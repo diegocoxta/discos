@@ -189,6 +189,10 @@
     }
   }
 
+  &:has(+ hr) .item:last-child::after {
+    display: none;
+  }
+
   .link {
     display: contents;
   }

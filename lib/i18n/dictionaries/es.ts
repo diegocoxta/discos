@@ -89,7 +89,6 @@ const es: Dictionary = {
   thisYear: "Este año",
   undated: "Sin fecha",
   priorities: "Prioritarios",
-  others: "Otros",
   cover: (title: string) => `Portada del disco ${title}`,
   artistRecords: (artist: string) => `Ver los discos de ${artist}`,
   searchArtist: (artist: string) => `Buscar ${artist}`,
