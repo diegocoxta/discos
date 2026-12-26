@@ -166,7 +166,7 @@ export function sortByAcquisition(
       ...release,
       date_added:
         release.notes?.find((note) => note.field_id === acquisitionFieldId)
-          ?.value ?? release.date_added,
+          ?.value ?? release.date_added.slice(0, 7),
     }))
     .toSorted(
       (a, b) =>
@@ -194,7 +194,8 @@ export function groupByAcquisition<T extends Want | Instance>(
 
     let title;
     if (Number.isNaN(monthsAgo)) title = t.undated;
-    else if (monthsAgo <= 0) title = t.thisMonth;
+    else if (monthsAgo < 0) title = t.upcoming;
+    else if (monthsAgo === 0) title = t.thisMonth;
     else if (monthsAgo < 3) title = t.last3Months;
     else if (monthsAgo < 6) title = t.last6Months;
     else if (date.getUTCFullYear() === now.getUTCFullYear()) {

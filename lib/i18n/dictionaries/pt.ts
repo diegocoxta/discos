@@ -88,6 +88,7 @@ const pt: Dictionary = {
   descending: "Decrescente",
 
   loadingRecords: "Carregando discos",
+  upcoming: "Em breve",
   thisMonth: "Este mês",
   last3Months: "Últimos 3 meses",
   last6Months: "Últimos 6 meses",

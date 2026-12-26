@@ -78,6 +78,7 @@ const en = {
   descending: "Descending",
 
   loadingRecords: "Loading records",
+  upcoming: "Coming Soon",
   thisMonth: "This Month",
   last3Months: "Last 3 Months",
   last6Months: "Last 6 Months",
