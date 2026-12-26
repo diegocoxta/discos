@@ -1,6 +1,10 @@
 "use client";
 
+import { ChevronsUp } from "lucide-react";
+
 import { useI18n } from "@/components/I18n";
+
+import { PRIORITY } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -26,11 +30,12 @@ export default function Letters(props: LettersProps) {
           key={letter}
           type="button"
           className={styles.letter}
+          aria-label={letter === PRIORITY ? t.priorities : undefined}
           disabled={props.isDisabled(letter)}
           aria-current={letter === props.current || undefined}
           onClick={() => props.onSelect(letter)}
         >
-          {letter}
+          {letter === PRIORITY ? <ChevronsUp aria-hidden /> : letter}
         </button>
       ))}
     </div>

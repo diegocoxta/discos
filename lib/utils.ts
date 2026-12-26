@@ -301,8 +301,10 @@ export function getTags(record: Want | Instance) {
   ];
 }
 
+export const PRIORITY = "priority";
+
 export function isPriority(record: Want | Instance) {
-  return getTags(record).includes("priority");
+  return getTags(record).includes(PRIORITY);
 }
 
 export function sortRecords<T extends Want | Instance>(

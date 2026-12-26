@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import Letters from "@/components/Letters";
 
-import type { SortOrder } from "@/lib/utils";
+import { PRIORITY, type SortOrder } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -20,8 +20,11 @@ export default function LetterIndex(props: LetterIndexProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const jumpRef = useRef<number>(undefined);
   const railRef = useRef<DOMRect>(undefined);
-  const alphabet = [...new Set([...ALPHABET, ...props.letters])];
+  const alphabet = [...new Set([...ALPHABET, ...props.letters])].filter(
+    (letter) => letter !== PRIORITY,
+  );
   if (props.order === "desc") alphabet.reverse();
+  if (props.letters.includes(PRIORITY)) alphabet.unshift(PRIORITY);
 
   useEffect(() => {
     const list = containerRef.current?.parentElement;
@@ -49,9 +52,13 @@ export default function LetterIndex(props: LetterIndexProps) {
   }, [props.letters]);
 
   function goToLetter(letter: string) {
-    containerRef.current?.parentElement
-      ?.querySelector(`[data-letter="${letter}"]`)
-      ?.scrollIntoView();
+    const container = containerRef.current;
+    const target =
+      letter === PRIORITY
+        ? container
+        : container?.parentElement?.querySelector(`[data-letter="${letter}"]`);
+
+    target?.scrollIntoView();
     jumpRef.current = window.scrollY;
     setCurrent(letter);
   }

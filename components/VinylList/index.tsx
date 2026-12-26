@@ -25,6 +25,7 @@ import {
   groupByAcquisition,
   isInTransit,
   isPriority,
+  PRIORITY,
   sortRecords,
 } from "@/lib/utils";
 import { pickRandom } from "@/lib/random";
@@ -90,13 +91,17 @@ function VinylListContent(props: VinylListProps & ListQuery) {
           ].filter((section) => section.records.length > 0)
         : [{ records: sorted }];
   const sortField = props.groupedAt === undefined ? props.sortField : "date";
-  const letters = [
-    ...new Set(sorted.flatMap((item) => getLetter(item, sortField) ?? [])),
-  ];
+  const letters = [...new Set(sorted.flatMap((item) => getMark(item) ?? []))];
   const listRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useListView();
   const [columns, setColumns] = useState(1);
   const record = useOpenRecord(found);
+
+  function getMark(item: Want | Instance) {
+    return isWishlist && isPriority(item)
+      ? PRIORITY
+      : getLetter(item, sortField);
+  }
 
   function changeView(next: ListView) {
     setView(next);
@@ -162,7 +167,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             statusField={statusField}
             colorField={colorField}
             recordKey={recordKey(item)}
-            letter={getLetter(item, sortField) ?? ""}
+            letter={getMark(item) ?? ""}
             isOpen={index === openIndex}
             onToggle={(event) => record.toggle(event, item)}
             onSearchArtist={(artist) => searchFor(artist, record.listPath)}
