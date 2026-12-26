@@ -1,6 +1,6 @@
 .container {
   --panel-color: var(--panel-fallback-color);
-  --panel-accent: #ffd9a8;
+  --panel-accent: var(--accent-on-dark);
   --panel-text: #fff;
 
   position: relative;

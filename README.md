@@ -49,6 +49,7 @@ Fill in `.env`:
 | `DISCOGS_TOKEN`    | yes      | A personal access token, generated at [discogs.com/settings/developers](https://www.discogs.com/settings/developers). |
 | `SITE_URL`         | no       | Public URL of the site, used for absolute links in share previews and shown on the share images.                      |
 | `APP_NAME`         | no       | Name of the site in titles, share images and the installed app. Defaults to `discos.`.                                |
+| `ACCENT_COLOR`     | no       | Accent hex color, in quotes. The site, icon and share images take their tones from it. Defaults to `"#781e0e"`.       |
 | `DISCOGS_API_URL`  | no       | Another address for the Discogs API, to test against a local mock without spending the rate limit.                    |
 
 Then start the dev server:

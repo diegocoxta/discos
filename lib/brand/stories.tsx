@@ -185,7 +185,7 @@ function DecadesChart(props: ChartProps) {
             fontWeight: 700,
             lineHeight: 1,
             letterSpacing: "-0.03em",
-            color: BRAND.salmon,
+            color: BRAND.accentOnDark,
           }}
         >
           {t.decade(topDecade.decade)}
@@ -208,7 +208,7 @@ function DecadesChart(props: ChartProps) {
       >
         {decades.map(({ decade, count }) => {
           const isTop = decade === topDecade.decade;
-          const color = isTop ? BRAND.salmon : BRAND.secondary;
+          const color = isTop ? BRAND.accentOnDark : BRAND.secondary;
 
           return (
             <div
@@ -238,7 +238,7 @@ function DecadesChart(props: ChartProps) {
                   maxWidth: 110,
                   height: Math.max(4, (count / topDecade.count) * 490),
                   borderRadius: "10px 10px 0 0",
-                  background: isTop ? BRAND.salmon : "#48484a",
+                  background: isTop ? BRAND.accentOnDark : "#48484a",
                 }}
               />
               <div
@@ -273,11 +273,11 @@ function CountriesChart(props: ChartProps) {
       ),
       ...world.places.map(
         ({ d, ratio }) =>
-          `<path d="${d}" fill="${BRAND.salmon}" fill-opacity="${0.3 + 0.6 * ratio}" stroke-width="1"/>`,
+          `<path d="${d}" fill="${BRAND.accentOnDark}" fill-opacity="${0.3 + 0.6 * ratio}" stroke-width="1"/>`,
       ),
       ...world.places.map(
         ({ x, y, ratio }) =>
-          `<circle cx="${x}" cy="${y}" r="${11 + 9 * ratio}" fill="${BRAND.wine}" stroke-width="3"/>`,
+          `<circle cx="${x}" cy="${y}" r="${11 + 9 * ratio}" fill="${BRAND.accent}" stroke-width="3"/>`,
       ),
       "</svg>",
     ].join(""),
@@ -440,9 +440,9 @@ function OverviewGrowth(props: {
   const chart = toDataUri(
     [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${props.width}" height="${props.height}">`,
-      `<path d="${line} L${x(last)},${props.height} L${x(0)},${props.height} Z" fill="${BRAND.salmon}" fill-opacity="0.14"/>`,
-      `<path d="${line}" fill="none" stroke="${BRAND.salmon}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`,
-      `<circle cx="${x(last)}" cy="${y(points[last].total)}" r="10" fill="${BRAND.salmon}" stroke="${BRAND.background}" stroke-width="4"/>`,
+      `<path d="${line} L${x(last)},${props.height} L${x(0)},${props.height} Z" fill="${BRAND.accentOnDark}" fill-opacity="0.14"/>`,
+      `<path d="${line}" fill="none" stroke="${BRAND.accentOnDark}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`,
+      `<circle cx="${x(last)}" cy="${y(points[last].total)}" r="10" fill="${BRAND.accentOnDark}" stroke="${BRAND.background}" stroke-width="4"/>`,
       "</svg>",
     ].join(""),
   );
@@ -511,7 +511,7 @@ function Gain(props: { value?: number; size: number }) {
         display: "flex",
         fontSize: props.size,
         fontWeight: 700,
-        color: BRAND.salmon,
+        color: BRAND.accentOnDark,
       }}
     >
       {`+${props.value}`}
@@ -546,7 +546,7 @@ export function AboutStoryImage(props: {
       ),
       ...world.places.map(
         ({ d, ratio }) =>
-          `<path d="${d}" fill="${BRAND.salmon}" fill-opacity="${0.3 + 0.6 * ratio}" stroke-width="1"/>`,
+          `<path d="${d}" fill="${BRAND.accentOnDark}" fill-opacity="${0.3 + 0.6 * ratio}" stroke-width="1"/>`,
       ),
       "</svg>",
     ].join(""),
@@ -576,7 +576,7 @@ export function AboutStoryImage(props: {
                   fontWeight: 700,
                   lineHeight: 1,
                   letterSpacing: "-0.04em",
-                  color: BRAND.salmon,
+                  color: BRAND.accentOnDark,
                 }}
               >
                 {total.value}
@@ -672,7 +672,7 @@ export function AboutStoryImage(props: {
                 name: names.of(code) ?? code,
                 count,
               }))}
-              color={BRAND.salmon}
+              color={BRAND.accentOnDark}
               sign={sign}
             />
           </div>

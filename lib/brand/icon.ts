@@ -1,9 +1,18 @@
 export const ICON_SIZES = [32, 192, 512];
 
+const BACKGROUND = "#1c1c1e";
+const ACCENT = process.env.ACCENT_COLOR || "#781e0e";
+
+if (!parseHex(ACCENT)) {
+  throw new Error('ACCENT_COLOR must be a hex color, like "#781e0e"');
+}
+
 export const BRAND = {
-  background: "#1c1c1e",
-  wine: "#781e0e",
-  salmon: "#f08a76",
+  background: BACKGROUND,
+  accent: ACCENT,
+  accentOnDark: adaptAccent(BACKGROUND, 7),
+  accentOnLight: adaptAccent("#ffffff", 4.5),
+  onAccent: getContrast(ACCENT, "#ffffff") < 3 ? "#1d1d1f" : "#ffffff",
   record: "#0b0b0c",
   text: "#f5f5f7",
   secondary: "#a1a1a6",
@@ -24,6 +33,52 @@ function parseHex(color: string) {
     .map((pair) => parseInt(pair, 16));
 
   return { rgb: [r, g, b] as Rgb, alpha: a / 255 };
+}
+
+function getLuminance(color: string) {
+  const [r, g, b] = parseHex(color)!.rgb.map((value) => {
+    const channel = value / 255;
+
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function getContrast(a: string, b: string) {
+  const [dark, light] = [getLuminance(a), getLuminance(b)].sort(
+    (x, y) => x - y,
+  );
+
+  return (light + 0.05) / (dark + 0.05);
+}
+
+function adaptAccent(background: string, minContrast: number) {
+  const { rgb } = parseHex(ACCENT)!;
+  const start = (Math.max(...rgb) + Math.min(...rgb)) / 2;
+  const step = isLight(background) ? -1 : 1;
+  let color = ACCENT;
+
+  for (
+    let lightness = start;
+    getContrast(color, background) < minContrast;
+    lightness += step
+  ) {
+    const range =
+      Math.min(lightness, 255 - lightness) /
+      (Math.min(start, 255 - start) || 1);
+    const channels = rgb.map((value) =>
+      Math.round(lightness + (value - start) * range)
+        .toString(16)
+        .padStart(2, "0"),
+    );
+
+    color = `#${channels.join("")}`;
+  }
+
+  return color;
 }
 
 export const RANKING_COLORS = [
@@ -106,17 +161,17 @@ export function iconDataUri(
   return toDataUri(
     [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">`,
-      `<rect width="${s}" height="${s}" rx="${radius}" fill="${BRAND.wine}"/>`,
+      `<rect width="${s}" height="${s}" rx="${radius}" fill="${BRAND.accent}"/>`,
       `<g transform="translate(${offset} ${offset}) scale(${scale})">`,
       record(
         s * 0.43,
         s * 0.58,
         s * 0.22,
-        { label: BRAND.salmon, hole: BRAND.wine },
+        { label: BRAND.accentOnDark, hole: BRAND.accent },
         s >= 64,
       ),
       `<rect x="${s * 0.6}" y="${s * 0.17}" width="${s * 0.085}" height="${s * 0.63}" rx="${s * 0.0425}" fill="${BRAND.record}"/>`,
-      `<circle cx="${s * 0.8}" cy="${s * 0.75}" r="${s * 0.05}" fill="${BRAND.text}"/>`,
+      `<circle cx="${s * 0.8}" cy="${s * 0.75}" r="${s * 0.05}" fill="${BRAND.onAccent}"/>`,
       "</g></svg>",
     ].join(""),
   );

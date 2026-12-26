@@ -69,7 +69,9 @@ function Wordmark(props: { size: number; accent?: string }) {
       }}
     >
       <span>{dot ? APP_NAME.slice(0, -1) : APP_NAME}</span>
-      {dot && <span style={{ color: props.accent ?? BRAND.salmon }}>.</span>}
+      {dot && (
+        <span style={{ color: props.accent ?? BRAND.accentOnDark }}>.</span>
+      )}
     </div>
   );
 }
@@ -83,7 +85,7 @@ function Host(props: { size: number; color?: string }) {
         display: "flex",
         fontSize: props.size,
         fontWeight: 700,
-        color: props.color ?? BRAND.salmon,
+        color: props.color ?? BRAND.accentOnDark,
       }}
     >
       {SITE_HOST}
@@ -114,7 +116,7 @@ export function Cover(props: {
       style={{
         width: props.size,
         height: props.size,
-        background: BRAND.wine,
+        background: BRAND.accent,
         ...style,
       }}
     />
@@ -162,7 +164,9 @@ export function SiteShareImage(props: {
         <div style={{ display: "flex", fontSize: 38, color: BRAND.secondary }}>
           {props.subtitle}
         </div>
-        <div style={{ display: "flex", fontSize: 30, color: BRAND.salmon }}>
+        <div
+          style={{ display: "flex", fontSize: 30, color: BRAND.accentOnDark }}
+        >
           {props.count}
         </div>
         <Host size={30} />
@@ -230,7 +234,7 @@ function Sleeve(props: {
       }}
     >
       <img
-        src={recordDataUri(vinyl, BRAND.wine, props.record.color)}
+        src={recordDataUri(vinyl, BRAND.accent, props.record.color)}
         width={vinyl}
         height={vinyl}
         alt=""
@@ -308,7 +312,7 @@ function RecordTitle(props: { record: RecordImageProps; size: number }) {
         style={{
           display: "flex",
           fontSize: Math.round(size * 0.64),
-          color: BRAND.salmon,
+          color: BRAND.accentOnDark,
         }}
       >
         {record.artist}
@@ -507,7 +511,7 @@ function RecentGrid(props: {
           <Caption
             text={record.artist}
             size={Math.round(22 * scale)}
-            color={BRAND.salmon}
+            color={BRAND.accentOnDark}
           />
           {record.meta && (
             <Caption

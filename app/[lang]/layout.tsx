@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { I18nProvider } from "@/components/I18n";
 
-import { ICON_SIZES } from "@/lib/brand/icon";
+import { BRAND, ICON_SIZES } from "@/lib/brand/icon";
 import { APP_NAME } from "@/lib/brand/app";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
@@ -98,7 +98,19 @@ export default async function RootLayout(props: LayoutProps<"/[lang]">) {
   const { intl } = await getI18n();
 
   return (
-    <html lang={intl} data-theme="dark" suppressHydrationWarning>
+    <html
+      lang={intl}
+      data-theme="dark"
+      style={
+        {
+          "--accent-color": BRAND.accent,
+          "--accent-on-dark": BRAND.accentOnDark,
+          "--accent-on-light": BRAND.accentOnLight,
+          "--on-accent-color": BRAND.onAccent,
+        } as React.CSSProperties
+      }
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
