@@ -19,7 +19,6 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/collection?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
 - **Recently added** (`/collection/recent`): the collection in sections by acquisition date (coming soon for future dates, such as pre-orders, this month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the 9 newest records; `/images/story/recent/N` (1 to 9) shows the N newest. A single record shows its country and custom fields; 2 or 3 show as rows with the details beside each record, 4 in a 2×2 grid and from 5 in 3 columns, all with the vinyl out and each with its title, artist, year, styles and date.
-- **Recent activity** (`/feed`): the 50 newest additions to the collection and the wishlist, in one list.
 - **Shelf** (`/collection/shelf`, or "View as" in any list): the records in 3D, with the same filters, search, sort and shuffle. Wide screens show a curved shelf of spines; upright phones show a crate whose records fall forward as you scroll. A button switches between the two.
 - **Record details** in a panel inside the list (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.

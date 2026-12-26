@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Rss } from "lucide-react";
 
 import Container from "@/components/Container";
 import Library from "@/components/Library";
@@ -10,7 +8,6 @@ import RandomPick from "@/components/RandomPick";
 import RecordRow from "@/components/RecordRow";
 import ShareLink from "@/components/ShareLink";
 import Stats from "@/components/Stats";
-import listStyles from "@/components/VinylList/styles.module.css";
 
 import { getAbout } from "@/lib/about";
 import { APP_NAME } from "@/lib/brand/app";
@@ -62,16 +59,7 @@ export default async function RootPage() {
               label={`${t.share}: ${title}`}
             />
           }
-        >
-          <Link
-            href="/feed"
-            className={listStyles.tool}
-            aria-label={t.feed}
-            title={t.feed}
-          >
-            <Rss aria-hidden />
-          </Link>
-        </PageHeader>
+        />
         <Intro profile={profile} />
         <Stats {...about}>
           <RecordRow

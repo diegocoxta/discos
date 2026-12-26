@@ -65,7 +65,6 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
   - [`collection/recent/`](app/[lang]/collection/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
   - [`collection/shelf/`](app/[lang]/collection/shelf/page.tsx): the whole collection, opened in the shelf view (see VinylList) whatever the saved one is. Picking another view there goes to `/collection`. It always starts with the sidebar hidden and the layout at full width; changing either there isn't saved, and leaving the page restores the saved choices.
   - [`wishlist/`](app/[lang]/wishlist/page.tsx).
-  - [`feed/`](app/[lang]/feed/page.tsx): the 50 newest additions to the collection and the wishlist together, by the date Discogs recorded (`date_added`), not the `Acquisition Date` field. The Discogs API has no activity endpoint, so it is built from the two lists every page already loads. The home page's header links to it.
 - **[`collection/[filter]/[value]/`](app/[lang]/collection/[filter]/[value]/page.tsx):** folder, country, artist, style, release-year, acquisition-year and status listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page and its `generateMetadata` share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).

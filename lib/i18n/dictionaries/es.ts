@@ -50,12 +50,6 @@ const es: Dictionary = {
   changedIn: (period: string) => `Qué cambió en ${period}`,
   hello: (name: string) => `Hola, soy ${name}.`,
 
-  feed: "Actividad reciente",
-  feedDescription:
-    "Los últimos discos agregados a la colección y a la lista de deseos.",
-  addedToCollection: "Agregado a la colección",
-  addedToWishlist: "Agregado a la lista de deseos",
-
   recentDescription: "Los discos de la colección en el orden en que llegaron.",
   shelfDescription:
     "La colección en un estante 3D, para recorrer disco por disco.",

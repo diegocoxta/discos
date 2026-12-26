@@ -44,12 +44,6 @@ const en = {
   changedIn: (period: string) => `What changed in ${period}`,
   hello: (name: string) => `Hi, I'm ${name}.`,
 
-  feed: "Recent activity",
-  feedDescription:
-    "The latest records added to the collection and the wishlist.",
-  addedToCollection: "Added to the collection",
-  addedToWishlist: "Added to the wishlist",
-
   recentDescription: "The records in the collection in the order they arrived.",
   shelfDescription:
     "The collection on a 3D shelf, to flip through record by record.",
