@@ -29,6 +29,7 @@ interface RecordCardProps {
   statusField?: Field;
   colorField?: Field;
   recordKey: string;
+  letter?: string;
   isOpen: boolean;
   onToggle: (event: React.MouseEvent) => void;
   onSearchArtist: (artist: string) => void;
@@ -47,7 +48,7 @@ export default function RecordCard(props: RecordCardProps) {
   const artist = cleanName(record.basic_information.artists[0].name);
 
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-letter={props.letter}>
       <Link
         href={createVinylLink(record)}
         prefetch={false}

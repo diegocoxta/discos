@@ -19,6 +19,7 @@ import Skeleton from "@/components/Skeleton";
 import {
   createVinylLink,
   getColorField,
+  getLetter,
   getStatusField,
   groupByAcquisition,
   isInTransit,
@@ -28,6 +29,7 @@ import {
 import { pickRandom } from "@/lib/random";
 import { Field, Instance, Want } from "@/lib/types";
 
+import LetterIndex from "./components/LetterIndex";
 import RecordCard, { RecordCardSkeleton } from "./components/RecordCard";
 import RecordPanel from "./components/RecordPanel";
 import useListQuery, {
@@ -86,6 +88,10 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             { records: sorted.filter((item) => !isPriority(item)) },
           ].filter((section) => section.records.length > 0)
         : [{ records: sorted }];
+  const sortField = props.groupedAt === undefined ? props.sortField : "date";
+  const letters = [
+    ...new Set(sorted.flatMap((item) => getLetter(item, sortField) ?? [])),
+  ];
   const listRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useListView();
   const [columns, setColumns] = useState(1);
@@ -155,6 +161,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             statusField={statusField}
             colorField={colorField}
             recordKey={recordKey(item)}
+            letter={getLetter(item, sortField) ?? ""}
             isOpen={index === openIndex}
             onToggle={(event) => record.toggle(event, item)}
             onSearchArtist={(artist) => searchFor(artist, record.listPath)}
@@ -233,9 +240,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             <Shelf
               key={`${props.query} ${props.sortField} ${props.sortOrder}`}
               records={sections.flatMap((section) => section.records)}
-              sortField={
-                props.groupedAt === undefined ? props.sortField : "date"
-              }
+              sortField={sortField}
               openKey={record.openKey}
               onToggle={record.toggle}
             />
@@ -245,7 +250,10 @@ function VinylListContent(props: VinylListProps & ListQuery) {
           </>
         )
       ) : (
-        <div ref={listRef}>
+        <div ref={listRef} className={styles.sections}>
+          {view === "list" && letters.length > 1 && (
+            <LetterIndex letters={letters} order={props.sortOrder} />
+          )}
           {sections.map((section, index) => (
             <Fragment key={section.title ?? "all"}>
               {!section.title && index > 0 && <hr className={styles.divider} />}
