@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/collection/recent",
     "/collection/shelf",
     "/wishlist",
+    "/feed",
     ...getFilterPaths(
       folders.folders,
       collection.releases,

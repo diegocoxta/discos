@@ -1,0 +1,82 @@
+.list {
+  list-style: none;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+
+  > li + li {
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+
+  &:hover .title {
+    color: var(--accent-text-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text-color);
+}
+
+.cover {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--field-color);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-body);
+  line-height: 1.3;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.action,
+.date {
+  font-size: var(--font-caption);
+  color: var(--secondary-text-color);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.artist {
+  color: var(--secondary-text-color);
+}
+
+.date {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}

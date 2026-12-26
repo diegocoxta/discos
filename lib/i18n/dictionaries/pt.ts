@@ -48,6 +48,12 @@ const pt: Dictionary = {
   changedIn: (period: string) => `O que mudou em ${period}`,
   hello: (name: string) => `Oi, eu sou ${name}.`,
 
+  feed: "Atividade recente",
+  feedDescription:
+    "Os últimos discos adicionados à coleção e à lista de desejos.",
+  addedToCollection: "Adicionado à coleção",
+  addedToWishlist: "Adicionado à lista de desejos",
+
   recentDescription: "Os discos da coleção na ordem em que chegaram.",
   shelfDescription:
     "A coleção em uma estante 3D, para folhear disco por disco.",
