@@ -147,6 +147,7 @@ const pt: Dictionary = {
 
   refresh: "Atualizar",
   refreshPassword: "Senha",
+  refreshShowPassword: "Mostrar senha",
   refreshSubmit: "Atualizar o site",
   refreshWrong: "Senha incorreta.",
   refreshFailed: "Não foi possível atualizar o site.",

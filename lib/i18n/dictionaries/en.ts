@@ -137,6 +137,7 @@ const en = {
 
   refresh: "Refresh",
   refreshPassword: "Password",
+  refreshShowPassword: "Show password",
   refreshSubmit: "Refresh the site",
   refreshWrong: "Wrong password.",
   refreshFailed: "Could not refresh the site.",
