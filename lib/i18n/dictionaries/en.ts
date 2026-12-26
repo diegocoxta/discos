@@ -127,11 +127,7 @@ const en = {
     `${countries} ${countries === 1 ? "country" : "countries"} · ${en.records(records)}`,
   mapLabel: "Map of the collection's countries",
 
-  madeBy: (name: string) => `Made by ${name}.`,
-  dataFrom: "The data comes from",
-  account: "my Discogs account",
   updated: (time: string) => `updated ${time}`,
-  source: "Source code on GitHub",
 
   unavailableTitle: "Discogs isn't answering",
   unavailableDescription:

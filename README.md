@@ -122,7 +122,6 @@ The project is a standard Next.js app and runs on [Vercel](https://vercel.com) w
 
 Everything about the collection comes from the environment variables and your Discogs account. A few things in the repository still point to the original project, so change them in your fork:
 
-- `repository.url` in [package.json](package.json): the "Source code on GitHub" link at the end of the home page.
 - `assignees` in [.github/dependabot.yml](.github/dependabot.yml): who Dependabot pull requests are assigned to.
 - The live link at the top of this README.
 

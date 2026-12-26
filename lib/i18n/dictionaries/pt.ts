@@ -137,11 +137,7 @@ const pt: Dictionary = {
     `${countries} ${countries === 1 ? "país" : "países"} · ${pt.records(records)}`,
   mapLabel: "Mapa dos países da coleção",
 
-  madeBy: (name: string) => `Feito por ${name}.`,
-  dataFrom: "Os dados vêm da",
-  account: "minha conta no Discogs",
   updated: (time: string) => `atualizado ${time}`,
-  source: "Código-fonte no GitHub",
 
   unavailableTitle: "O Discogs não está respondendo",
   unavailableDescription:

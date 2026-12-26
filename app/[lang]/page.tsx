@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import Container from "@/components/Container";
-import Footer from "@/components/Footer";
 import Library from "@/components/Library";
 import Intro from "@/components/Intro";
 import PageHeader from "@/components/PageHeader";
@@ -84,7 +83,6 @@ export default async function RootPage() {
             records={wishlist.wants.slice(0, ROW_LENGTH)}
           />
         </Stats>
-        <Footer />
       </Library>
     </Container>
   );
