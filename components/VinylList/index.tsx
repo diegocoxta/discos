@@ -18,6 +18,7 @@ import Skeleton from "@/components/Skeleton";
 
 import {
   createVinylLink,
+  getColorField,
   getStatusField,
   groupByAcquisition,
   isInTransit,
@@ -64,6 +65,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const router = useRouter();
   const found = searchRecords(props.list, props.query);
   const statusField = getStatusField(props.customFields ?? []);
+  const colorField = getColorField(props.customFields ?? []);
   const playable = found.filter((item) => !isInTransit(item, statusField));
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const sorted = sortRecords(found, props.sortField, props.sortOrder);
@@ -154,6 +156,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             key={recordKey(item)}
             record={item}
             statusField={statusField}
+            colorField={colorField}
             recordKey={recordKey(item)}
             isOpen={index === openIndex}
             onToggle={(event) => record.toggle(event, item)}

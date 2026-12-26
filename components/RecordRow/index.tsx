@@ -14,7 +14,7 @@ import useOpenRecord, {
 } from "@/components/VinylList/hooks/useOpenRecord";
 
 import { Field, Instance, Want } from "@/lib/types";
-import { getStatusField } from "@/lib/utils";
+import { getColorField, getStatusField } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
@@ -41,6 +41,7 @@ export default function RecordRow(props: RecordRowProps) {
   const { t } = useI18n();
   const { panelRef, ...record } = useOpenRecord(props.records);
   const statusField = getStatusField(props.customFields ?? []);
+  const colorField = getColorField(props.customFields ?? []);
   const listRef = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
@@ -92,6 +93,7 @@ export default function RecordRow(props: RecordRowProps) {
               key={recordKey(item)}
               record={item}
               statusField={statusField}
+              colorField={colorField}
               recordKey={recordKey(item)}
               isOpen={recordKey(item) === record.openKey}
               onToggle={(event) => record.toggle(event, item)}

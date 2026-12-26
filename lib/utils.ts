@@ -117,6 +117,10 @@ export function getStatusField(fields: Field[]) {
   return fields.find((field) => field.name === "Status");
 }
 
+export function getColorField(fields: Field[]) {
+  return fields.find((field) => field.name === "Media Color");
+}
+
 export function getStatus(release: Instance, statusField?: Field) {
   if (!statusField) return undefined;
 

@@ -27,6 +27,7 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
 interface RecordCardProps {
   record: Want | Instance;
   statusField?: Field;
+  colorField?: Field;
   recordKey: string;
   isOpen: boolean;
   onToggle: (event: React.MouseEvent) => void;
@@ -38,6 +39,11 @@ export default function RecordCard(props: RecordCardProps) {
   const { record } = props;
   const status =
     "instance_id" in record ? getStatus(record, props.statusField) : undefined;
+  const color =
+    "instance_id" in record
+      ? record.notes?.find((note) => note.field_id === props.colorField?.id)
+          ?.value
+      : undefined;
   const artist = cleanName(record.basic_information.artists[0].name);
 
   return (
@@ -50,7 +56,10 @@ export default function RecordCard(props: RecordCardProps) {
         aria-expanded={props.isOpen}
         data-record={props.recordKey}
       >
-        <span className={styles.cover}>
+        <span
+          className={styles.cover}
+          style={{ "--disc-color": color } as React.CSSProperties}
+        >
           {record.basic_information.cover_image && (
             <Image
               src={record.basic_information.cover_image}
