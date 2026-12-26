@@ -88,7 +88,7 @@
   display: none;
 }
 
-:global(html[data-view="list"]) {
+:global(html[data-view="list"] ul:not([data-row])) {
   .item {
     position: relative;
     display: grid;

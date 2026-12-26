@@ -1,0 +1,51 @@
+.container {
+  margin-top: 28px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: var(--font-title);
+  font-weight: 700;
+}
+
+.shuffle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--secondary-text-color);
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  &:hover {
+    color: var(--accent-text-color);
+    background-color: var(--hover-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}

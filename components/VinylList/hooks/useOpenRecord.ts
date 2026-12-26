@@ -123,7 +123,7 @@ export default function useOpenRecord(records: (Want | Instance)[]) {
     if (openKey === recordKey(record)) {
       closeRecord(listPath);
     } else {
-      openRecord(record, openKey !== null);
+      openRecord(record, pathname.startsWith(VINYL_PATH));
     }
   }
 

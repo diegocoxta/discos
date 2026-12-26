@@ -95,6 +95,7 @@ const en = {
   streaming: "streaming",
   priority: "Priority",
   viewOnDiscogs: "View on Discogs",
+  viewInCollection: "View in the collection",
   share: "Share",
   tracks: "Tracks",
   side: (side: string) => `Side ${side}`,
@@ -105,6 +106,10 @@ const en = {
 
   follow: "Follow me on Discogs",
   summary: "Summary",
+  randomPick: "#randompick",
+  pickAnother: "Pick another record",
+  previous: "Previous records",
+  next: "More records",
   total: "Records in the Collection",
   differentArtists: "Different artists",
   onWishlist: "On the wishlist",

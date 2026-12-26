@@ -34,6 +34,10 @@
   }
 }
 
+.preview {
+  padding-bottom: 32px;
+}
+
 .notch {
   position: absolute;
   top: -9px;

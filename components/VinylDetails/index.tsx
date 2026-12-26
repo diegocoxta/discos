@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   ChevronDown,
   ExternalLink,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/types";
 import {
   cleanName,
+  createVinylLink,
   formatDate,
   getAddedDate,
   getNoteLink,
@@ -38,7 +40,8 @@ interface VinylDetailsProps {
   customFields?: Field[];
   tracklist?: Tracklist[] | null;
   notch?: string;
-  as?: "h1" | "h2";
+  as?: "h1" | "h2" | "h3";
+  preview?: boolean;
   onClose?: () => void;
 }
 
@@ -192,7 +195,9 @@ export default function VinylDetails(props: VinylDetailsProps) {
           aria-hidden
         />
       )}
-      <div className={styles.content}>
+      <div
+        className={`${styles.content} ${props.preview ? styles.preview : ""}`}
+      >
         {(shelf || priority || props.onClose) && (
           <div className={styles.corner}>
             {priority && (
@@ -260,16 +265,24 @@ export default function VinylDetails(props: VinylDetailsProps) {
                   {t.listen}
                 </a>
               )}
-
-              <a
-                href={`https://www.discogs.com/release/${release.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.secondary}
-              >
-                {t.viewOnDiscogs}
-              </a>
-
+              {props.preview ? (
+                <Link
+                  href={createVinylLink(record)}
+                  prefetch={false}
+                  className={styles.secondary}
+                >
+                  {t.viewInCollection}
+                </Link>
+              ) : (
+                <a
+                  href={`https://www.discogs.com/release/${release.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.secondary}
+                >
+                  {t.viewOnDiscogs}
+                </a>
+              )}
               {purchaseUrl && (
                 <a
                   href={purchaseUrl}
@@ -354,7 +367,10 @@ export default function VinylDetails(props: VinylDetailsProps) {
   );
 }
 
-export function VinylDetailsSkeleton(props: { notch?: string }) {
+export function VinylDetailsSkeleton(props: {
+  notch?: string;
+  preview?: boolean;
+}) {
   const { t } = useI18n();
 
   return (
@@ -370,7 +386,9 @@ export function VinylDetailsSkeleton(props: { notch?: string }) {
           aria-hidden
         />
       )}
-      <div className={styles.content}>
+      <div
+        className={`${styles.content} ${props.preview ? styles.preview : ""}`}
+      >
         <div className={`${styles.cover} ${styles.coverSkeleton}`}>
           <Skeleton className={styles.vinylSkeleton} />
           <Skeleton className={styles.sleeveSkeleton} />
@@ -379,7 +397,7 @@ export function VinylDetailsSkeleton(props: { notch?: string }) {
           <Skeleton className={styles.titleSkeleton} />
           <Skeleton className={styles.lineSkeleton} />
           <Skeleton className={`${styles.lineSkeleton} ${styles.short}`} />
-          <TracklistSkeleton />
+          {!props.preview && <TracklistSkeleton />}
         </div>
       </div>
     </article>

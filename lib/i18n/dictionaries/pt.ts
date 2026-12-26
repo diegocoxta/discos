@@ -105,6 +105,7 @@ const pt: Dictionary = {
   streaming: "streaming",
   priority: "Prioridade",
   viewOnDiscogs: "Ver no Discogs",
+  viewInCollection: "Ver na coleção",
   share: "Compartilhar",
   tracks: "Faixas",
   side: (side: string) => `Lado ${side}`,
@@ -115,6 +116,10 @@ const pt: Dictionary = {
 
   follow: "Me siga no Discogs",
   summary: "Resumo",
+  randomPick: "#randompick",
+  pickAnother: "Sortear outro disco",
+  previous: "Discos anteriores",
+  next: "Mais discos",
   total: "Discos na Coleção",
   differentArtists: "Artistas diferentes",
   onWishlist: "Na lista de desejos",

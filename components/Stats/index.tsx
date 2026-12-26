@@ -62,7 +62,7 @@ function Ranking(props: {
   );
 }
 
-export default async function Stats(props: About) {
+export default async function Stats(props: React.PropsWithChildren<About>) {
   const { t } = await getI18n();
   const summary = getSummary(props, t);
   const topDecadeCount = props.topDecade?.count ?? 1;
@@ -84,6 +84,8 @@ export default async function Stats(props: About) {
             ))}
           </dl>
         </section>
+
+        {props.children}
 
         {props.topStyles.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
