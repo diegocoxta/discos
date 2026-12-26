@@ -31,6 +31,7 @@ export default function RecordPage(props: RecordPageProps) {
       customFields={props.customFields}
       tracklist={tracklist}
       as="h1"
+      plain
     />
   );
 }

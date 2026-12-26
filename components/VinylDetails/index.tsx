@@ -42,6 +42,7 @@ interface VinylDetailsProps {
   notch?: string;
   as?: "h1" | "h2" | "h3";
   preview?: boolean;
+  plain?: boolean;
   onClose?: () => void;
 }
 
@@ -178,7 +179,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
 
   return (
     <article
-      className={styles.container}
+      className={`${styles.container} ${props.plain ? styles.plain : ""}`}
       style={
         color
           ? ({
@@ -370,12 +371,13 @@ export default function VinylDetails(props: VinylDetailsProps) {
 export function VinylDetailsSkeleton(props: {
   notch?: string;
   preview?: boolean;
+  plain?: boolean;
 }) {
   const { t } = useI18n();
 
   return (
     <article
-      className={styles.container}
+      className={`${styles.container} ${props.plain ? styles.plain : ""}`}
       role="status"
       aria-label={t.loadingRecord}
     >

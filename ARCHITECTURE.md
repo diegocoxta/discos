@@ -121,7 +121,7 @@ Its files:
 
 ### Record visuals
 
-- [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. In the panel its top corner has the close button (`onClose`).
+- [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. In the panel its top corner has the close button (`onClose`). On its page it has no colored background and follows the theme's colors (`plain`).
 - [`Sleeve`](components/Sleeve/index.tsx) and [`Vinyl`](components/Vinyl/index.tsx) draw the record, which keeps spinning unless the visitor prefers reduced motion.
 
 ## Custom fields
