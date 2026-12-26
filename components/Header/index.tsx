@@ -35,6 +35,18 @@ export default function Header(props: HeaderProps) {
 
   return (
     <nav aria-label={t.sections} className={styles.tabBar}>
+      <Link
+        href="/"
+        className={`${styles.profile} ${isAbout ? styles.current : ""}`}
+        aria-label={props.name}
+        aria-current={isAbout ? "page" : undefined}
+      >
+        {props.avatar ? (
+          <Image src={props.avatar} alt="" width={104} height={104} />
+        ) : (
+          <UserRound aria-hidden />
+        )}
+      </Link>
       <div className={styles.tabs}>
         {tabs.map((tab) => (
           <Link
@@ -48,18 +60,6 @@ export default function Header(props: HeaderProps) {
           </Link>
         ))}
       </div>
-      <Link
-        href="/"
-        className={`${styles.profile} ${isAbout ? styles.current : ""}`}
-        aria-label={props.name}
-        aria-current={isAbout ? "page" : undefined}
-      >
-        {props.avatar ? (
-          <Image src={props.avatar} alt="" width={104} height={104} />
-        ) : (
-          <UserRound aria-hidden />
-        )}
-      </Link>
     </nav>
   );
 }
