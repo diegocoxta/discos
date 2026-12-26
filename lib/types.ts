@@ -220,9 +220,3 @@ export interface Profile {
   profile: string;
   home_page?: string;
 }
-
-export interface CollectionValue {
-  minimum: string;
-  median: string;
-  maximum: string;
-}

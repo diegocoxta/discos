@@ -21,14 +21,16 @@ export async function GET(
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const t = getDictionary(locale);
   const about = await getAbout(false);
+  const [total, ...summary] = getSummary(about, t);
   const [fonts, avatar] = await Promise.all([loadFonts(), loadAvatar()]);
 
   return createCachedImage(
     <AboutStoryImage
       about={about}
       figures={[
-        ...getSummary(about, t),
-        ...(about.value ? [{ label: t.value, value: about.value.median }] : []),
+        total,
+        { label: t.differentArtists, value: about.artistCount },
+        ...summary,
       ]}
       avatar={avatar}
       locale={locale}

@@ -1,9 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 
-import { type About, type Chart, type Figure, getSummary } from "@/lib/about";
+import { type About, type Chart, type Figure } from "@/lib/about";
 import { type Dictionary, getDictionary } from "@/lib/i18n";
 import { INTL_LOCALES, type Locale } from "@/lib/i18n/config";
-import { getTicks } from "@/lib/utils";
 import { drawWorld, regionNames } from "@/lib/world";
 
 import { BRAND, RANKING_COLORS, toDataUri } from "./icon";
@@ -155,203 +154,7 @@ function ColorRanking(props: {
   );
 }
 
-function Figures(props: {
-  items: { label: string; value: string | number }[];
-  size: number;
-}) {
-  const [total, ...rows] = props.items;
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
-      <div
-        style={{
-          display: "flex",
-          fontSize: props.size,
-          fontWeight: 700,
-          lineHeight: 1,
-          letterSpacing: "-0.04em",
-          color: BRAND.salmon,
-        }}
-      >
-        {total.value}
-      </div>
-      <div
-        style={{
-          display: "flex",
-          marginBottom: 60,
-          fontSize: 48,
-          color: BRAND.text,
-        }}
-      >
-        {total.label}
-      </div>
-      {rows.map((row) => (
-        <div
-          key={row.label}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "32px 0",
-            borderTop: `2px solid ${BRAND.line}`,
-          }}
-        >
-          <div
-            style={{ display: "flex", fontSize: 40, color: BRAND.secondary }}
-          >
-            {row.label}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 48,
-              fontWeight: 700,
-              color: BRAND.text,
-            }}
-          >
-            {row.value}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function SummaryChart(props: ChartProps) {
-  return <Figures items={getSummary(props.about, props.t)} size={320} />;
-}
-
-function ValueChart(props: ChartProps) {
-  const value = props.about.value;
-  if (!value) return null;
-
-  return (
-    <Figures
-      items={[
-        { label: props.t.median, value: value.median },
-        { label: props.t.minimum, value: value.minimum },
-        { label: props.t.maximum, value: value.maximum },
-      ]}
-      size={140}
-    />
-  );
-}
-
-function GrowthChart(props: ChartProps) {
-  const points = props.about.growth;
-  const left = 90;
-  const top = 90;
-  const width = WIDTH - left - 16;
-  const height = 720;
-  const last = points.length - 1;
-  const ticks = getTicks(points[last].total);
-  const max = ticks.at(-1)!;
-  const x = (index: number) => left + (index / last) * width;
-  const y = (total: number) => top + height - (total / max) * height;
-
-  const line = points
-    .map(
-      (point, index) =>
-        `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(point.total).toFixed(1)}`,
-    )
-    .join(" ");
-  const marks = toDataUri(
-    [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${top + height + 20}">`,
-      ...ticks.map(
-        (tick) =>
-          `<path d="M${left},${y(tick)} H${x(last)}" stroke="${BRAND.line}" stroke-width="2"/>`,
-      ),
-      `<path d="${line} L${x(last)},${y(0)} L${left},${y(0)} Z" fill="${BRAND.salmon}" fill-opacity="0.14"/>`,
-      `<path d="${line}" fill="none" stroke="${BRAND.salmon}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`,
-      `<circle cx="${x(last)}" cy="${y(points[last].total)}" r="15" fill="${BRAND.salmon}" stroke="${BRAND.background}" stroke-width="5"/>`,
-      "</svg>",
-    ].join(""),
-  );
-  const years = points
-    .flatMap((point, index) =>
-      index === 0 || point.month.endsWith("-01")
-        ? [{ year: point.month.slice(0, 4), x: x(index) }]
-        : [],
-    )
-    .reduceRight<{ year: string; x: number }[]>(
-      (kept, label) =>
-        kept.length === 0 || kept[0].x - label.x >= 100
-          ? [label, ...kept]
-          : kept,
-      [],
-    );
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        position: "relative",
-        width: WIDTH,
-        height: top + height + 70,
-      }}
-    >
-      <img
-        src={marks}
-        width={WIDTH}
-        height={top + height + 20}
-        alt=""
-        style={{ position: "absolute", left: 0, top: 0 }}
-      />
-      {ticks.map((tick) => (
-        <div
-          key={tick}
-          style={{
-            display: "flex",
-            position: "absolute",
-            left: 0,
-            top: y(tick) - 20,
-            width: left - 20,
-            height: 40,
-            alignItems: "center",
-            justifyContent: "flex-end",
-            fontSize: 30,
-            color: BRAND.secondary,
-          }}
-        >
-          {tick}
-        </div>
-      ))}
-      {years.map((label) => (
-        <div
-          key={label.year}
-          style={{
-            display: "flex",
-            position: "absolute",
-            left: label.x - 50,
-            top: top + height + 24,
-            width: 100,
-            justifyContent: "center",
-            fontSize: 30,
-            color: BRAND.secondary,
-          }}
-        >
-          {label.year}
-        </div>
-      ))}
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          right: 0,
-          top: y(points[last].total) - 90,
-          fontSize: 56,
-          fontWeight: 700,
-          color: BRAND.text,
-        }}
-      >
-        {points[last].total}
-      </div>
-    </div>
-  );
-}
-
-function StylesChart(props: ChartProps) {
+function GenresChart(props: ChartProps) {
   return <ColorRanking items={props.about.topStyles} />;
 }
 
@@ -530,10 +333,7 @@ function CountriesChart(props: ChartProps) {
 }
 
 const COMPONENTS: Record<Chart, (props: ChartProps) => React.ReactNode> = {
-  summary: SummaryChart,
-  value: ValueChart,
-  growth: GrowthChart,
-  styles: StylesChart,
+  genres: GenresChart,
   decades: DecadesChart,
   artists: ArtistsChart,
   countries: CountriesChart,
@@ -541,12 +341,8 @@ const COMPONENTS: Record<Chart, (props: ChartProps) => React.ReactNode> = {
 
 function getNote(chart: Chart, about: About, t: Dictionary) {
   switch (chart) {
-    case "value":
-      return t.valueNote;
-    case "growth":
-      return t.records(about.total);
-    case "styles":
-      return t.stylesNote;
+    case "genres":
+      return t.genresNote;
     case "artists":
       return t.artistsNote(about.artistCount);
     case "countries":
@@ -840,7 +636,7 @@ export function AboutStoryImage(props: {
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             {about.topStyles.length > 0 && (
               <OverviewRanking
-                title={t.styles}
+                title={t.genres}
                 items={about.topStyles}
                 sign={sign}
               />

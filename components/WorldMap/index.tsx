@@ -42,7 +42,7 @@ export default async function WorldMap(props: { countries: Country[] }) {
       </Places>
 
       <ol className={styles.ranking}>
-        {ranking.map(({ code, flag, count }) => (
+        {ranking.slice(0, 8).map(({ code, flag, count }) => (
           <li key={code}>
             <Link
               href={`/country/${code.toLowerCase()}`}

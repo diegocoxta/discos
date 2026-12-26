@@ -1,9 +1,4 @@
-import {
-  getCollection,
-  getCollectionValue,
-  getCustomFields,
-  getWishlist,
-} from "@/lib/discogs";
+import { getCollection, getCustomFields, getWishlist } from "@/lib/discogs";
 import type { Dictionary } from "@/lib/i18n";
 import type { Instance } from "@/lib/types";
 import {
@@ -14,26 +9,17 @@ import {
 } from "@/lib/utils";
 import { getCountries } from "@/lib/world";
 
-export const CHARTS = [
-  "summary",
-  "value",
-  "growth",
-  "styles",
-  "decades",
-  "artists",
-  "countries",
-] as const;
+export const CHARTS = ["genres", "decades", "artists", "countries"] as const;
 
 export type Chart = (typeof CHARTS)[number];
 
 export type About = Awaited<ReturnType<typeof getAbout>>;
 
 export async function getAbout(revalidate?: false) {
-  const [collection, wishlist, customFields, value] = await Promise.all([
+  const [collection, wishlist, customFields] = await Promise.all([
     getCollection("0", revalidate),
     getWishlist(revalidate),
     getCustomFields(revalidate),
-    getCollectionValue(revalidate),
   ]);
 
   const customFieldDateId = customFields.fields.find(
@@ -51,7 +37,6 @@ export async function getAbout(revalidate?: false) {
     growth: getCollectionGrowth(acquired),
     countries,
     countryRecords: countries.reduce((sum, country) => sum + country.count, 0),
-    value,
   };
 }
 
@@ -115,10 +100,7 @@ export async function getChanges(year: string) {
 
 export function getCharts(about: About): Chart[] {
   const available: Record<Chart, boolean> = {
-    summary: true,
-    value: about.value !== null,
-    growth: about.growth.length > 1,
-    styles: about.topStyles.length > 0,
+    genres: about.topStyles.length > 0,
     decades: about.topDecade !== undefined,
     artists: about.topArtists.length > 0,
     countries: about.countries.length > 0,
@@ -155,7 +137,6 @@ export function getChangesSummary(changes: Changes, t: Dictionary): Figure[] {
 export function getSummary(about: About, t: Dictionary): Figure[] {
   return [
     { label: t.total, value: about.total },
-    { label: t.differentArtists, value: about.artistCount },
     { label: t.onWishlist, value: about.wishlistCount },
     ...(about.topDecade
       ? [{ label: t.favoriteDecade, value: t.decade(about.topDecade.decade) }]

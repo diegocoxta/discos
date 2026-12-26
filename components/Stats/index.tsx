@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import GrowthChart from "@/components/GrowthChart";
 import ShareLink from "@/components/ShareLink";
 import WorldMap from "@/components/WorldMap";
 
@@ -75,8 +74,7 @@ export default async function Stats(props: About) {
   return (
     <div className={styles.container}>
       <div className={styles.sections}>
-        <section className={styles.section}>
-          <Heading chart="summary" />
+        <section className={styles.section} aria-label={t.summary}>
           <dl className={styles.summary}>
             {summary.map((item) => (
               <div key={item.label} className={styles.row}>
@@ -87,32 +85,9 @@ export default async function Stats(props: About) {
           </dl>
         </section>
 
-        {props.value && (
-          <section className={styles.section}>
-            <Heading chart="value" note={t.valueNote} />
-            <dl className={styles.summary}>
-              {(["minimum", "median", "maximum"] as const).map((key) => (
-                <div key={key} className={styles.row}>
-                  <dt>{t[key]}</dt>
-                  <dd>{props.value?.[key]}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-
-        {props.growth.length > 1 && (
-          <section className={styles.section}>
-            <Heading chart="growth" />
-            <div className={styles.chart}>
-              <GrowthChart points={props.growth} />
-            </div>
-          </section>
-        )}
-
         {props.topStyles.length > 0 && (
           <section className={`${styles.section} ${styles.half}`}>
-            <Heading chart="styles" note={t.stylesNote} />
+            <Heading chart="genres" note={t.genresNote} />
             <div className={styles.bar} aria-hidden>
               {props.topStyles.map((style, index) => (
                 <span
@@ -129,6 +104,45 @@ export default async function Stats(props: About) {
               filter="style"
               colors={RANKING_COLORS}
             />
+          </section>
+        )}
+
+        {props.topArtists.length > 0 && (
+          <section className={`${styles.section} ${styles.half}`}>
+            <Heading chart="artists" note={t.artistsNote(props.artistCount)} />
+            <div className={styles.bar} aria-hidden>
+              {props.topArtists.map((artist, index) => (
+                <span
+                  key={artist.name}
+                  style={{
+                    flexGrow: artist.count,
+                    backgroundColor: RANKING_COLORS[index],
+                  }}
+                />
+              ))}
+              <span
+                className={styles.rest}
+                style={{ flexGrow: Math.max(0, props.total - topArtistsTotal) }}
+              />
+            </div>
+            <Ranking
+              items={props.topArtists}
+              filter="artist"
+              colors={RANKING_COLORS}
+            />
+          </section>
+        )}
+
+        {props.countries.length > 0 && (
+          <section className={styles.section}>
+            <Heading
+              chart="countries"
+              note={t.countriesNote(
+                props.countries.length,
+                props.countryRecords,
+              )}
+            />
+            <WorldMap countries={props.countries} />
           </section>
         )}
 
@@ -176,45 +190,6 @@ export default async function Stats(props: About) {
                 ))}
               </ol>
             </div>
-          </section>
-        )}
-
-        {props.topArtists.length > 0 && (
-          <section className={`${styles.section} ${styles.half}`}>
-            <Heading chart="artists" note={t.artistsNote(props.artistCount)} />
-            <div className={styles.bar} aria-hidden>
-              {props.topArtists.map((artist, index) => (
-                <span
-                  key={artist.name}
-                  style={{
-                    flexGrow: artist.count,
-                    backgroundColor: RANKING_COLORS[index],
-                  }}
-                />
-              ))}
-              <span
-                className={styles.rest}
-                style={{ flexGrow: Math.max(0, props.total - topArtistsTotal) }}
-              />
-            </div>
-            <Ranking
-              items={props.topArtists}
-              filter="artist"
-              colors={RANKING_COLORS}
-            />
-          </section>
-        )}
-
-        {props.countries.length > 0 && (
-          <section className={styles.section}>
-            <Heading
-              chart="countries"
-              note={t.countriesNote(
-                props.countries.length,
-                props.countryRecords,
-              )}
-            />
-            <WorldMap countries={props.countries} />
           </section>
         )}
       </div>
