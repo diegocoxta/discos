@@ -25,7 +25,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Random record** at `/random` (optionally `/random?country=ar`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
 - **Home page** (`/`): your profile, the newest records in the collection and the wishlist, a random record on each visit, top genres and artists, a world map of your country folders and decades.
 - **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon.
-- **Sharing:** the collection, Recently Added, the wishlist and the home page (and each of its charts) have a share button beside their title that opens an Instagram story image. Links shared elsewhere show a preview image of the site (your newest covers), in the visitor's language.
+- **Sharing:** the collection, Recently Added, the wishlist and each chart on the home page have a share button beside their title that opens an Instagram story image. Links shared elsewhere show a preview image of the site (your newest covers), in the visitor's language.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
 The interface is in Portuguese, English and Spanish. The language comes from the browser (Portuguese when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.

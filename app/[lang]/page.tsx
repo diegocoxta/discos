@@ -3,10 +3,8 @@ import type { Metadata } from "next";
 import Container from "@/components/Container";
 import Library from "@/components/Library";
 import Intro from "@/components/Intro";
-import PageHeader from "@/components/PageHeader";
 import RandomPick from "@/components/RandomPick";
 import RecordRow from "@/components/RecordRow";
-import ShareLink from "@/components/ShareLink";
 import Stats from "@/components/Stats";
 
 import { getAbout } from "@/lib/about";
@@ -45,21 +43,10 @@ export default async function RootPage() {
     (field) => field.name === "Acquisition Date",
   )?.id;
   const statusField = getStatusField(customFields.fields);
-  const title = t.about(profile?.name);
 
   return (
     <Container>
       <Library current="/">
-        <PageHeader
-          title={title}
-          share={
-            <ShareLink
-              href="/images/story/about"
-              title={t.share}
-              label={`${t.share}: ${title}`}
-            />
-          }
-        />
         <Intro profile={profile} />
         <Stats {...about}>
           <RecordRow

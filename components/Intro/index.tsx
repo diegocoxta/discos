@@ -1,6 +1,9 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
+import { FiltersButton } from "@/components/Filters";
+import searchStyles from "@/components/SearchBox/styles.module.css";
+
 import { getI18n } from "@/lib/i18n/server";
 import { Profile } from "@/lib/types";
 import { getBio, getHomePage } from "@/lib/utils";
@@ -18,6 +21,9 @@ export default async function Intro(props: IntroProps) {
   return (
     <section className={styles.container}>
       <div className={styles.content}>
+        <h1 className={searchStyles.visuallyHidden}>
+          {t.about(props.profile?.name)}
+        </h1>
         {props.profile?.avatar_url && (
           <Image
             className={styles.avatar}
@@ -29,6 +35,7 @@ export default async function Intro(props: IntroProps) {
         )}
         <p className={styles.text}>{getBio(props.profile, t.hello)}</p>
         <div className={styles.actions}>
+          <FiltersButton />
           {props.profile?.uri && (
             <a
               className={styles.follow}

@@ -6,6 +6,7 @@
 }
 
 .content {
+  position: relative;
   display: grid;
   justify-items: center;
   align-items: center;
@@ -64,12 +65,16 @@
   gap: 10px;
 
   @container (480px <= width < 680px) {
-    flex-direction: row;
-    gap: 16px;
+    flex-flow: row wrap;
+    gap: 10px 16px;
   }
 
-  &:empty {
-    display: none;
+  @container (width < 480px) {
+    > button {
+      position: absolute;
+      top: 12px;
+      left: 18px;
+    }
   }
 }
 
