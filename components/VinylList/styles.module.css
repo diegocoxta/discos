@@ -59,6 +59,9 @@
 }
 
 .sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 32px 0 14px;
   font-size: var(--font-title);
   font-weight: 700;
@@ -74,6 +77,29 @@
     &:first-child {
       margin-top: 0;
     }
+  }
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  font-size: var(--font-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background-color: var(--accent-color);
+  color: var(--on-accent-color);
+
+  @media (width >= 768px) {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
   }
 }
 

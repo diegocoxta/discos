@@ -69,13 +69,18 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const sorted = sortRecords(found, props.sortField, props.sortOrder);
   const sections: {
     title?: string;
+    counted?: boolean;
     records: (Want | Instance)[];
   }[] =
     props.groupedAt !== undefined
       ? groupByAcquisition(found, new Date(props.groupedAt), t)
       : isWishlist && sorted.some(isPriority)
         ? [
-            { title: t.priorities, records: sorted.filter(isPriority) },
+            {
+              title: t.priorities,
+              counted: true,
+              records: sorted.filter(isPriority),
+            },
             {
               title: t.others,
               records: sorted.filter((item) => !isPriority(item)),
@@ -244,7 +249,14 @@ function VinylListContent(props: VinylListProps & ListQuery) {
           {sections.map((section) => (
             <Fragment key={section.title ?? "all"}>
               {section.title && (
-                <h2 className={styles.sectionTitle}>{section.title}</h2>
+                <h2 className={styles.sectionTitle}>
+                  {section.title}
+                  {section.counted && (
+                    <span className={styles.counter}>
+                      {section.records.length}
+                    </span>
+                  )}
+                </h2>
               )}
               {renderRecords(section.records)}
             </Fragment>
