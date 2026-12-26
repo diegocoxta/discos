@@ -19,6 +19,7 @@ export default function LetterIndex(props: LetterIndexProps) {
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const jumpRef = useRef<number>(undefined);
+  const railRef = useRef<DOMRect>(undefined);
   const alphabet = [...new Set([...ALPHABET, ...props.letters])];
   if (props.order === "desc") alphabet.reverse();
 
@@ -58,8 +59,7 @@ export default function LetterIndex(props: LetterIndexProps) {
   function selectAt(event: React.PointerEvent<HTMLDivElement>) {
     if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
 
-    const { top, height } =
-      event.currentTarget.firstElementChild!.getBoundingClientRect();
+    const { top, height } = railRef.current!;
     const position = (event.clientY - top) / height;
     const letter = alphabet[Math.floor(position * alphabet.length)];
 
@@ -74,6 +74,8 @@ export default function LetterIndex(props: LetterIndexProps) {
       className={`${styles.container} ${isDragging ? styles.dragging : ""}`}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
+        railRef.current =
+          event.currentTarget.firstElementChild!.getBoundingClientRect();
         setIsDragging(true);
         selectAt(event);
       }}
