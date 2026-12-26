@@ -363,17 +363,13 @@ function RecordTitle(props: { record: RecordImageProps; size: number }) {
   );
 }
 
-export function StoryHeader(props: {
-  title: string;
-  titleSize?: number;
-  note?: string;
-}) {
+export function StoryHeader(props: { title: string; note?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div
         style={{
           display: "flex",
-          fontSize: props.titleSize ?? 80,
+          fontSize: 80,
           fontWeight: 700,
           lineHeight: 1.08,
           letterSpacing: "-0.02em",

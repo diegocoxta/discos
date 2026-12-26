@@ -5,6 +5,8 @@ const en = {
   appDescription: "My little vinyl collection",
   records: (count: number) => `${count} ${count === 1 ? "record" : "records"}`,
   recordsOf: (count: number, total: number) => `${count} of ${total} records`,
+  weeksTitle: (year: number) => `${year} in vinyl`,
+  weeksSubtitle: "One record a week",
   close: "Close",
 
   theme: "Switch between light and dark theme",

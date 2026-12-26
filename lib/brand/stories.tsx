@@ -352,8 +352,7 @@ function getNote(chart: Chart, about: About, t: Dictionary) {
 
 function Story(
   props: React.PropsWithChildren<{
-    title: string;
-    titleSize?: number;
+    title?: string;
     note?: string;
     footer: string;
     avatar?: string;
@@ -372,12 +371,10 @@ function Story(
         padding: `250px ${MARGIN}px`,
       }}
     >
-      <StoryHeader
-        title={props.title}
-        titleSize={props.titleSize}
-        note={props.note}
-      />
-      {!props.fill && <div style={{ flexShrink: 0, height: 60 }} />}
+      {props.title && <StoryHeader title={props.title} note={props.note} />}
+      {props.title && !props.fill && (
+        <div style={{ flexShrink: 0, height: 60 }} />
+      )}
       {props.children}
       {!props.fill && <div style={{ flexGrow: 1 }} />}
       <ImageFooter text={props.footer} size={40} avatar={props.avatar} />
@@ -740,63 +737,180 @@ function FadingMosaic(props: { covers: (string | undefined)[] }) {
   );
 }
 
-function WeekGrid(props: { covers: (string | undefined)[]; weeks: number }) {
-  const gap = 12;
-  const columns = 7;
-  const size = Math.floor((WIDTH - gap * (columns - 1)) / columns);
+export type Month = { label: string; weeks: number; count: number };
 
-  return (
-    <div style={{ display: "flex", flexWrap: "wrap", width: WIDTH, gap }}>
-      {Array.from({ length: props.weeks }, (_, index) => (
+const MONTH_COLORS = [
+  "#ff5a52",
+  "#3ad1e6",
+  "#ffd60a",
+  "#a77bff",
+  "#4cd964",
+  "#ff8fcf",
+  "#4c8dff",
+  "#ff9f0a",
+  "#1fb89a",
+  "#e14bd8",
+  "#b8e335",
+  "#d1d1d6",
+];
+const WEEK_COLUMNS = 8;
+const WEEK_GAP = 12;
+const WEEK_SIZE = Math.floor(
+  (WIDTH - WEEK_GAP * (WEEK_COLUMNS - 1)) / WEEK_COLUMNS,
+);
+const WEEK_SQUARE: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: WEEK_SIZE,
+  height: WEEK_SIZE,
+  borderRadius: 8,
+  fontWeight: 700,
+};
+
+function WeeksChallenge(props: {
+  title: string;
+  subtitle?: string;
+  note: string;
+  covers: (string | undefined)[];
+  months: Month[];
+}) {
+  let week = 0;
+  let filled = 0;
+  const months = props.months.map((month, index) => ({
+    ...month,
+    color: MONTH_COLORS[index],
+    extra: Math.max(0, month.count - month.weeks),
+  }));
+  const squares = months.flatMap(({ label, color, weeks, count, extra }) => [
+    <div
+      key={label}
+      style={{
+        ...WEEK_SQUARE,
+        flexDirection: "column",
+        fontSize: 32,
+        color: BRAND.background,
+        background: color,
+      }}
+    >
+      {label.toUpperCase()}
+      {extra > 0 && <span style={{ fontSize: 24 }}>{`+${extra}`}</span>}
+    </div>,
+    ...Array.from({ length: weeks }, (_, index) => {
+      week++;
+
+      return (
         <div
-          key={index}
+          key={week}
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: size,
-            height: size,
-            border: `1px solid ${BRAND.salmon}`,
-            fontSize: 40,
-            color: BRAND.salmon,
+            ...WEEK_SQUARE,
+            fontSize: 38,
+            color,
+            background: index < count ? color : `${color}30`,
           }}
         >
-          {index < props.covers.length ? (
+          {index < count ? (
             <Cover
-              src={props.covers[index]}
-              size={size - 18}
-              style={{ borderRadius: 0 }}
+              src={props.covers[filled++]}
+              size={WEEK_SIZE - 10}
+              style={{ borderRadius: 4 }}
             />
           ) : (
-            "?"
+            week
           )}
         </div>
-      ))}
+      );
+    }),
+  ]);
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        width: WIDTH,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          fontSize: 118,
+          fontWeight: 700,
+          lineHeight: 1,
+          whiteSpace: "nowrap",
+          color: BRAND.background,
+          WebkitTextStrokeWidth: 6,
+          WebkitTextStrokeColor: BRAND.text,
+        }}
+      >
+        {props.title.toUpperCase()}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          marginTop: 18,
+          fontSize: 48,
+          fontWeight: 700,
+          letterSpacing: "0.2em",
+          marginRight: "-0.2em",
+          color: BRAND.text,
+        }}
+      >
+        {props.subtitle?.toUpperCase()}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          marginTop: 16,
+          fontSize: 34,
+          color: BRAND.secondary,
+        }}
+      >
+        {props.note}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          width: WIDTH,
+          gap: WEEK_GAP,
+          marginTop: 44,
+        }}
+      >
+        {squares}
+      </div>
     </div>
   );
 }
 
 function ListStoryImage(props: {
   title: string;
+  subtitle?: string;
   note: string;
   footer: string;
   covers: (string | undefined)[];
-  weeks?: number;
+  months?: Month[];
   avatar?: string;
 }) {
-  const hasMore = !props.weeks && props.covers.length > FULL_MOSAIC;
+  const hasMore = !props.months && props.covers.length > FULL_MOSAIC;
 
   return (
     <Story
-      title={props.title}
-      titleSize={props.weeks && 74}
+      title={props.months ? undefined : props.title}
       note={props.note}
       footer={props.footer}
       avatar={props.avatar}
       fill={hasMore}
     >
-      {props.weeks ? (
-        <WeekGrid covers={props.covers} weeks={props.weeks} />
+      {props.months ? (
+        <WeeksChallenge
+          title={props.title}
+          subtitle={props.subtitle}
+          note={props.note}
+          covers={props.covers}
+          months={props.months}
+        />
       ) : hasMore ? (
         <FadingMosaic covers={props.covers} />
       ) : (
@@ -808,27 +922,32 @@ function ListStoryImage(props: {
 
 export async function createListStory(props: {
   title: string;
+  subtitle?: string;
   note: string;
   locale: Locale;
   covers: (string | undefined)[];
-  weeks?: number;
+  months?: Month[];
   filename: string;
 }) {
   const [fonts, avatar, covers] = await Promise.all([
     loadFonts(),
     loadAvatar(),
     Promise.all(
-      props.covers.slice(0, props.weeks ?? LIST_STORY_COVERS).map(loadImage),
+      (props.months
+        ? props.covers
+        : props.covers.slice(0, LIST_STORY_COVERS)
+      ).map(loadImage),
     ),
   ]);
 
   return createCachedImage(
     <ListStoryImage
       title={props.title}
+      subtitle={props.subtitle}
       note={props.note}
       footer={getDictionary(props.locale).appDescription}
       covers={covers}
-      weeks={props.weeks}
+      months={props.months}
       avatar={avatar}
     />,
     {
