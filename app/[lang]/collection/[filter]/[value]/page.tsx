@@ -33,7 +33,7 @@ export async function generateStaticParams() {
     collection.releases,
     customFields.fields,
   ).map((href) => {
-    const [, filter, value] = href.split("/");
+    const [, , filter, value] = href.split("/");
     return { filter, value };
   });
 }

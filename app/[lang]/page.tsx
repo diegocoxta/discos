@@ -1,41 +1,51 @@
-import Container from "@/components/Container";
-import Library from "@/components/Library";
-import VinylList from "@/components/VinylList";
-import Welcome from "@/components/Welcome";
+import type { Metadata } from "next";
 
-import { getCollection, getCustomFields, getProfile } from "@/lib/discogs";
+import Container from "@/components/Container";
+import Footer from "@/components/Footer";
+import Library from "@/components/Library";
+import Intro from "@/components/Intro";
+import PageHeader from "@/components/PageHeader";
+import ShareLink from "@/components/ShareLink";
+import Stats from "@/components/Stats";
+
+import { getAbout } from "@/lib/about";
+import { APP_NAME } from "@/lib/brand/app";
+import { getProfile } from "@/lib/discogs";
 import { getI18n } from "@/lib/i18n/server";
 
-import { sortAlphabetically, sortByAcquisition } from "@/lib/utils";
+export async function generateMetadata(): Promise<Metadata> {
+  const [profile, { t }] = await Promise.all([getProfile(), getI18n()]);
+
+  return {
+    title: { absolute: `${t.about(profile?.name)} | ${APP_NAME}` },
+    description: t.aboutDescription,
+  };
+}
 
 export default async function RootPage() {
-  const [collection, customFields, profile, { t }] = await Promise.all([
-    getCollection("0"),
-    getCustomFields(),
+  const [about, profile, { t }] = await Promise.all([
+    getAbout(),
     getProfile(),
     getI18n(),
   ]);
-
-  const customFieldDateId = customFields.fields.find(
-    (field) => field.name === "Acquisition Date",
-  )?.id;
-
-  const listItems = sortAlphabetically(
-    sortByAcquisition(collection.releases, customFieldDateId),
-  );
+  const title = t.about(profile?.name);
 
   return (
     <Container>
       <Library current="/">
-        <VinylList
-          list={listItems}
-          customFields={customFields.fields}
-          title={t.collection}
-          subtitle={t.records(listItems.length)}
-          updatedAt={collection.date}
-          story="/images/story"
-          banner={<Welcome profile={profile} />}
+        <PageHeader
+          title={title}
+          share={
+            <ShareLink
+              href="/images/story/about"
+              title={t.share}
+              label={`${t.share}: ${title}`}
+            />
+          }
         />
+        <Intro profile={profile} />
+        <Stats {...about} />
+        <Footer />
       </Library>
     </Container>
   );

@@ -16,17 +16,16 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Collection and wishlist**, read from the Discogs API. Changes on Discogs show up within 15 minutes.
 - **Apple Music-style layout:** a sidebar on desktop; on phones, a menu button beside each title, a bottom sheet with the filters and a floating tab bar.
 - **Grid or list view**, remembered in the browser like the light/dark theme (which follows the system until you pick one).
-- **Search** by title, artist, genre, style or year. The query lives in the URL (`/?s=rosalia`), so a search can be shared.
+- **Search** by title, artist, genre, style or year. The query lives in the URL (`/collection?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
-- **Recently added** (`/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the 9 newest records; `/images/story/recent/N` (1 to 9) shows the N newest. A single record shows its country and custom fields; 2 or 3 show as rows with the details beside each record, 4 in a 2×2 grid and from 5 in 3 columns, all with the vinyl out and each with its title, artist, year, styles and date.
-- **Shelf** (`/shelf`, or "View as" in any list): the records in 3D, with the same filters, search, sort and shuffle. Wide screens show a curved shelf of spines; upright phones show a crate whose records fall forward as you scroll. A button switches between the two.
+- **Recently added** (`/collection/recent`): the collection in sections by acquisition date (this month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the 9 newest records; `/images/story/recent/N` (1 to 9) shows the N newest. A single record shows its country and custom fields; 2 or 3 show as rows with the details beside each record, 4 in a 2×2 grid and from 5 in 3 columns, all with the vinyl out and each with its title, artist, year, styles and date.
+- **Shelf** (`/collection/shelf`, or "View as" in any list): the records in 3D, with the same filters, search, sort and shuffle. Wide screens show a curved shelf of spines; upright phones show a crate whose records fall forward as you scroll. A button switches between the two.
 - **Record details** in a panel inside the list (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
 - **Random record** at `/random` (optionally `/random?country=ar`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
-- **About page** (`/about`): your profile, collection growth over time, top styles and artists, decades, and a world map of your country folders.
-- **Welcome banner** on the home page with your photo and bio. Visitors can close it, and it stays closed until the next deploy.
+- **Home page** (`/`): your profile, top genres and artists, a world map of your country folders and decades.
 - **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon.
-- **Sharing:** the collection, Recently Added, the wishlist and About (and each of its charts) have a share button beside their title that opens an Instagram story image. Links shared elsewhere show a preview image of the site (your newest covers), in the visitor's language.
+- **Sharing:** the collection, Recently Added, the wishlist and the home page (and each of its charts) have a share button beside their title that opens an Instagram story image. Links shared elsewhere show a preview image of the site (your newest covers), in the visitor's language.
 - Profile name, avatar and bio come from your Discogs profile, so editing them on Discogs updates the site without a deploy.
 
 The interface is in Portuguese, English and Spanish. The language comes from the browser (Portuguese when it's none of the three), and visitors can switch it from the button next to the theme toggle. The choice is saved in a cookie, and URLs stay the same in every language.
@@ -75,7 +74,7 @@ The site reads custom fields from your Discogs collection to add details Discogs
 
 #### `Acquisition Date`
 
-When you got the record. It drives every date in the collection: sorting by acquisition, the _Year acquired_ group in the sidebar (`/acquired/2025`), the sections of _Recently Added_ (`/recent`), the growth chart and the "Collecting since" year on `/about`. When the field is public, the detail panel also shows it as month and year. Records without it fall back to the date they were added to Discogs, which is fine for records added the day you bought them.
+When you got the record. It drives every date in the collection: sorting by acquisition, the _Year acquired_ group in the sidebar (`/collection/acquired/2025`), the sections of _Recently Added_ (`/collection/recent`), the growth line in the About story image and the "Collecting since" year on the home page. When the field is public, the detail panel also shows it as month and year. Records without it fall back to the date they were added to Discogs, which is fine for records added the day you bought them.
 
 Use `YYYY-MM-DD`. It's read as a calendar date in UTC, so it never shifts by a day; other formats, such as `14/03/2025`, aren't understood and leave the record out of the date features.
 
@@ -101,8 +100,8 @@ Wishlist items have no custom fields. Their notes show up on the wishlist cards,
 
 ### Profile and folders
 
-- **Bio:** shown in the welcome banner and at the top of `/about`. Write it under _Settings → Profile_ on Discogs. It appears as written in every language. Without one, the site says hello with your name.
-- **Country folders:** start a folder's name with the country's flag emoji (`🇧🇷 Brasil`, `🇦🇷 Argentina`) to mark it as a country. It then shows the flag in the sidebar, takes the country's name in the visitor's language and fills the world map on `/about`. Folders without a flag stay as they are and are left off the map; without any country folder the section is hidden.
+- **Bio:** shown at the top of the home page. Write it under _Settings → Profile_ on Discogs. It appears as written in every language. Without one, the site says hello with your name.
+- **Country folders:** start a folder's name with the country's flag emoji (`🇧🇷 Brasil`, `🇦🇷 Argentina`) to mark it as a country. It then shows the flag in the sidebar, takes the country's name in the visitor's language and fills the world map on the home page. Folders without a flag stay as they are and are left off the map; without any country folder the section is hidden.
 
 ## Scripts
 
@@ -123,7 +122,7 @@ The project is a standard Next.js app and runs on [Vercel](https://vercel.com) w
 
 Everything about the collection comes from the environment variables and your Discogs account. A few things in the repository still point to the original project, so change them in your fork:
 
-- `repository.url` in [package.json](package.json): the "Source code on GitHub" link at the end of `/about`.
+- `repository.url` in [package.json](package.json): the "Source code on GitHub" link at the end of the home page.
 - `assignees` in [.github/dependabot.yml](.github/dependabot.yml): who Dependabot pull requests are assigned to.
 - The live link at the top of this README.
 

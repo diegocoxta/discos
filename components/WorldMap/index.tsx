@@ -25,7 +25,7 @@ export default async function WorldMap(props: { countries: Country[] }) {
         width={WIDTH}
         height={HEIGHT}
         places={places.map(({ code, count, d, x, y, ratio }) => ({
-          href: `/country/${code.toLowerCase()}`,
+          href: `/collection/country/${code.toLowerCase()}`,
           name: names.of(code) ?? code,
           records: t.records(count),
           count,
@@ -45,7 +45,7 @@ export default async function WorldMap(props: { countries: Country[] }) {
         {ranking.slice(0, 8).map(({ code, flag, count }) => (
           <li key={code}>
             <Link
-              href={`/country/${code.toLowerCase()}`}
+              href={`/collection/country/${code.toLowerCase()}`}
               className={styles.row}
             >
               <span className={styles.flag} aria-hidden>

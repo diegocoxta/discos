@@ -49,7 +49,7 @@ export default async function Library(
     getProfile(),
     getI18n(),
   ]);
-  const isAbout = props.current === "/about";
+  const isAbout = props.current === "/";
 
   const avatar = profile?.avatar_url ? (
     <Image
@@ -66,6 +66,7 @@ export default async function Library(
   return (
     <>
       <Header
+        current={props.current}
         name={profile?.name || t.aboutLink}
         avatar={profile?.avatar_url}
       />
@@ -92,7 +93,7 @@ export default async function Library(
             </Sheet>
             <div className={styles.footer}>
               <Link
-                href="/about"
+                href="/"
                 className={`${styles.profile} ${isAbout ? styles.active : ""}`}
                 aria-current={isAbout ? "page" : undefined}
               >

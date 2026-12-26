@@ -527,6 +527,7 @@ export function AboutStoryImage(props: {
     About,
     "growth" | "topStyles" | "topArtists" | "countries" | "countryRecords"
   >;
+  name?: string;
   figures: Figure[];
   period?: string;
   locale: Locale;
@@ -556,7 +557,7 @@ export function AboutStoryImage(props: {
 
   return (
     <Story
-      title={t.about}
+      title={t.about(props.name)}
       note={props.period && t.changedIn(props.period)}
       footer={t.appDescription}
       avatar={props.avatar}

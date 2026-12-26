@@ -43,7 +43,7 @@ function Ranking(props: {
         <li key={item.name}>
           <span className={styles.rank}>{index + 1}</span>
           <span className={styles.rankingInfo}>
-            <Link href={`/${props.filter}/${slug(item.name)}`}>
+            <Link href={`/collection/${props.filter}/${slug(item.name)}`}>
               {item.name}
             </Link>
             <span className={styles.track} aria-hidden>

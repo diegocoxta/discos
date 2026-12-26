@@ -43,11 +43,9 @@ const pt: Dictionary = {
   searchClear: "Limpar busca",
   searchIn: (title: string) => `Buscar em ${title}`,
 
-  welcome: "Boas-vindas",
-  welcomeClose: "Fechar boas-vindas",
-  about: "Sobre minha coleção de vinis",
+  about: (name?: string) =>
+    name ? `Coleção de vinis de ${name}` : "Minha coleção de vinis",
   changedIn: (period: string) => `O que mudou em ${period}`,
-  moreInfo: "Mais informações",
   hello: (name: string) => `Oi, eu sou ${name}.`,
 
   recentDescription: "Os discos da coleção na ordem em que chegaram.",

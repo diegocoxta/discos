@@ -25,10 +25,10 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
   - `createCachedImage` in [`lib/brand/images.tsx`](lib/brand/images.tsx) drops the `max-age=0` that `ImageResponse` sets, which would stop Vercel from keeping an image drawn after the build.
   - A release (`releases/{id}`) is cached for 30 days. Only the record's tracklist needs one.
   - The fetch cache keeps the response headers, so a list's `date` (its first page's `Date` header) is when the build fetched it. `PageHeader` shows it beside the count as "updated 5 minutes ago", worked out in the browser.
-- **Shelf position.** `getCollection` numbers every copy that has a `Shelf` and isn't in transit in the home's order (`addShelfPositions` in `lib/utils.ts`), per shelf (the `Shelf` field), overall and within the artist's initial, before any folder filter, so a record keeps its numbers in every list. The record shows them in its top corner, in the panel and on its page.
+- **Shelf position.** `getCollection` numbers every copy that has a `Shelf` and isn't in transit in the collection page's order (`addShelfPositions` in `lib/utils.ts`), per shelf (the `Shelf` field), overall and within the artist's initial, before any folder filter, so a record keeps its numbers in every list. The record shows them in its top corner, in the panel and on its page.
 - **One collection request.** A folder's records are filtered from folder 0 by `folder_id`, not requested per folder.
 - **Everything else comes from the lists.** All other data about a record, its collection copy included, comes from the collection and wishlist lists every page already loads. The share and story images need nothing else.
-- **Profile.** The user comes from `DISCOGS_USERNAME`. The name, avatar and bio shown across the site come from the Discogs profile (`getProfile`), never from code. The bio is the whole text of the welcome banner and the `/about` header, so it changes without a deploy.
+- **Profile.** The user comes from `DISCOGS_USERNAME`. The name, avatar and bio shown across the site come from the Discogs profile (`getProfile`), never from code. The bio is the whole text of the home page's header, so it changes without a deploy.
 
 `lib/discogs.ts` is plain server code, not a server action. The browser reaches it only through [`lib/actions.ts`](lib/actions.ts). That file holds two server actions: `loadTracklist`, which the record panel calls, and `refresh`, which checks the password from the hidden page at `REFRESH_ROUTE` against `REFRESH_PASSWORD` and invalidates the Discogs cache. Everything exported from a `"use server"` file is a public endpoint, so it must stay small.
 
@@ -44,7 +44,7 @@ Discogs allows about 60 authenticated requests per minute, and a 429 during a bu
 
 ## i18n
 
-- **Locale.** [`proxy.ts`](proxy.ts) rewrites every page to `app/[lang]/…`. The locale comes from the `lang` cookie (set by [`LanguagePicker`](components/LanguagePicker/index.tsx)), else from `Accept-Language`, else it is `pt` (`DEFAULT_LOCALE`). Images are the exception: the proxy sends every `/images/…` path to the default locale, and only that locale is drawn in the build (other locales are a 404). It never shows in the URL, so links stay unprefixed (`/about`, `/vinyl/…`).
+- **Locale.** [`proxy.ts`](proxy.ts) rewrites every page to `app/[lang]/…`. The locale comes from the `lang` cookie (set by [`LanguagePicker`](components/LanguagePicker/index.tsx)), else from `Accept-Language`, else it is `pt` (`DEFAULT_LOCALE`). Images are the exception: the proxy sends every `/images/…` path to the default locale, and only that locale is drawn in the build (other locales are a 404). It never shows in the URL, so links stay unprefixed (`/collection`, `/vinyl/…`).
 - **Strings.** They live in [`lib/i18n/dictionaries/`](lib/i18n/dictionaries).
   - `en.ts` is the source and its type (`Dictionary`); `pt.ts` and `es.ts` must match it.
   - Each is one flat object, its keys in the order they appear on screen.
@@ -60,12 +60,12 @@ Discogs allows about 60 authenticated requests per minute, and a 429 during a bu
 All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the manifest, [`sitemap.ts`](app/sitemap.ts) and [`robots.ts`](app/robots.ts) sit outside it; the proxy's matcher skips `.txt` and `.xml`.
 
 - **Top-level pages:**
-  - [`page.tsx`](app/[lang]/page.tsx): the whole collection, under a closable [`Welcome`](components/Welcome/index.tsx) banner (saved as `data-welcome` on `<html>`, like the theme, but only until the next build: the saved value is the `BUILD_ID` from `next.config.ts`).
-  - [`recent/`](app/[lang]/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
-  - [`shelf/`](app/[lang]/shelf/page.tsx): the whole collection, opened in the shelf view (see VinylList) whatever the saved one is. Picking another view there goes to the home page. It always starts with the sidebar hidden and the layout at full width; changing either there isn't saved, and leaving the page restores the saved choices.
+  - [`page.tsx`](app/[lang]/page.tsx), the home page: stats, with the artists' countries on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Only its links and their hover labels run in the browser ([`Places`](components/WorldMap/components/Places/index.tsx)). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image.
+  - [`collection/`](app/[lang]/collection/page.tsx): the whole collection.
+  - [`collection/recent/`](app/[lang]/collection/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
+  - [`collection/shelf/`](app/[lang]/collection/shelf/page.tsx): the whole collection, opened in the shelf view (see VinylList) whatever the saved one is. Picking another view there goes to `/collection`. It always starts with the sidebar hidden and the layout at full width; changing either there isn't saved, and leaving the page restores the saved choices.
   - [`wishlist/`](app/[lang]/wishlist/page.tsx).
-  - [`about/`](app/[lang]/about/page.tsx): stats, with the artists' countries on a world map drawn on the server by [`WorldMap`](components/WorldMap/index.tsx) from the geometry in [`lib/world.ts`](lib/world.ts). Only its links and their hover labels run in the browser ([`Places`](components/WorldMap/components/Places/index.tsx)). Its numbers come from `getAbout` in [`lib/about.ts`](lib/about.ts). Each heading links to its chart as a story image.
-- **[`[filter]/[value]/`](app/[lang]/[filter]/[value]/page.tsx):** folder, country, artist, style, release-year, acquisition-year and status listings.
+- **[`collection/[filter]/[value]/`](app/[lang]/collection/[filter]/[value]/page.tsx):** folder, country, artist, style, release-year, acquisition-year and status listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page and its `generateMetadata` share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).
 - **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
@@ -91,11 +91,11 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
 - **Desktop.** A sidebar with:
   - the window controls;
   - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, their countries, genres, years and status as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
-  - the Discogs profile pinned at the bottom, linking to `/about`.
+  - the Discogs profile pinned at the bottom, linking to `/`.
 - **Phones.** It follows the iOS app:
   - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.
   - The sheet opens from the menu button beside each page's title in [`PageHeader`](components/PageHeader/index.tsx). It holds the language and theme buttons next to its close button. Dragging it down closes it ([`useDragToClose`](components/Sheet/hooks/useDragToClose.ts)).
-  - [`Header`](components/Header/index.tsx) is the floating tab bar, with the Discogs avatar linking to `/about`.
+  - [`Header`](components/Header/index.tsx) is the floating tab bar, with the Discogs avatar linking to `/`. It highlights the page's `current`, not the URL, so opening a record in place doesn't change it.
 
 ### VinylList
 
@@ -127,19 +127,19 @@ Its files:
 
 The collection reads Discogs custom fields by their exact English name:
 
-| Field              | Use                                                                    |
-| ------------------ | ---------------------------------------------------------------------- |
-| `Acquisition Date` | Sorting and the "acquired on" date                                     |
-| `Artist Country`   | `/country/…` listings, the sidebar's countries, the world map          |
-| `Media Color`      | Record tint                                                            |
-| `Shelf`            | Which physical shelf; each one is numbered on its own                  |
-| `Status`           | Sidebar group, `/status/…` listings, card icons and what shuffle skips |
-| `Streaming URL`    | Album link behind the "Listen" button, hidden when empty               |
+| Field              | Use                                                                               |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `Acquisition Date` | Sorting and the "acquired on" date                                                |
+| `Artist Country`   | `/collection/country/…` listings, the sidebar's countries, the world map          |
+| `Media Color`      | Record tint                                                                       |
+| `Shelf`            | Which physical shelf; each one is numbered on its own                             |
+| `Status`           | Sidebar group, `/collection/status/…` listings, card icons and what shuffle skips |
+| `Streaming URL`    | Album link behind the "Listen" button, hidden when empty                          |
 
 - **Wishlist.** Wishlist items have no custom fields, so their links live in the want's notes as `[name:value]` pairs (`getNoteLink` in `lib/utils.ts`): `[streamingUrl:…]` is the "Listen" link and `[purchaseLink:…]` replaces the store search menu with a "Buy" button. The notes can also hold tags: a `#priority` tag (`isPriority` in `lib/utils.ts`) puts the want at the top of every sort, in its own "Priorities" section with the rest under "Others", and marks its card, panel and page with a double chevron. Searching a `#tag` finds the wants that carry it (`searchRecords`); other searches also look in the notes, the collection's custom field values included.
 - **Renaming.** Renaming a field in Discogs turns its feature off without warning.
 - **Visible fields.** Every field is private in Discogs, which the owner's token still reads. The detail page and the story show only `Status`, `Media Condition`, `Sleeve Condition` and `Notes`, listed with their translated labels in `getVisibleFields` in `lib/utils.ts`.
-- **Status values.** The `Status` options are translated too, mapped from their exact Discogs text in `getStatusLabel`. The `/status/…` URL keeps the Discogs text, so it is the same in every language. Renaming an option in Discogs, or adding one, shows it untranslated until the map has it.
+- **Status values.** The `Status` options are translated too, mapped from their exact Discogs text in `getStatusLabel`. The `/collection/status/…` URL keeps the Discogs text, so it is the same in every language. Renaming an option in Discogs, or adding one, shows it untranslated until the map has it.
 
 ## Icons and images
 
@@ -165,7 +165,7 @@ The layout's metadata links the icons; the manifest links the rest.
 - [`story/about/[name]/`](app/[lang]/images/story/about/[name]/route.tsx): two kinds of story, told apart by the path, since Next allows one dynamic name per level.
   - `/decades`: one chart of the collection's stats as a story of the same size, drawn in [`stories.tsx`](lib/brand/stories.tsx). `getCharts` in `lib/about.ts` says which charts have data, and those are drawn in the build; any other is a 404.
   - `/2026`: the layout of `story/about/` with what changed in that year, one for each year with acquisitions (`getChanges` in `lib/about.ts`). The totals are the ones at the end of the period with what it added, beside the records acquired in that year; the styles, artists and countries count only the year's records. A year without records is a 404. It leaves out the wishlist, since Discogs only gives its current state. Records that left the collection aren't counted, for the same reason.
-- [`story/about/`](app/[lang]/images/story/about/route.tsx): all of `/about` in one story, linked from the page title: the total and its growth, the other numbers, the top three styles and artists, and the map beside the top three countries. `AboutStoryImage` in `stories.tsx` draws it.
+- [`story/about/`](app/[lang]/images/story/about/route.tsx): all of the home page in one story, linked from the page title: the total and its growth, the other numbers, the top three styles and artists, and the map beside the top three countries. `AboutStoryImage` in `stories.tsx` draws it.
 - [`story/recent/[[...n]]/`](app/[lang]/images/story/recent/[[...n]]/route.tsx): the newest records as a story, 9 at `/recent` and N at `/recent/N` (1 to 9, any other is a 404), all drawn in the build. At `/recent/1` the record is laid out like a record story under the title, so with its country and visible custom fields. More records show without country or fields: 2 or 3 as rows with the sleeve beside the details, 4 in a 2×2 grid, from 5 in 3 columns, every record with its vinyl out, each with its title, artist, year, styles and date.
 - [`story/`](app/[lang]/images/story/route.tsx) and [`story/wishlist/`](app/[lang]/images/story/wishlist/route.tsx): a list's title, count and newest covers as a story. `createListStory` in `stories.tsx` draws both. Up to nine covers show in full; a fuller list gets a fourth row that fades out.
 - [`story/weeks/`](app/[lang]/images/story/weeks/route.tsx): the 2027 weekly challenge as a story, only for the folder in `WEEKS_FOLDER_ID` (`lib/utils.ts`) and linked from its title. One square per week (52), filled with the folder's covers from the oldest `Acquisition Date` to the newest, ties in the order Discogs added them; the rest show a "?". It is also drawn by `createListStory`. An account without that folder gets a 404.

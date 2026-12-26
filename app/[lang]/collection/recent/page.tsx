@@ -42,7 +42,7 @@ export default async function RecentPage() {
 
   return (
     <Container>
-      <Library current="/recent">
+      <Library current="/collection/recent">
         <VinylList
           list={list}
           customFields={customFields}

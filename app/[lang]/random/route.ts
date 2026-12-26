@@ -11,5 +11,5 @@ export async function GET(request: Request) {
     ? list?.countries[country.toLowerCase()]
     : list?.collection;
 
-  redirect(urls?.length ? pickRandom(urls) : "/");
+  redirect(urls?.length ? pickRandom(urls) : "/collection");
 }

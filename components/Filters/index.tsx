@@ -153,14 +153,14 @@ export default function Filters(props: FiltersProps) {
   );
 
   const allRecords: Item = {
-    href: "/",
+    href: "/collection",
     name: t.all,
     count: all?.count,
     icon: Disc3,
   };
 
   const recent: Item = {
-    href: "/recent",
+    href: "/collection/recent",
     name: t.recent,
     icon: Clock,
   };
@@ -178,7 +178,7 @@ export default function Filters(props: FiltersProps) {
   }));
 
   const folders: Item[] = getCustomFolders(props.folders).map((folder) => ({
-    href: `/folder/${folder.id}`,
+    href: `/collection/folder/${folder.id}`,
     name: folder.name,
     count: folder.count,
     icon: FolderIcon,

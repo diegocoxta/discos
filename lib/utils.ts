@@ -427,7 +427,7 @@ export function getArtists(records: (Want | Instance)[]) {
 
 export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
   const artists = getArtists(releases).map(({ name, count }) => ({
-    href: `/artist/${slug(name)}`,
+    href: `/collection/artist/${slug(name)}`,
     name,
     count,
   }));
@@ -435,7 +435,11 @@ export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
   const styles = countBy(
     releases.flatMap((release) => release.basic_information.styles),
   )
-    .map(({ name, count }) => ({ href: `/style/${slug(name)}`, name, count }))
+    .map(({ name, count }) => ({
+      href: `/collection/style/${slug(name)}`,
+      name,
+      count,
+    }))
     .toSorted(byName);
 
   const released = countBy(
@@ -443,13 +447,21 @@ export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
       .filter((release) => release.basic_information.year > 0)
       .map((release) => String(release.basic_information.year)),
   )
-    .map(({ name, count }) => ({ href: `/released/${name}`, name, count }))
+    .map(({ name, count }) => ({
+      href: `/collection/released/${name}`,
+      name,
+      count,
+    }))
     .toSorted((a, b) => Number(b.name) - Number(a.name));
 
   const years = countBy(
     releases.flatMap((release) => getAcquisitionYear(release) ?? []),
   )
-    .map(({ name, count }) => ({ href: `/acquired/${name}`, name, count }))
+    .map(({ name, count }) => ({
+      href: `/collection/acquired/${name}`,
+      name,
+      count,
+    }))
     .toSorted((a, b) => Number(b.name) - Number(a.name));
 
   const statusField = getStatusField(customFields);
@@ -457,14 +469,18 @@ export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
   const status = countBy(
     releases.flatMap((release) => getStatus(release, statusField) || []),
   )
-    .map(({ name, count }) => ({ href: `/status/${slug(name)}`, name, count }))
+    .map(({ name, count }) => ({
+      href: `/collection/status/${slug(name)}`,
+      name,
+      count,
+    }))
     .toSorted((a, b) => options.indexOf(a.name) - options.indexOf(b.name));
 
   const countryField = getCountryField(customFields);
   const countries = countBy(
     releases.flatMap((release) => getCountry(release, countryField) ?? []),
   ).map(({ name, count }) => ({
-    href: `/country/${name.toLowerCase()}`,
+    href: `/collection/country/${name.toLowerCase()}`,
     name,
     count,
   }));
@@ -486,7 +502,7 @@ export function getFilterPaths(
   );
 
   return [
-    ...folders.map((folder) => `/folder/${folder.id}`),
+    ...folders.map((folder) => `/collection/folder/${folder.id}`),
     ...Object.values(groups)
       .flat()
       .map((item) => item.href),

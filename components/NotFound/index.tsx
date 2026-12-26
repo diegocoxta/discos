@@ -14,7 +14,7 @@ export default async function NotFound() {
       <PageHeader title={t.notFoundTitle} />
       <div className={styles.container}>
         <p className={styles.description}>{t.notFoundDescription}</p>
-        <Link href="/" className={styles.link}>
+        <Link href="/collection" className={styles.link}>
           {t.notFoundLink}
         </Link>
       </div>

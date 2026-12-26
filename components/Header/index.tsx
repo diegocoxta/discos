@@ -4,43 +4,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { Gift, LibraryBig, UserRound } from "lucide-react";
 
-import { useI18n, useLocalPathname } from "@/components/I18n";
-
-import { isCollectionSlug } from "@/lib/utils";
+import { useI18n } from "@/components/I18n";
 
 import styles from "./styles.module.css";
 
 interface HeaderProps {
+  current?: string;
   name: string;
   avatar?: string;
 }
 
-function isWishlistPage(pathname: string) {
-  return (
-    pathname === "/wishlist" ||
-    (pathname.startsWith("/vinyl/") &&
-      !isCollectionSlug(pathname.split("/").slice(2)))
-  );
-}
-
 export default function Header(props: HeaderProps) {
-  const pathname = useLocalPathname();
   const { t } = useI18n();
-  const isWishlist = isWishlistPage(pathname);
-  const isAbout = pathname === "/about";
+  const isAbout = props.current === "/";
 
   const tabs = [
     {
-      href: "/",
+      href: "/collection",
       label: t.collection,
       icon: LibraryBig,
-      active: !isWishlist && !isAbout,
+      active: props.current?.startsWith("/collection"),
     },
     {
       href: "/wishlist",
       label: t.wishlistTab,
       icon: Gift,
-      active: isWishlist,
+      active: props.current === "/wishlist",
     },
   ];
 
@@ -60,7 +49,7 @@ export default function Header(props: HeaderProps) {
         ))}
       </div>
       <Link
-        href="/about"
+        href="/"
         className={`${styles.profile} ${isAbout ? styles.current : ""}`}
         aria-label={props.name}
         aria-current={isAbout ? "page" : undefined}

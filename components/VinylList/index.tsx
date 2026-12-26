@@ -49,7 +49,6 @@ interface VinylListProps {
   updatedAt?: string | null;
   story?: string;
   groupedAt?: number;
-  banner?: React.ReactNode;
 }
 
 const GRID_GAP = 20;
@@ -90,8 +89,8 @@ function VinylListContent(props: VinylListProps & ListQuery) {
 
   function changeView(next: ListView) {
     setView(next);
-    if (next !== "shelf" && record.listPath === "/shelf") {
-      router.push(`/${window.location.search}`);
+    if (next !== "shelf" && record.listPath === "/collection/shelf") {
+      router.push(`/collection${window.location.search}`);
     }
   }
 
@@ -216,8 +215,6 @@ function VinylListContent(props: VinylListProps & ListQuery) {
           pathname={record.listPath}
         />
       </PageHeader>
-
-      {props.query === "" && view !== "shelf" && props.banner}
 
       {found.length === 0 && (
         <p className={styles.empty}>

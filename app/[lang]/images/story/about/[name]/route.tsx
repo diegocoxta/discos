@@ -8,6 +8,7 @@ import {
 import { loadAvatar } from "@/lib/brand/avatar";
 import { createCachedImage, loadFonts, STORY_SIZE } from "@/lib/brand/images";
 import { AboutStoryImage, ChartStoryImage } from "@/lib/brand/stories";
+import { getProfile } from "@/lib/discogs";
 import { getDictionary } from "@/lib/i18n";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
 
@@ -51,6 +52,7 @@ async function getChangesStory(year: string, locale: Locale) {
     image: (
       <AboutStoryImage
         about={changes}
+        name={(await getProfile(false))?.name}
         figures={getChangesSummary(changes, getDictionary(locale))}
         period={changes.year}
         avatar={await loadAvatar()}

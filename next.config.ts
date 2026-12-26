@@ -43,10 +43,18 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/recentes", destination: "/recent", permanent: true },
-      { source: "/recientes", destination: "/recent", permanent: true },
-      { source: "/sobre", destination: "/about", permanent: true },
-      { source: "/acerca", destination: "/about", permanent: true },
+      {
+        source: "/recentes",
+        destination: "/collection/recent",
+        permanent: true,
+      },
+      {
+        source: "/recientes",
+        destination: "/collection/recent",
+        permanent: true,
+      },
+      { source: "/sobre", destination: "/", permanent: true },
+      { source: "/acerca", destination: "/", permanent: true },
       {
         source: "/wishlist/random",
         destination: "/random/wishlist",

@@ -21,10 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     "/",
-    "/recent",
-    "/shelf",
+    "/collection",
+    "/collection/recent",
+    "/collection/shelf",
     "/wishlist",
-    "/about",
     ...getFilterPaths(
       folders.folders,
       collection.releases,

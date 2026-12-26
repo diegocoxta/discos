@@ -84,12 +84,11 @@ const PREFERENCES_SCRIPT = `(function () {
   }
   applyShelf();
   crate.addEventListener("change", applyShelf);
-  var isShelf = location.pathname === "/shelf";
+  var isShelf = location.pathname === "/collection/shelf";
   if (isShelf || read("sidebar") === "hidden") root.dataset.sidebar = "hidden";
   if (isShelf || read("layout") === "full") root.dataset.layout = "full";
   var view = isShelf ? "shelf" : read("view");
   if (view === "list" || view === "shelf") root.dataset.view = view;
-  if (read("welcome") === "${process.env.BUILD_ID}") root.dataset.welcome = "hidden";
 })();`;
 
 export default async function RootLayout(props: LayoutProps<"/[lang]">) {

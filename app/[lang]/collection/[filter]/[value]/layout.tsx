@@ -12,7 +12,7 @@ export default async function FilterLayoutPage({
 
   return (
     <Container>
-      <Library current={`/${filter}/${value}`}>{children}</Library>
+      <Library current={`/collection/${filter}/${value}`}>{children}</Library>
     </Container>
   );
 }

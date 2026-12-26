@@ -87,7 +87,7 @@ export default function RecordCard(props: RecordCardProps) {
       <p className={styles.meta}>
         {"instance_id" in record ? (
           <Link
-            href={`/artist/${slug(artist)}`}
+            href={`/collection/artist/${slug(artist)}`}
             className={styles.artist}
             title={t.artistRecords(artist)}
           >

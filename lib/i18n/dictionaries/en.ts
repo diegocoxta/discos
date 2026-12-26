@@ -37,11 +37,9 @@ const en = {
   searchClear: "Clear search",
   searchIn: (title: string) => `Search ${title}`,
 
-  welcome: "Welcome",
-  welcomeClose: "Close the welcome message",
-  about: "About my vinyl collection",
+  about: (name?: string) =>
+    name ? `${name}'s vinyl collection` : "My vinyl collection",
   changedIn: (period: string) => `What changed in ${period}`,
-  moreInfo: "More information",
   hello: (name: string) => `Hi, I'm ${name}.`,
 
   recentDescription: "The records in the collection in the order they arrived.",

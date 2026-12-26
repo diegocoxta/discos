@@ -70,7 +70,7 @@ export function ThemeButton(props: { className?: string }) {
 export default function WindowControls() {
   const { t } = useI18n();
   const pathname = useLocalPathname();
-  const [isShelf] = useState(pathname === "/shelf");
+  const [isShelf] = useState(pathname === "/collection/shelf");
 
   useLayoutEffect(() => {
     if (!isShelf) return;
