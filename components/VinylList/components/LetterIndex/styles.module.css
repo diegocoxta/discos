@@ -65,7 +65,8 @@
       pointer-events: none;
     }
 
-    &[aria-current] {
+    &[aria-current],
+    &[aria-current]:hover {
       background-color: var(--accent-color);
       color: var(--on-accent-color);
     }
