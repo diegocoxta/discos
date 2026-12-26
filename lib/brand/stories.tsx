@@ -764,7 +764,6 @@ const WEEK_SQUARE: React.CSSProperties = {
   justifyContent: "center",
   width: WEEK_SIZE,
   height: WEEK_SIZE,
-  borderRadius: 8,
   fontWeight: 700,
 };
 
@@ -813,7 +812,7 @@ function WeeksChallenge(props: {
             <Cover
               src={props.covers[filled++]}
               size={WEEK_SIZE - 10}
-              style={{ borderRadius: 4 }}
+              style={{ borderRadius: 0 }}
             />
           ) : (
             week
