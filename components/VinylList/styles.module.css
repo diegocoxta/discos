@@ -70,6 +70,12 @@
   font-size: var(--font-title);
   font-weight: 700;
 
+  svg {
+    width: 1.1em;
+    height: 1.1em;
+    color: var(--accent-text-color);
+  }
+
   &:first-of-type {
     margin-top: 4px;
   }

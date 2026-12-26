@@ -3,6 +3,7 @@
 import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ChevronsUp,
   GalleryHorizontalEnd,
   GalleryVerticalEnd,
   Shuffle,
@@ -73,7 +74,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const sorted = sortRecords(found, props.sortField, props.sortOrder);
   const sections: {
     title?: string;
-    counted?: boolean;
+    isPriority?: boolean;
     records: (Want | Instance)[];
   }[] =
     props.groupedAt !== undefined
@@ -82,7 +83,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
         ? [
             {
               title: t.priorities,
-              counted: true,
+              isPriority: true,
               records: sorted.filter(isPriority),
             },
             { records: sorted.filter((item) => !isPriority(item)) },
@@ -259,8 +260,9 @@ function VinylListContent(props: VinylListProps & ListQuery) {
               {!section.title && index > 0 && <hr className={styles.divider} />}
               {section.title && (
                 <h2 className={styles.sectionTitle}>
+                  {section.isPriority && <ChevronsUp aria-hidden />}
                   {section.title}
-                  {section.counted && (
+                  {section.isPriority && (
                     <span className={styles.counter}>
                       {section.records.length}
                     </span>
