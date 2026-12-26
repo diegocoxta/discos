@@ -87,6 +87,8 @@ const pt: Dictionary = {
   last6Months: "Últimos 6 meses",
   thisYear: "Este ano",
   undated: "Sem data",
+  priorities: "Prioritários",
+  others: "Outros",
   cover: (title: string) => `Capa do disco ${title}`,
   artistRecords: (artist: string) => `Ver os discos de ${artist}`,
   searchArtist: (artist: string) => `Buscar por ${artist}`,

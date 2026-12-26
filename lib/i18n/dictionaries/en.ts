@@ -77,6 +77,8 @@ const en = {
   last6Months: "Last 6 Months",
   thisYear: "This Year",
   undated: "No date",
+  priorities: "Priorities",
+  others: "Others",
   cover: (title: string) => `Cover of ${title}`,
   artistRecords: (artist: string) => `See records by ${artist}`,
   searchArtist: (artist: string) => `Search for ${artist}`,

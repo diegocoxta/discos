@@ -105,15 +105,6 @@
   }
 }
 
-.link {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  align-self: stretch;
-  gap: inherit;
-  min-width: 0;
-}
-
 .name {
   flex: 1;
   min-width: 0;

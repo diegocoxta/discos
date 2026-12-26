@@ -1,8 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
 import Link, { useLinkStatus } from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   CalendarDays,
   CalendarPlus,
@@ -15,11 +13,9 @@ import {
   LoaderCircle,
   Menu,
   MicVocal,
-  Tag,
 } from "lucide-react";
 
 import { useI18n } from "@/components/I18n";
-import { SEARCH_PARAM } from "@/components/SearchBox";
 
 import { Folder } from "@/lib/types";
 import {
@@ -48,7 +44,6 @@ interface FiltersProps {
     countries: SidebarItem[];
   };
   wishlistCount?: number;
-  wishlistTags: SidebarItem[];
 }
 
 type Item = {
@@ -59,10 +54,9 @@ type Item = {
 };
 
 interface GroupProps {
-  item: Omit<Item, "href"> & { href?: string };
+  item: Omit<Item, "href">;
   items: Item[];
   current?: string;
-  prefetch?: false;
 }
 
 export function FiltersButton() {
@@ -113,14 +107,13 @@ function ItemContent(props: { item: GroupProps["item"] }) {
   );
 }
 
-function ItemLink(props: { item: Item; current?: string; prefetch?: false }) {
+function ItemLink(props: { item: Item; current?: string }) {
   const active = props.current === props.item.href;
 
   return (
     <li>
       <Link
         href={props.item.href}
-        prefetch={props.prefetch}
         className={`${styles.item} ${active ? styles.active : ""}`}
         aria-current={active ? "page" : undefined}
       >
@@ -132,58 +125,24 @@ function ItemLink(props: { item: Item; current?: string; prefetch?: false }) {
 }
 
 function Group(props: GroupProps) {
-  const { href } = props.item;
-  const active = href !== undefined && props.current === href;
-
   return (
     <li>
       <details
         className={styles.group}
-        open={active || props.items.some((item) => item.href === props.current)}
+        open={props.items.some((item) => item.href === props.current)}
       >
-        <summary className={`${styles.item} ${active ? styles.active : ""}`}>
+        <summary className={styles.item}>
           <Chevron className={styles.disclosure} />
-          {href ? (
-            <Link
-              href={href}
-              className={styles.link}
-              aria-current={active ? "page" : undefined}
-              onClick={(event) => {
-                event.currentTarget.closest("details")!.open = true;
-              }}
-            >
-              <ItemContent item={props.item} />
-            </Link>
-          ) : (
-            <ItemContent item={props.item} />
-          )}
+          <ItemContent item={props.item} />
           <Chevron className={styles.trailing} />
         </summary>
         <ul className={`${styles.list} ${styles.children}`}>
           {props.items.map((item) => (
-            <ItemLink
-              key={item.href}
-              item={item}
-              current={props.current}
-              prefetch={props.prefetch}
-            />
+            <ItemLink key={item.href} item={item} current={props.current} />
           ))}
         </ul>
       </details>
     </li>
-  );
-}
-
-function SearchGroup(props: GroupProps) {
-  const query = useSearchParams().get(SEARCH_PARAM);
-  const searched = props.items.find((item) => item.name === query);
-  const isCurrent = props.current === props.item.href;
-
-  return (
-    <Group
-      {...props}
-      current={isCurrent && searched ? searched.href : props.current}
-    />
   );
 }
 
@@ -211,13 +170,6 @@ export default function Filters(props: FiltersProps) {
     name: t.wishlist,
     count: props.wishlistCount,
     icon: Gift,
-  };
-
-  const wishlist: GroupProps = {
-    item: wishlistItem,
-    items: props.wishlistTags.map((tag) => ({ ...tag, icon: Tag })),
-    current: props.current,
-    prefetch: false,
   };
 
   const countries: Item[] = props.groups.countries.map((country) => ({
@@ -278,13 +230,7 @@ export default function Filters(props: FiltersProps) {
       title: t.lists,
       content: (
         <>
-          {wishlist.items.length > 0 ? (
-            <Suspense fallback={<Group {...wishlist} />}>
-              <SearchGroup {...wishlist} />
-            </Suspense>
-          ) : (
-            <ItemLink item={wishlistItem} current={props.current} />
-          )}
+          <ItemLink item={wishlistItem} current={props.current} />
           {folders.map((item) => (
             <ItemLink key={item.href} item={item} current={props.current} />
           ))}

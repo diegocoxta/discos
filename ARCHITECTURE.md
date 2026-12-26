@@ -91,7 +91,6 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
 - **Desktop.** A sidebar with:
   - the window controls;
   - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, their countries, genres, years and status as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
-    - the wishlist row is a link and a disclosure at once: the link opens `/wishlist` and expands the `#tags` found in its notes, the chevron only toggles them. Each tag links to the list's own search (`/wishlist?s=%23priority`), without prefetch, since they are all the same page;
   - the Discogs profile pinned at the bottom, linking to `/about`.
 - **Phones.** It follows the iOS app:
   - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.
@@ -137,7 +136,7 @@ The collection reads Discogs custom fields by their exact English name:
 | `Status`           | Sidebar group, `/status/…` listings, card icons and what shuffle skips |
 | `Streaming URL`    | Album link behind the "Listen" button, hidden when empty               |
 
-- **Wishlist.** Wishlist items have no custom fields, so their links live in the want's notes as `[name:value]` pairs (`getNoteLink` in `lib/utils.ts`): `[streamingUrl:…]` is the "Listen" link and `[purchaseLink:…]` replaces the store search menu with a "Buy" button. The notes can also hold tags: a `#priority` tag (`isPriority` in `lib/utils.ts`) puts the want at the top of every sort and marks its card, panel and page with a double chevron. Searching a `#tag` finds the wants that carry it (`searchRecords`); other searches also look in the notes, the collection's custom field values included.
+- **Wishlist.** Wishlist items have no custom fields, so their links live in the want's notes as `[name:value]` pairs (`getNoteLink` in `lib/utils.ts`): `[streamingUrl:…]` is the "Listen" link and `[purchaseLink:…]` replaces the store search menu with a "Buy" button. The notes can also hold tags: a `#priority` tag (`isPriority` in `lib/utils.ts`) puts the want at the top of every sort, in its own "Priorities" section with the rest under "Others", and marks its card, panel and page with a double chevron. Searching a `#tag` finds the wants that carry it (`searchRecords`); other searches also look in the notes, the collection's custom field values included.
 - **Renaming.** Renaming a field in Discogs turns its feature off without warning.
 - **Visible fields.** Every field is private in Discogs, which the owner's token still reads. The detail page and the story show only `Status`, `Media Condition`, `Sleeve Condition` and `Notes`, listed with their translated labels in `getVisibleFields` in `lib/utils.ts`.
 - **Status values.** The `Status` options are translated too, mapped from their exact Discogs text in `getStatusLabel`. The `/status/…` URL keeps the Discogs text, so it is the same in every language. Renaming an option in Discogs, or adding one, shows it untranslated until the map has it.

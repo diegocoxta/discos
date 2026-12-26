@@ -21,6 +21,7 @@ import {
   getStatusField,
   groupByAcquisition,
   isInTransit,
+  isPriority,
   sortRecords,
 } from "@/lib/utils";
 import { pickRandom } from "@/lib/random";
@@ -65,14 +66,23 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const found = searchRecords(props.list, props.query);
   const statusField = getStatusField(props.customFields ?? []);
   const playable = found.filter((item) => !isInTransit(item, statusField));
+  const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
+  const sorted = sortRecords(found, props.sortField, props.sortOrder);
   const sections: {
     title?: string;
     records: (Want | Instance)[];
   }[] =
-    props.groupedAt === undefined
-      ? [{ records: sortRecords(found, props.sortField, props.sortOrder) }]
-      : groupByAcquisition(found, new Date(props.groupedAt), t);
-  const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
+    props.groupedAt !== undefined
+      ? groupByAcquisition(found, new Date(props.groupedAt), t)
+      : isWishlist && sorted.some(isPriority)
+        ? [
+            { title: t.priorities, records: sorted.filter(isPriority) },
+            {
+              title: t.others,
+              records: sorted.filter((item) => !isPriority(item)),
+            },
+          ].filter((section) => section.records.length > 0)
+        : [{ records: sorted }];
   const listRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useListView();
   const [columns, setColumns] = useState(1);

@@ -292,24 +292,6 @@ export function isPriority(record: Want | Instance) {
   return getTags(record).includes("priority");
 }
 
-export function getWishlistTags(wants: Want[]) {
-  const counts = new Map<string, number>();
-
-  for (const want of wants) {
-    for (const tag of getTags(want)) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
-  }
-
-  return [...counts]
-    .map(([tag, count]) => ({
-      href: `/wishlist?${new URLSearchParams({ s: `#${tag}` })}`,
-      name: `#${tag}`,
-      count,
-    }))
-    .toSorted(byName);
-}
-
 export function sortRecords<T extends Want | Instance>(
   releases: T[],
   field: SortField = "artist",
