@@ -58,6 +58,7 @@ const en = {
   releasedIn: (year: string) => `Released in ${year}`,
 
   shelfMode: "Switch between horizontal shelf and vertical crate",
+  goToLetter: "Go to letter",
   random: "Open a random record",
   viewAndSort: "View and sort",
   viewAs: "View as",

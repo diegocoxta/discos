@@ -68,6 +68,7 @@ const es: Dictionary = {
   releasedIn: (year: string) => `Lanzados en ${year}`,
 
   shelfMode: "Cambiar entre estante horizontal y cajón vertical",
+  goToLetter: "Ir a la letra",
   random: "Abrir un disco al azar",
   viewAndSort: "Ver y ordenar",
   viewAs: "Ver como",

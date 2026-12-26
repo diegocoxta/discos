@@ -5,14 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { useI18n } from "@/components/I18n";
+import Letters from "@/components/Letters";
 import { recordKey } from "@/components/VinylList/hooks/useOpenRecord";
 
 import { Instance, Want } from "@/lib/types";
 import {
   cleanName,
   createVinylLink,
-  getInitial,
-  isPriority,
+  getLetter,
   type SortField,
 } from "@/lib/utils";
 
@@ -32,14 +32,6 @@ interface ShelfProps {
 
 function getSize(element: HTMLElement) {
   return `${element.scrollWidth}x${element.scrollHeight}`;
-}
-
-function getLetter(record: Want | Instance, sortField: SortField) {
-  if (isPriority(record)) return undefined;
-  if (sortField === "title") return getInitial(record.basic_information.title);
-  if (sortField !== "artist") return undefined;
-
-  return getInitial(cleanName(record.basic_information.artists[0].name));
 }
 
 function scrollToIndex(
@@ -198,20 +190,13 @@ export default function Shelf(props: ShelfProps) {
         </span>
       </Link>
       {letters.length > 0 && (
-        <div className={styles.letters}>
-          {letters.map((letter) => (
-            <button
-              key={letter}
-              type="button"
-              className={styles.letter}
-              disabled={isLocked}
-              aria-current={letter === current.letter || undefined}
-              onClick={() => goToLetter(letter)}
-            >
-              {letter}
-            </button>
-          ))}
-        </div>
+        <Letters
+          letters={letters}
+          current={current.letter}
+          className={styles.letters}
+          isDisabled={() => isLocked}
+          onSelect={goToLetter}
+        />
       )}
       <div
         ref={scrollerRef}

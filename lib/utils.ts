@@ -230,6 +230,14 @@ export function getInitial(name: string) {
 export type SortField = "artist" | "title" | "year" | "genre" | "date";
 export type SortOrder = "asc" | "desc";
 
+export function getLetter(record: Want | Instance, sortField: SortField) {
+  if (isPriority(record)) return undefined;
+  if (sortField === "title") return getInitial(record.basic_information.title);
+  if (sortField !== "artist") return undefined;
+
+  return getInitial(cleanName(record.basic_information.artists[0].name));
+}
+
 function compareText(a: string, b: string) {
   return collator.compare(sortKey(a), sortKey(b));
 }
