@@ -32,6 +32,8 @@
 }
 
 .list {
+  --fade: 40px;
+
   list-style: none;
   display: grid;
   grid-auto-flow: column;
@@ -47,24 +49,26 @@
     scroll-snap-align: start;
   }
 
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: fade-edges linear both;
+    animation-timeline: scroll(self x);
+  }
+
   @media (width >= 768px) {
+    --fade: 64px;
+
     grid-auto-columns: 190px;
     gap: 20px;
     margin: 0 -4px;
     padding-inline: 4px;
     scroll-padding-inline: 4px;
-
-    @supports (animation-timeline: scroll()) {
-      mask-image: linear-gradient(
-        to right,
-        transparent,
-        #000 var(--fade-start),
-        #000 calc(100% - var(--fade-end)),
-        transparent
-      );
-      animation: fade-edges linear both;
-      animation-timeline: scroll(self x);
-    }
   }
 }
 
@@ -147,17 +151,17 @@
 @keyframes fade-edges {
   0% {
     --fade-start: 0px;
-    --fade-end: 64px;
+    --fade-end: var(--fade);
   }
 
   5%,
   95% {
-    --fade-start: 64px;
-    --fade-end: 64px;
+    --fade-start: var(--fade);
+    --fade-end: var(--fade);
   }
 
   100% {
-    --fade-start: 64px;
+    --fade-start: var(--fade);
     --fade-end: 0px;
   }
 }
