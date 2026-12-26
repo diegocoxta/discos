@@ -192,152 +192,163 @@ export default function VinylDetails(props: VinylDetailsProps) {
           aria-hidden
         />
       )}
-      {(shelf || priority || props.onClose) && (
-        <div className={styles.corner}>
-          {priority && (
-            <span
-              className={`${styles.shelf} ${styles.priority}`}
-              role="img"
-              aria-label={t.priority}
-              title={t.priority}
-            >
-              <ChevronsUp aria-hidden />
-            </span>
-          )}
-          {shelf && (
-            <span
-              className={styles.shelf}
-              role="img"
-              aria-label={shelfTitle}
-              title={shelfTitle}
-            >
-              <Library aria-hidden />
-              {shelf.name}-{shelf.position}
-              {shelf.letter}
-              {shelf.letterPosition}
-            </span>
-          )}
-          {props.onClose && (
-            <button
-              type="button"
-              className={styles.cornerButton}
-              aria-label={t.close}
-              onClick={props.onClose}
-            >
-              <X aria-hidden />
-            </button>
-          )}
-        </div>
-      )}
-      <div className={styles.cover}>
-        <Sleeve size={200} cover={release.cover_image} color={color} />
-      </div>
-
-      <div className={styles.details}>
-        <div className={styles.top}>
-          <div>
-            <Title className={styles.title}>{release.title}</Title>
-            <p className={styles.artist}>{artist}</p>
-            {meta && <p className={styles.meta}>{meta}</p>}
-            {!Number.isNaN(Date.parse(added)) && (
-              <p className={styles.added}>{t.added(formatDate(added, intl))}</p>
+      <div className={styles.content}>
+        {(shelf || priority || props.onClose) && (
+          <div className={styles.corner}>
+            {priority && (
+              <span
+                className={`${styles.shelf} ${styles.priority}`}
+                role="img"
+                aria-label={t.priority}
+                title={t.priority}
+              >
+                <ChevronsUp aria-hidden />
+              </span>
+            )}
+            {shelf && (
+              <span
+                className={styles.shelf}
+                role="img"
+                aria-label={shelfTitle}
+                title={shelfTitle}
+              >
+                <Library aria-hidden />
+                {shelf.name}-{shelf.position}
+                {shelf.letter}
+                {shelf.letterPosition}
+              </span>
+            )}
+            {props.onClose && (
+              <button
+                type="button"
+                className={styles.cornerButton}
+                aria-label={t.close}
+                onClick={props.onClose}
+              >
+                <X aria-hidden />
+              </button>
             )}
           </div>
-
-          <div className={styles.actions}>
-            {streamingService && (
-              <a
-                href={streamingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={t.listenOn(streamingService)}
-                className={styles.primary}
-              >
-                <Play size={12} fill="currentColor" aria-hidden />
-                {t.listen}
-              </a>
-            )}
-            <a
-              href={`https://www.discogs.com/release/${release.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.secondary}
-            >
-              {t.viewOnDiscogs}
-            </a>
-            {purchaseUrl && (
-              <a
-                href={purchaseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.primary}
-              >
-                {t.buy}
-              </a>
-            )}
-            {!isCollection && !purchaseUrl && (
-              <details className={styles.buy}>
-                <summary className={styles.primary}>
-                  {t.search}
-                  <ChevronDown size={12} aria-hidden />
-                </summary>
-                <ul className={styles.menu}>
-                  {getStoreLinks(release).map((store) => (
-                    <li key={store.name}>
-                      <a
-                        href={store.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {store.name}
-                        <ExternalLink size={12} aria-hidden />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </div>
-        </div>
-
-        {fields.length > 0 && (
-          <ul className={styles.fields}>
-            {fields.map((field) => (
-              <li key={field.label}>
-                {field.label} <strong>{field.value}</strong>
-              </li>
-            ))}
-          </ul>
         )}
+        <div className={styles.cover}>
+          <Sleeve size={200} cover={release.cover_image} color={color} />
+        </div>
 
-        {props.tracklist === undefined ? (
-          <TracklistSkeleton />
-        ) : props.tracklist === null ? (
-          <p className={styles.tracksFailed}>{t.tracksFailed}</p>
-        ) : (
-          sides.length > 0 && (
-            <div className={styles.tracklist}>
-              {sides.map((group, index) => (
-                <section key={`${group.side}-${index}`} className={styles.side}>
-                  <h3>{group.side ? t.side(group.side) : t.tracks}</h3>
-                  <ol>
-                    {group.tracks.map((track, trackIndex) => (
-                      <li key={trackIndex} className={styles.track}>
-                        <span className={styles.position}>
-                          {track.position}
-                        </span>
-                        <span className={styles.trackTitle}>{track.title}</span>
-                        <span className={styles.duration}>
-                          {track.duration}
-                        </span>
+        <div className={styles.details}>
+          <div className={styles.top}>
+            <div>
+              <Title className={styles.title}>{release.title}</Title>
+              <p className={styles.artist}>{artist}</p>
+              {meta && <p className={styles.meta}>{meta}</p>}
+              {!Number.isNaN(Date.parse(added)) && (
+                <p className={styles.added}>
+                  {t.added(formatDate(added, intl))}
+                </p>
+              )}
+            </div>
+
+            <div className={styles.actions}>
+              {streamingService && (
+                <a
+                  href={streamingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t.listenOn(streamingService)}
+                  className={styles.primary}
+                >
+                  <Play size={12} fill="currentColor" aria-hidden />
+                  {t.listen}
+                </a>
+              )}
+
+              <a
+                href={`https://www.discogs.com/release/${release.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondary}
+              >
+                {t.viewOnDiscogs}
+              </a>
+
+              {purchaseUrl && (
+                <a
+                  href={purchaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.primary}
+                >
+                  {t.buy}
+                </a>
+              )}
+              {!isCollection && !purchaseUrl && (
+                <details className={styles.buy}>
+                  <summary className={styles.primary}>
+                    {t.search}
+                    <ChevronDown size={12} aria-hidden />
+                  </summary>
+                  <ul className={styles.menu}>
+                    {getStoreLinks(release).map((store) => (
+                      <li key={store.name}>
+                        <a
+                          href={store.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {store.name}
+                          <ExternalLink size={12} aria-hidden />
+                        </a>
                       </li>
                     ))}
-                  </ol>
-                </section>
-              ))}
+                  </ul>
+                </details>
+              )}
             </div>
-          )
-        )}
+          </div>
+
+          {fields.length > 0 && (
+            <ul className={styles.fields}>
+              {fields.map((field) => (
+                <li key={field.label}>
+                  {field.label} <strong>{field.value}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {props.tracklist === undefined ? (
+            <TracklistSkeleton />
+          ) : props.tracklist === null ? (
+            <p className={styles.tracksFailed}>{t.tracksFailed}</p>
+          ) : (
+            sides.length > 0 && (
+              <div className={styles.tracklist}>
+                {sides.map((group, index) => (
+                  <section
+                    key={`${group.side}-${index}`}
+                    className={styles.side}
+                  >
+                    <h3>{group.side ? t.side(group.side) : t.tracks}</h3>
+                    <ol>
+                      {group.tracks.map((track, trackIndex) => (
+                        <li key={trackIndex} className={styles.track}>
+                          <span className={styles.position}>
+                            {track.position}
+                          </span>
+                          <span className={styles.trackTitle}>
+                            {track.title}
+                          </span>
+                          <span className={styles.duration}>
+                            {track.duration}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                ))}
+              </div>
+            )
+          )}
+        </div>
       </div>
     </article>
   );
@@ -359,15 +370,17 @@ export function VinylDetailsSkeleton(props: { notch?: string }) {
           aria-hidden
         />
       )}
-      <div className={`${styles.cover} ${styles.coverSkeleton}`}>
-        <Skeleton className={styles.vinylSkeleton} />
-        <Skeleton className={styles.sleeveSkeleton} />
-      </div>
-      <div className={styles.details}>
-        <Skeleton className={styles.titleSkeleton} />
-        <Skeleton className={styles.lineSkeleton} />
-        <Skeleton className={`${styles.lineSkeleton} ${styles.short}`} />
-        <TracklistSkeleton />
+      <div className={styles.content}>
+        <div className={`${styles.cover} ${styles.coverSkeleton}`}>
+          <Skeleton className={styles.vinylSkeleton} />
+          <Skeleton className={styles.sleeveSkeleton} />
+        </div>
+        <div className={styles.details}>
+          <Skeleton className={styles.titleSkeleton} />
+          <Skeleton className={styles.lineSkeleton} />
+          <Skeleton className={`${styles.lineSkeleton} ${styles.short}`} />
+          <TracklistSkeleton />
+        </div>
       </div>
     </article>
   );

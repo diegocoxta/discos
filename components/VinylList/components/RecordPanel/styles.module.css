@@ -7,10 +7,4 @@
   &:focus {
     outline: none;
   }
-
-  @media (width < 768px) {
-    > article {
-      padding-top: 64px;
-    }
-  }
 }

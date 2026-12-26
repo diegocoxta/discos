@@ -3,17 +3,34 @@
   --panel-accent: #ffd9a8;
 
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
+  z-index: 1;
   width: 100%;
-  padding: 24px 20px 64px;
   border-radius: 6px;
   color: #fff;
   background-color: var(--panel-color);
+  container-type: inline-size;
+}
 
-  @media (width >= 768px) {
-    padding: 32px 36px 64px;
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding: 24px 20px 64px;
+
+  &:has(> .corner) {
+    padding-top: 64px;
+  }
+
+  @container (width >= 640px) {
+    padding-inline: 36px;
+  }
+
+  @container (width >= 780px) {
+    padding-top: 32px;
+
+    &:has(> .corner) {
+      padding-top: 32px;
+    }
   }
 }
 
@@ -93,16 +110,16 @@
   flex: 0 0 auto;
   margin: 0 auto;
 
-  @media (width >= 768px) {
+  @container (width >= 640px) {
     margin: 0;
   }
 }
 
 .details {
-  flex: 1 1 380px;
+  flex: 1 1 240px;
   min-width: 0;
 
-  @media (width >= 768px) {
+  @container (width >= 780px) {
     padding-right: 40px;
 
     .corner:has(button) ~ & {
@@ -162,6 +179,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  position: relative;
   width: 100%;
 
   @media (width >= 768px) {
@@ -201,7 +219,9 @@
 }
 
 .buy {
-  position: relative;
+  @container (width >= 400px) {
+    position: relative;
+  }
 
   summary {
     list-style: none;
@@ -219,7 +239,7 @@
 .menu {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  left: 0;
   z-index: 10;
   min-width: 200px;
   padding: 5px 0;
@@ -230,6 +250,11 @@
   box-shadow:
     0 12px 32px rgb(0 0 0 / 30%),
     0 0 0 1px rgb(0 0 0 / 8%);
+
+  @container (width >= 400px) {
+    right: 0;
+    left: auto;
+  }
 
   a {
     display: flex;
@@ -274,7 +299,7 @@
   margin-top: 22px;
 
   @media (width >= 768px) {
-    columns: 2;
+    columns: 180px 2;
     column-gap: 32px;
   }
 }
