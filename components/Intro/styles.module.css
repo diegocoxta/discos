@@ -1,41 +1,53 @@
 .container {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
+  container-type: inline-size;
+}
+
+.content {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 14px;
   padding: 18px;
   border-radius: 14px;
   background-color: var(--sidebar-color);
+  text-align: center;
 
-  @media (width >= 768px) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 28px;
+  @container (width >= 480px) {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 14px 24px;
     padding: 8px 0 28px;
     border-radius: 0;
     background-color: transparent;
     border-bottom: 1px solid var(--border-color);
+    text-align: left;
+  }
+
+  @container (width >= 680px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 28px;
   }
 }
 
 .avatar {
-  flex-shrink: 0;
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--border-color);
 
-  @media (width >= 768px) {
+  @container (width >= 480px) {
+    grid-row: span 2;
     width: 128px;
     height: 128px;
   }
-}
 
-.body {
-  grid-column: 2;
+  @container (width >= 680px) {
+    grid-row: auto;
+  }
 }
 
 .text {
@@ -46,15 +58,14 @@
 }
 
 .actions {
-  grid-column: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
 
-  @media (width >= 768px) {
-    grid-column: auto;
-    align-items: center;
+  @container (480px <= width < 680px) {
+    flex-direction: row;
+    gap: 16px;
   }
 
   &:empty {

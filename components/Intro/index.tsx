@@ -17,41 +17,41 @@ export default async function Intro(props: IntroProps) {
 
   return (
     <section className={styles.container}>
-      {props.profile?.avatar_url && (
-        <Image
-          className={styles.avatar}
-          src={props.profile.avatar_url}
-          alt={props.profile.name ?? ""}
-          width={128}
-          height={128}
-        />
-      )}
-      <div className={styles.body}>
+      <div className={styles.content}>
+        {props.profile?.avatar_url && (
+          <Image
+            className={styles.avatar}
+            src={props.profile.avatar_url}
+            alt={props.profile.name ?? ""}
+            width={128}
+            height={128}
+          />
+        )}
         <p className={styles.text}>{getBio(props.profile, t.hello)}</p>
-      </div>
-      <div className={styles.actions}>
-        {props.profile?.uri && (
-          <a
-            className={styles.follow}
-            href={props.profile.uri}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t.follow}
-            <ArrowUpRight aria-hidden />
-          </a>
-        )}
-        {homePage && (
-          <a
-            className={styles.homePage}
-            href={homePage.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {homePage.label}
-            <ArrowUpRight aria-hidden />
-          </a>
-        )}
+        <div className={styles.actions}>
+          {props.profile?.uri && (
+            <a
+              className={styles.follow}
+              href={props.profile.uri}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.follow}
+              <ArrowUpRight aria-hidden />
+            </a>
+          )}
+          {homePage && (
+            <a
+              className={styles.homePage}
+              href={homePage.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {homePage.label}
+              <ArrowUpRight aria-hidden />
+            </a>
+          )}
+        </div>
       </div>
     </section>
   );
