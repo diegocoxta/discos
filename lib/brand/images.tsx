@@ -6,7 +6,13 @@ import { ImageResponse } from "next/og";
 
 import { RETRY, type Revalidate } from "@/lib/discogs";
 
-import { BRAND, recordDataUri } from "./icon";
+import {
+  BRAND,
+  iconDataUri,
+  MASKABLE_SCALE,
+  recordDataUri,
+  SMALL_ICON,
+} from "./icon";
 import { APP_NAME, SITE_HOST } from "./app";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
@@ -54,7 +60,7 @@ export function createCachedImage(
   return image;
 }
 
-function Wordmark(props: { size: number; accent?: string }) {
+function Wordmark(props: { size: number; accent?: string; color?: string }) {
   const dot = APP_NAME.endsWith(".");
 
   return (
@@ -64,7 +70,7 @@ function Wordmark(props: { size: number; accent?: string }) {
         fontSize: props.size,
         fontWeight: 700,
         letterSpacing: "-0.03em",
-        color: BRAND.text,
+        color: props.color ?? BRAND.text,
         lineHeight: 1,
       }}
     >
@@ -73,6 +79,36 @@ function Wordmark(props: { size: number; accent?: string }) {
         <span style={{ color: props.accent ?? BRAND.accentOnDark }}>.</span>
       )}
     </div>
+  );
+}
+
+export async function createIcon(
+  size: number,
+  options: { maskable?: boolean } = {},
+) {
+  const scale = options.maskable ? MASKABLE_SCALE : 1;
+  const unit = (size / 512) * scale;
+  const fontSize = Math.min(92, 720 / APP_NAME.length) * unit;
+
+  return new ImageResponse(
+    <div style={{ display: "flex", width: size, height: size }}>
+      <img src={iconDataUri(size, options)} width={size} height={size} alt="" />
+      {size > SMALL_ICON && (
+        <div
+          style={{
+            position: "absolute",
+            top: size / 2 + 142 * unit - fontSize / 2,
+            left: 0,
+            display: "flex",
+            justifyContent: "center",
+            width: size,
+          }}
+        >
+          <Wordmark size={fontSize} color={BRAND.onAccent} />
+        </div>
+      )}
+    </div>,
+    { width: size, height: size, fonts: await loadFonts() },
   );
 }
 

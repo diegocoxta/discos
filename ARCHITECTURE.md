@@ -146,8 +146,8 @@ The collection reads Discogs custom fields by their exact English name:
 
 All icons and images are drawn in code from [`lib/brand/`](lib/brand); there are no image files.
 
-- [`icon.ts`](lib/brand/icon.ts) has the SVG icon and record, and the colors (`BRAND`). The accent is `ACCENT_COLOR`; for text on each theme `adaptAccent` keeps its hue and changes its lightness until it contrasts with the background. The root layout passes them to `globals.css` as variables on `<html>`. The grays and the colors that tell rankings and months apart don't depend on it.
-- [`images.tsx`](lib/brand/images.tsx) has the share layout.
+- [`icon.ts`](lib/brand/icon.ts) has the SVG icon (half a record coming out of a slot) and record, and the colors (`BRAND`). The accent is `ACCENT_COLOR`; for text on each theme `adaptAccent` keeps its hue and changes its lightness until it contrasts with the background. The root layout passes them to `globals.css` as variables on `<html>`. The grays and the colors that tell rankings and months apart don't depend on it.
+- [`images.tsx`](lib/brand/images.tsx) has the share layout and `createIcon`, which writes `APP_NAME` under the icon's record, except in the favicon.
 - [`stories.tsx`](lib/brand/stories.tsx) has the charts and the lists as stories.
 
 They are served as route handlers in [`app/[lang]/images/`](app/[lang]/images), not as Next's metadata files.

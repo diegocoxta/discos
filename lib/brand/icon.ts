@@ -1,4 +1,6 @@
 export const ICON_SIZES = [32, 192, 512];
+export const SMALL_ICON = 64;
+export const MASKABLE_SCALE = 0.8;
 
 const BACKGROUND = "#1c1c1e";
 const ACCENT = process.env.ACCENT_COLOR || "#781e0e";
@@ -153,25 +155,36 @@ export function iconDataUri(
   size: number,
   options: { maskable?: boolean } = {},
 ) {
-  const s = size;
-  const radius = s <= 64 ? s * 0.22 : 0;
-  const scale = options.maskable ? 0.8 : 1;
-  const offset = (s * (1 - scale)) / 2;
+  const isSmall = size <= SMALL_ICON;
+  const scale = options.maskable ? MASKABLE_SCALE : isSmall ? 1.12 : 1;
+  const offset = (512 * (1 - scale)) / 2;
+  const lift = isSmall ? 0 : 44 * scale;
+  const shine = isSmall ? [] : [0.5, 0.57, 0.64, 0.71, 0.78, 0.85, 0.92];
 
   return toDataUri(
     [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">`,
-      `<rect width="${s}" height="${s}" rx="${radius}" fill="${BRAND.accent}"/>`,
-      `<g transform="translate(${offset} ${offset}) scale(${scale})">`,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">`,
+      `<defs><clipPath id="above"><rect width="512" height="364"/></clipPath>`,
+      `<clipPath id="below"><rect y="364" width="512" height="148"/></clipPath>`,
+      `<linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="256" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
+      `<radialGradient id="slot"><stop stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`,
+      `<rect width="512" height="512" rx="${isSmall ? 112 : 0}" fill="${BRAND.accent}"/>`,
+      `<g transform="translate(${offset} ${offset - lift}) scale(${scale})">`,
+      `<g clip-path="url(#above)"><g transform="translate(512 0) scale(-1 1)">`,
       record(
-        s * 0.43,
-        s * 0.58,
-        s * 0.22,
+        256,
+        340,
+        216,
         { label: BRAND.accentOnDark, hole: BRAND.accent },
-        s >= 64,
+        !isSmall,
       ),
-      `<rect x="${s * 0.6}" y="${s * 0.17}" width="${s * 0.085}" height="${s * 0.63}" rx="${s * 0.0425}" fill="${BRAND.record}"/>`,
-      `<circle cx="${s * 0.8}" cy="${s * 0.75}" r="${s * 0.05}" fill="${BRAND.onAccent}"/>`,
+      "</g>",
+      ...shine.map(
+        (ratio) =>
+          `<path d="M ${point(256, 340, 216 * ratio, 255)} A ${216 * ratio} ${216 * ratio} 0 0 1 ${point(256, 340, 216 * ratio, 360)}" fill="none" stroke="url(#shine)" stroke-width="3"/>`,
+      ),
+      "</g>",
+      `<ellipse cx="256" cy="364" rx="244" ry="20" fill="url(#slot)" clip-path="url(#below)"/>`,
       "</g></svg>",
     ].join(""),
   );
