@@ -257,7 +257,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
         )
       ) : (
         <div ref={listRef} className={styles.sections}>
-          {view === "list" && letters.length > 1 && (
+          {letters.length > 1 && (
             <LetterIndex letters={letters} order={props.sortOrder} />
           )}
           {sections.map((section, index) => (

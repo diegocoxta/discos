@@ -1,5 +1,10 @@
 .item {
   min-width: 0;
+  scroll-margin-top: max(16px, env(safe-area-inset-top));
+
+  @media (width >= 768px) {
+    scroll-margin-top: 59px;
+  }
 }
 
 .link {
@@ -156,7 +161,6 @@
     column-gap: 12px;
     min-height: 72px;
     padding: 8px 0;
-    scroll-margin-top: max(16px, env(safe-area-inset-top));
 
     &::after {
       content: "";
@@ -175,7 +179,6 @@
       min-height: 52px;
       padding: 6px 8px;
       border-radius: 6px;
-      scroll-margin-top: 59px;
 
       &::after {
         left: 62px;

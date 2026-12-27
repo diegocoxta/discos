@@ -34,10 +34,9 @@ export default function LetterIndex(props: LetterIndexProps) {
       if (window.scrollY === jumpRef.current) return;
 
       const rows = [...list!.querySelectorAll<HTMLElement>("[data-letter]")];
-      const row = rows.findLast(
-        (item) => item.getBoundingClientRect().top <= READING_LINE,
-      );
-      setCurrent((row ?? rows[0])?.dataset.letter);
+      const tops = rows.map((item) => item.getBoundingClientRect().top);
+      const rowTop = tops.findLast((top) => top <= READING_LINE) ?? tops[0];
+      setCurrent(rows[tops.indexOf(rowTop)]?.dataset.letter);
     }
 
     const observer = new ResizeObserver(update);
