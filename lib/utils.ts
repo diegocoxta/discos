@@ -200,6 +200,7 @@ export function groupByAcquisition<T extends Want | Instance>(
     if (Number.isNaN(monthsAgo)) title = t.undated;
     else if (monthsAgo < 0) title = t.upcoming;
     else if (monthsAgo === 0) title = t.thisMonth;
+    else if (monthsAgo === 1) title = t.lastMonth;
     else if (monthsAgo < 3) title = t.last3Months;
     else if (monthsAgo < 6) title = t.last6Months;
     else if (date.getUTCFullYear() === now.getUTCFullYear()) {
