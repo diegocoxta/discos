@@ -20,6 +20,27 @@ function getServerView(): ListView {
   return "grid";
 }
 
+function getIsGrouped() {
+  return document.documentElement.dataset.letters === "grouped";
+}
+
+function getServerIsGrouped() {
+  return false;
+}
+
+function updateIsGrouped(isGrouped: boolean) {
+  const root = document.documentElement;
+
+  if (isGrouped) {
+    root.dataset.letters = "grouped";
+  } else {
+    delete root.dataset.letters;
+  }
+
+  savePreference("letters", isGrouped ? "grouped" : null);
+  window.dispatchEvent(new Event(VIEW_EVENT));
+}
+
 function updateView(view: ListView) {
   const root = document.documentElement;
 
@@ -38,4 +59,14 @@ export default function useListView() {
   const view = useSyncExternalStore(subscribe, getView, getServerView);
 
   return [view, updateView] as const;
+}
+
+export function useLetterGroups() {
+  const isGrouped = useSyncExternalStore(
+    subscribe,
+    getIsGrouped,
+    getServerIsGrouped,
+  );
+
+  return [isGrouped, updateIsGrouped] as const;
 }

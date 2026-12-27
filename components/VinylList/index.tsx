@@ -40,7 +40,7 @@ import useListQuery, {
   searchFor,
   updateSort,
 } from "./hooks/useListQuery";
-import useListView from "./hooks/useListView";
+import useListView, { useLetterGroups } from "./hooks/useListView";
 import useOpenRecord, { recordKey } from "./hooks/useOpenRecord";
 import searchRecords from "./search";
 
@@ -73,8 +73,12 @@ function VinylListContent(props: VinylListProps & ListQuery) {
   const playable = found.filter((item) => !isInTransit(item, statusField));
   const isWishlist = props.list.length > 0 && !("instance_id" in props.list[0]);
   const sorted = sortRecords(found, props.sortField, props.sortOrder);
+  const [view, setView] = useListView();
+  const [isGrouped, setIsGrouped] = useLetterGroups();
+  const sortField = props.groupedAt === undefined ? props.sortField : "date";
   const sections: {
     title?: string;
+    letter?: string;
     isPriority?: boolean;
     records: (Want | Instance)[];
   }[] =
@@ -87,13 +91,11 @@ function VinylListContent(props: VinylListProps & ListQuery) {
               isPriority: true,
               records: sorted.filter(isPriority),
             },
-            { records: sorted.filter((item) => !isPriority(item)) },
+            ...groupByLetter(sorted.filter((item) => !isPriority(item))),
           ].filter((section) => section.records.length > 0)
-        : [{ records: sorted }];
-  const sortField = props.groupedAt === undefined ? props.sortField : "date";
+        : groupByLetter(sorted);
   const letters = [...new Set(sorted.flatMap((item) => getMark(item) ?? []))];
   const listRef = useRef<HTMLDivElement>(null);
-  const [view, setView] = useListView();
   const [columns, setColumns] = useState(1);
   const record = useOpenRecord(found);
 
@@ -101,6 +103,16 @@ function VinylListContent(props: VinylListProps & ListQuery) {
     return isWishlist && isPriority(item)
       ? PRIORITY
       : getLetter(item, sortField);
+  }
+
+  function groupByLetter(records: (Want | Instance)[]) {
+    if (!isGrouped) return [{ records }];
+
+    return [...Map.groupBy(records, getMark)].map(([letter, group]) => ({
+      title: letter,
+      letter,
+      records: group,
+    }));
   }
 
   function changeView(next: ListView) {
@@ -226,6 +238,10 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             onChange={props.groupedAt === undefined ? updateSort : undefined}
             view={view}
             onViewChange={changeView}
+            isGrouped={isGrouped}
+            onGroupChange={
+              view !== "shelf" && letters.length > 1 ? setIsGrouped : undefined
+            }
           />
         </div>
         <SearchBox
@@ -264,7 +280,10 @@ function VinylListContent(props: VinylListProps & ListQuery) {
             <Fragment key={section.title ?? "all"}>
               {!section.title && index > 0 && <hr className={styles.divider} />}
               {section.title && (
-                <h2 className={styles.sectionTitle}>
+                <h2
+                  className={styles.sectionTitle}
+                  data-letter={section.letter}
+                >
                   {section.isPriority && <ChevronsUp aria-hidden />}
                   {section.title}
                   {section.isPriority && (

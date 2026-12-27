@@ -18,6 +18,8 @@ interface SortMenuProps {
   onChange?: (field: SortField, order: SortOrder) => void;
   view: ListView;
   onViewChange: (view: ListView) => void;
+  isGrouped: boolean;
+  onGroupChange?: (isGrouped: boolean) => void;
 }
 
 export default function SortMenu(props: SortMenuProps) {
@@ -54,7 +56,7 @@ export default function SortMenu(props: SortMenuProps) {
     { value: "date", label: props.dateLabel },
   ];
 
-  const onChange = props.onChange;
+  const { onChange, onGroupChange } = props;
   const views: { value: ListView; label: string }[] = [
     { value: "grid", label: t.grid },
     { value: "list", label: t.list },
@@ -66,12 +68,17 @@ export default function SortMenu(props: SortMenuProps) {
     { value: "desc", label: t.descending },
   ];
 
-  function renderItem(label: string, checked: boolean, onSelect: () => void) {
+  function renderItem(
+    label: string,
+    checked: boolean,
+    onSelect: () => void,
+    role = "menuitemradio",
+  ) {
     return (
       <button
         key={label}
         type="button"
-        role="menuitemradio"
+        role={role}
         aria-checked={checked}
         className={styles.item}
         onClick={onSelect}
@@ -103,6 +110,17 @@ export default function SortMenu(props: SortMenuProps) {
             renderItem(item.label, props.view === item.value, () =>
               props.onViewChange(item.value),
             ),
+          )}
+          {onGroupChange && (
+            <>
+              <div className={styles.divider} role="separator" />
+              {renderItem(
+                t.groupByLetter,
+                props.isGrouped,
+                () => onGroupChange(!props.isGrouped),
+                "menuitemcheckbox",
+              )}
+            </>
           )}
           {onChange && (
             <>

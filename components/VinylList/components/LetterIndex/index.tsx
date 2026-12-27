@@ -7,7 +7,7 @@ import { PRIORITY, type SortOrder } from "@/lib/utils";
 import styles from "./styles.module.css";
 
 const ALPHABET = "#ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const READING_LINE = 64;
+const READING_LINE = 68;
 
 interface LetterIndexProps {
   letters: string[];

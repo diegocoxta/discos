@@ -15,7 +15,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 
 - **Collection and wishlist**, read from the Discogs API. Changes on Discogs show up within 15 minutes.
 - **Apple Music-style layout:** a sidebar on desktop; on phones, a menu button beside each title, a bottom sheet with the filters and a floating tab bar.
-- **Grid or list view**, remembered in the browser like the light/dark theme (which follows the system until you pick one). Both have an A to Z index to jump through them.
+- **Grid or list view**, remembered in the browser like the light/dark theme (which follows the system until you pick one). Both have an A to Z index to jump through them, and the view menu can group the records by letter.
 - **Search** by title, artist, genre, style or year. The query lives in the URL (`/collection?s=rosalia`), so a search can be shared.
 - **Folders** from your Discogs collection, plus artist and style routes.
 - **Recently added** (`/collection/recent`): the collection in sections by acquisition date (coming soon for future dates, such as pre-orders, this month, last month, last 3 and 6 months, this year, then each year). `/images/story/recent` is an Instagram story image of the 9 newest records; `/images/story/recent/N` (1 to 9) shows the N newest. A single record shows its country and custom fields; 2 or 3 show as rows with the details beside each record, 4 in a 2×2 grid and from 5 in 3 columns, all with the vinyl out and each with its title, artist, year, styles and date.

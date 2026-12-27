@@ -89,6 +89,7 @@ const PREFERENCES_SCRIPT = `(function () {
   if (isShelf || read("layout") === "full") root.dataset.layout = "full";
   var view = isShelf ? "shelf" : read("view");
   if (view === "list" || view === "shelf") root.dataset.view = view;
+  if (read("letters") === "grouped") root.dataset.letters = "grouped";
 })();`;
 
 export default async function RootLayout(props: LayoutProps<"/[lang]">) {
