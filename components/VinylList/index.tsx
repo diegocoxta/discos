@@ -286,7 +286,7 @@ function VinylListContent(props: VinylListProps & ListQuery) {
                 >
                   {section.isPriority && <ChevronsUp aria-hidden />}
                   {section.title}
-                  {section.isPriority && (
+                  {(section.isPriority || section.letter) && (
                     <span className={styles.counter}>
                       {section.records.length}
                     </span>
