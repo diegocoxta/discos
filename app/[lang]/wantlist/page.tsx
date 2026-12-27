@@ -23,13 +23,13 @@ export default async function WishlistPage() {
 
   return (
     <Container>
-      <Library current="/wishlist">
+      <Library current="/wantlist">
         <VinylList
           list={list}
           title={t.wishlist}
           subtitle={t.records(list.length)}
           updatedAt={wishlist.date}
-          story="/images/story/wishlist"
+          story="/images/story/wantlist"
         />
       </Library>
     </Container>

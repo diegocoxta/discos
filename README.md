@@ -22,7 +22,7 @@ Discogs is great for cataloging, but its interface isn't the nicest way to brows
 - **Shelf** (`/collection/shelf`, or "View as" in any list): the records in 3D, with the same filters, search, sort and shuffle. Wide screens show a curved shelf of spines; upright phones show a crate whose records fall forward as you scroll. A button switches between the two.
 - **Record details** in a panel inside the list (or a full page when opened directly): tracklist, styles, a "listen" button, and your own copy's notes, such as acquisition date, sleeve condition and vinyl color.
 - **Wishlist notes** and search links for stores, for records you still want to buy.
-- **Random record** at `/random` (optionally `/random?country=ar`) and `/random/wishlist`. Handy as a QR code taped to your turntable.
+- **Random record** at `/random` (optionally `/random?country=ar`) and `/random/wantlist`. Handy as a QR code taped to your turntable.
 - **Home page** (`/`): your profile, the newest records in the collection and the wishlist, a random record on each visit, top genres and artists, a world map of your country folders and decades.
 - **Installable** on the iPhone home screen, where it opens full screen like an app, with its own icon.
 - **Sharing:** the collection, Recently Added, the wishlist and each chart on the home page have a share button beside their title that opens an Instagram story image. Links shared elsewhere show a preview image of the site (your newest covers), in the visitor's language.

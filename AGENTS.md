@@ -54,6 +54,6 @@ the structure moves.
 - Never commit `.env` or hardcode a username, token or personal name. This repo is open source; the Discogs account is configured only through env vars.
 - Only [`lib/discogs.ts`](lib/discogs.ts) talks to Discogs, and only [`lib/actions.ts`](lib/actions.ts) is a `"use server"` file. Everything it exports is a public endpoint: keep it to what the browser needs and never let it fetch a record that isn't in the collection or wishlist.
 - Discogs allows about 60 authenticated requests per minute, and a 429 fails the build. Don't add requests to the build, and test against a mock (`DISCOGS_API_URL`).
-- Don't let `/random` or `/random/wishlist` be prerendered or prefetched: never link them with a prefetching `<Link>`.
+- Don't let `/random` or `/random/wantlist` be prerendered or prefetched: never link them with a prefetching `<Link>`.
 - The locale never shows in the URL: in client components use `useLocalPathname()`, not `usePathname()`. Build record URLs only with `createVinylLink`, and tell collection from wishlist slugs only with `isCollectionSlug`.
 - Every string lives in the dictionaries: add a key to `en.ts`, `pt.ts` and `es.ts` together.

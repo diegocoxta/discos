@@ -32,7 +32,7 @@ export default async function FolderLayoutPage({
 
   return (
     <Container>
-      <Library current={isCollection ? "/collection" : "/wishlist"}>
+      <Library current={isCollection ? "/collection" : "/wantlist"}>
         <PageHeader
           as="p"
           title={title}
@@ -41,7 +41,7 @@ export default async function FolderLayoutPage({
         >
           <SearchBox
             placeholder={t.searchIn(title)}
-            pathname={isCollection ? "/collection" : "/wishlist"}
+            pathname={isCollection ? "/collection" : "/wantlist"}
             navigate
           />
         </PageHeader>

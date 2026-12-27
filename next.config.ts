@@ -57,7 +57,7 @@ const nextConfig: NextConfig = {
       { source: "/acerca", destination: "/", permanent: true },
       {
         source: "/wishlist/random",
-        destination: "/random/wishlist",
+        destination: "/random/wantlist",
         permanent: true,
       },
       {

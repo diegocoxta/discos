@@ -166,7 +166,7 @@ export default function Filters(props: FiltersProps) {
   };
 
   const wishlistItem: Item = {
-    href: "/wishlist",
+    href: "/wantlist",
     name: t.wishlist,
     count: props.wishlistCount,
     icon: Gift,

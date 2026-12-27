@@ -60,7 +60,7 @@ export default async function RootPage() {
           />
           <RecordRow
             title={t.wishlist}
-            href="/wishlist"
+            href="/wantlist"
             records={wishlist.wants.slice(0, ROW_LENGTH)}
           />
           <RandomPick

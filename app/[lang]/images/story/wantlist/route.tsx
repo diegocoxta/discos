@@ -26,6 +26,6 @@ export async function GET(
     note: t.records(wants.length),
     locale,
     covers: wants.map((want) => want.basic_information.cover_image),
-    filename: "wishlist",
+    filename: "wantlist",
   });
 }

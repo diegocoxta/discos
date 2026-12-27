@@ -26,10 +26,10 @@ export default function Header(props: HeaderProps) {
       active: props.current?.startsWith("/collection"),
     },
     {
-      href: "/wishlist",
+      href: "/wantlist",
       label: t.wishlistTab,
       icon: Gift,
-      active: props.current === "/wishlist",
+      active: props.current === "/wantlist",
     },
   ];
 
