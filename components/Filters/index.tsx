@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   Clock,
   Disc3,
+  DiscAlbum,
   Earth,
   Folder as FolderIcon,
   Gift,
@@ -38,6 +39,7 @@ interface FiltersProps {
   groups: {
     artists: SidebarItem[];
     styles: SidebarItem[];
+    formats: SidebarItem[];
     released: SidebarItem[];
     years: SidebarItem[];
     status: SidebarItem[];
@@ -188,6 +190,7 @@ export default function Filters(props: FiltersProps) {
     { title: t.artists, items: props.groups.artists, icon: MicVocal },
     { title: t.countries, items: countries, icon: Earth },
     { title: t.genres, items: props.groups.styles, icon: GuitarsIcon },
+    { title: t.formats, items: props.groups.formats, icon: DiscAlbum },
     {
       title: t.releaseYear,
       items: props.groups.released,

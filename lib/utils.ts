@@ -437,6 +437,16 @@ function countArtists(records: (Want | Instance)[]) {
   );
 }
 
+export function getFormats(release: Want | Instance) {
+  return [
+    ...new Set(
+      release.basic_information.formats
+        .map((format) => format.name)
+        .filter((name) => name !== "All Media"),
+    ),
+  ];
+}
+
 export function getArtists(records: (Want | Instance)[]) {
   return countArtists(records).toSorted(byName);
 }
@@ -457,6 +467,14 @@ export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
       count,
     }))
     .toSorted(byName);
+
+  const formats = countBy(releases.flatMap(getFormats)).map(
+    ({ name, count }) => ({
+      href: `/collection/format/${slug(name)}`,
+      name,
+      count,
+    }),
+  );
 
   const released = countBy(
     releases
@@ -501,7 +519,7 @@ export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
     count,
   }));
 
-  return { artists, styles, released, years, status, countries };
+  return { artists, styles, formats, released, years, status, countries };
 }
 
 export function getFilterPaths(

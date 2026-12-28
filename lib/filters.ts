@@ -13,6 +13,7 @@ import {
   getCountryField,
   getCountryTitle,
   getFolderTitle,
+  getFormats,
   getStatus,
   getStatusField,
   getStatusLabel,
@@ -25,6 +26,7 @@ export const FILTERS = [
   "country",
   "artist",
   "style",
+  "format",
   "acquired",
   "released",
   "status",
@@ -49,6 +51,12 @@ function getFilterName(
       record.basic_information.artists
         .map((artist) => cleanName(artist.name))
         .find((name) => slug(name) === slug(value)) ?? value
+    );
+  }
+
+  if (filter === "format") {
+    return (
+      getFormats(record).find((format) => slug(format) === slug(value)) ?? value
     );
   }
 
@@ -95,6 +103,12 @@ export async function getFilteredList(
       if (filter === "style") {
         return release.basic_information.styles.some(
           (style) => slug(style) === slug(value),
+        );
+      }
+
+      if (filter === "format") {
+        return getFormats(release).some(
+          (format) => slug(format) === slug(value),
         );
       }
 

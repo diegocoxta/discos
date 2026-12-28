@@ -28,6 +28,7 @@ const es: Dictionary = {
   shelf: "Estante",
   artists: "Artistas",
   genres: "Géneros",
+  formats: "Formatos",
   releaseYear: "Año de lanzamiento",
   acquisitionYear: "Año de adquisición",
   status: "Estado",

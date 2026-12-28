@@ -22,6 +22,7 @@ const en = {
   shelf: "Shelf",
   artists: "Artists",
   genres: "Genres",
+  formats: "Formats",
   releaseYear: "Release year",
   acquisitionYear: "Year acquired",
   status: "Status",
