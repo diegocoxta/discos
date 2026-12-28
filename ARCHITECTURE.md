@@ -10,7 +10,7 @@ A read-only site over one person's [Discogs](https://www.discogs.com) account. T
 
 [`lib/discogs.ts`](lib/discogs.ts) is the only place that talks to the Discogs API.
 
-- **Errors.** `getResource` returns `null` only for a 404. Any other failure (outage, rate limit, token) throws:
+- **Errors.** `getResource` returns `null` for a 404 and for a 403 from the Discogs API, which is how it answers for private data when the token isn't the owner's (custom fields always, the collection or wantlist when private). The site then renders without that part. The refusal is remembered for a minute, since Next doesn't cache error responses and every page of a build would ask again. A 403 that isn't JSON comes from the CDN, not the API, and counts as a failure. Any other failure (outage, rate limit, token) throws:
   - a page that fails to revalidate keeps serving its last good version;
   - a page with no good version shows [`error.tsx`](app/[lang]/error.tsx), which retries every minute;
   - a build fails, and the previous deploy stays up;

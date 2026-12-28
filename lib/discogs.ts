@@ -29,6 +29,7 @@ const REVALIDATE = false;
 export const RETRY = 3600;
 
 let pausedUntil = 0;
+const deniedUntil = new Map<string, number>();
 
 async function getResponse(
   url: string,
@@ -37,6 +38,8 @@ async function getResponse(
   if (Date.now() < pausedUntil) {
     throw new Error(`[discogs] paused after a 429 — ${url}`);
   }
+
+  if (Date.now() < (deniedUntil.get(url) ?? 0)) return null;
 
   const request = await fetch(`${API_URL}/${url}`, {
     headers: {
@@ -47,6 +50,15 @@ async function getResponse(
   });
 
   if (request.status === 404) return null;
+
+  if (
+    request.status === 403 &&
+    request.headers.get("content-type")?.includes("application/json")
+  ) {
+    console.warn(`[discogs] not allowed, showing the page without it — ${url}`);
+    deniedUntil.set(url, Date.now() + 60_000);
+    return null;
+  }
 
   if (request.status === 429) {
     pausedUntil = Date.now() + 60_000;
