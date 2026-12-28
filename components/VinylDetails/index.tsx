@@ -26,6 +26,7 @@ import {
   createVinylLink,
   formatDate,
   getAddedDate,
+  getFormats,
   getNoteLink,
   getVisibleFields,
   isPriority,
@@ -171,7 +172,11 @@ export default function VinylDetails(props: VinylDetailsProps) {
   const release = record.basic_information;
   const artist = cleanName(release.artists[0].name);
   const Title = props.as ?? "h2";
-  const meta = [release.styles?.join(", "), release.year || undefined]
+  const meta = [
+    release.styles?.join(", "),
+    release.year || undefined,
+    getFormats(record).join(", "),
+  ]
     .filter(Boolean)
     .join(" · ");
   const sides = groupBySide(props.tracklist ?? []);
