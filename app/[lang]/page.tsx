@@ -49,12 +49,6 @@ export default async function RootPage() {
       <Library current="/">
         <Intro profile={profile} />
         <Stats {...about}>
-          <RandomPick
-            records={collection.releases.filter(
-              (release) => !isInTransit(release, statusField),
-            )}
-            customFields={customFields.fields}
-          />
           <RecordRow
             title={t.collection}
             href="/collection"
@@ -62,6 +56,12 @@ export default async function RootPage() {
               collection.releases,
               acquisitionFieldId,
             ).slice(0, ROW_LENGTH)}
+            customFields={customFields.fields}
+          />
+          <RandomPick
+            records={collection.releases.filter(
+              (release) => !isInTransit(release, statusField),
+            )}
             customFields={customFields.fields}
           />
           <RecordRow
