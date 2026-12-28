@@ -9,7 +9,13 @@ import {
 } from "@/lib/utils";
 import { getCountries } from "@/lib/world";
 
-export const CHARTS = ["genres", "decades", "artists", "countries"] as const;
+export const CHARTS = [
+  "genres",
+  "decades",
+  "artists",
+  "formats",
+  "countries",
+] as const;
 
 export type Chart = (typeof CHARTS)[number];
 
@@ -103,6 +109,7 @@ export function getCharts(about: About): Chart[] {
     genres: about.topStyles.length > 0,
     decades: about.topDecade !== undefined,
     artists: about.topArtists.length > 0,
+    formats: about.topFormats.length > 0,
     countries: about.countries.length > 0,
   };
 

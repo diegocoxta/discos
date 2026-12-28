@@ -121,9 +121,11 @@ const pt: Dictionary = {
   notes: "Notas",
 
   follow: "Me siga no Discogs",
-  summary: "Resumo",
+  profile: "Perfil",
   randomPick: "#randompick",
   pickAnother: "Sortear outro disco",
+  stats: "Estatísticas",
+  growth: "Crescimento",
   previous: "Discos anteriores",
   next: "Mais discos",
   total: "Discos na Coleção",
@@ -133,10 +135,12 @@ const pt: Dictionary = {
   since: "Colecionando desde",
   genresNote: "um disco pode ter mais de um gênero",
   artistsNote: (count: number) => `${count} artistas`,
+  formatsNote: "um disco pode ter mais de um formato",
+  topFormat: "Formato com mais discos",
   decades: "Décadas",
   topDecade: "Década com mais discos",
   decade: (decade: number) => `Anos ${decade < 2000 ? decade % 100 : decade}`,
-  decadeShare: (count: number, percent: number) =>
+  collectionShare: (count: number, percent: number) =>
     `${pt.records(count)} · ${percent}% da coleção`,
   countries: "Países",
   countriesNote: (countries: number, records: number) =>

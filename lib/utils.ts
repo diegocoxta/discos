@@ -602,8 +602,69 @@ export function getCollectionGrowth(releases: Instance[]) {
   return growth;
 }
 
+export function drawGrowth(
+  points: { total: number }[],
+  width: number,
+  height: number,
+  pad: number,
+) {
+  const last = points.length - 1;
+  const max = points[last].total || 1;
+  const x = (index: number) => pad + (index / last) * (width - pad * 2);
+  const y = (total: number) => pad + (1 - total / max) * (height - pad * 2);
+  const line = points
+    .map(
+      (point, index) =>
+        `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(point.total).toFixed(1)}`,
+    )
+    .join(" ");
+
+  return {
+    line,
+    area: `${line} L${x(last)},${height} L${x(0)},${height} Z`,
+    end: { x: x(last), y: y(points[last].total) },
+  };
+}
+
+type Tile<T> = T & { x: number; y: number; width: number; height: number };
+
+export function getTiles<T extends { count: number }>(
+  items: T[],
+  x = 0,
+  y = 0,
+  width = 100,
+  height = 100,
+): Tile<T>[] {
+  if (items.length === 0) return [];
+  if (items.length === 1) return [{ ...items[0], x, y, width, height }];
+
+  const sum = (list: T[]) =>
+    list.reduce((total, { count }) => total + count, 0);
+  const total = sum(items);
+  let half = 1;
+  while (half < items.length - 1 && sum(items.slice(0, half)) < total / 2) {
+    half++;
+  }
+
+  const first = items.slice(0, half);
+  const rest = items.slice(half);
+  const share = sum(first) / total;
+
+  return width >= height
+    ? [
+        ...getTiles(first, x, y, width * share, height),
+        ...getTiles(rest, x + width * share, y, width * (1 - share), height),
+      ]
+    : [
+        ...getTiles(first, x, y, width, height * share),
+        ...getTiles(rest, x, y + height * share, width, height * (1 - share)),
+      ];
+}
+
 export function getCollectionStats(releases: Instance[]) {
-  const artists = countArtists(releases);
+  const artists = countArtists(releases).filter(
+    ({ name }) => name !== "Various",
+  );
 
   const decadeCounts = countBy(
     releases
@@ -639,5 +700,6 @@ export function getCollectionStats(releases: Instance[]) {
     topDecade,
     decades,
     topStyles: styles.slice(0, 10),
+    topFormats: countBy(releases.flatMap(getFormats)).slice(0, 6),
   };
 }

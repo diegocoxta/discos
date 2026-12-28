@@ -111,9 +111,11 @@ const en = {
   notes: "Notes",
 
   follow: "Follow me on Discogs",
-  summary: "Summary",
+  profile: "Profile",
   randomPick: "#randompick",
   pickAnother: "Pick another record",
+  stats: "Stats",
+  growth: "Growth",
   previous: "Previous records",
   next: "More records",
   total: "Records in the Collection",
@@ -123,10 +125,12 @@ const en = {
   since: "Collecting since",
   genresNote: "a record can have more than one genre",
   artistsNote: (count: number) => `${count} artists`,
+  formatsNote: "a record can have more than one format",
+  topFormat: "Format with the most records",
   decades: "Decades",
   topDecade: "Decade with the most records",
   decade: (decade: number) => `${decade}s`,
-  decadeShare: (count: number, percent: number) =>
+  collectionShare: (count: number, percent: number) =>
     `${en.records(count)} · ${percent}% of the collection`,
   countries: "Countries",
   countriesNote: (countries: number, records: number) =>

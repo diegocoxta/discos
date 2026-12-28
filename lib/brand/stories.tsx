@@ -3,6 +3,7 @@
 import { type About, type Chart, type Figure } from "@/lib/about";
 import { type Dictionary, getDictionary } from "@/lib/i18n";
 import { INTL_LOCALES, type Locale } from "@/lib/i18n/config";
+import { drawGrowth } from "@/lib/utils";
 import { drawWorld, regionNames } from "@/lib/world";
 
 import { BRAND, RANKING_COLORS, toDataUri } from "./icon";
@@ -167,16 +168,21 @@ function ArtistsChart(props: ChartProps) {
   );
 }
 
-function DecadesChart(props: ChartProps) {
-  const { decades, topDecade, total } = props.about;
+function ColumnsChart(props: {
+  title: string;
+  total: number;
+  items: { name: string; tick: string; count: number; top: boolean }[];
+  t: Dictionary;
+}) {
   const { t } = props;
-  if (!topDecade) return null;
+  const top = props.items.find((item) => item.top);
+  if (!top) return null;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 60 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ display: "flex", fontSize: 36, color: BRAND.secondary }}>
-          {t.topDecade}
+          {props.title}
         </div>
         <div
           style={{
@@ -188,12 +194,12 @@ function DecadesChart(props: ChartProps) {
             color: BRAND.accentOnDark,
           }}
         >
-          {t.decade(topDecade.decade)}
+          {top.name}
         </div>
         <div style={{ display: "flex", fontSize: 36, color: BRAND.text }}>
-          {t.decadeShare(
-            topDecade.count,
-            Math.round((topDecade.count / total) * 100),
+          {t.collectionShare(
+            top.count,
+            Math.round((top.count / props.total) * 100),
           )}
         </div>
       </div>
@@ -206,13 +212,12 @@ function DecadesChart(props: ChartProps) {
           gap: 12,
         }}
       >
-        {decades.map(({ decade, count }) => {
-          const isTop = decade === topDecade.decade;
+        {props.items.map(({ tick, count, top: isTop }) => {
           const color = isTop ? BRAND.accentOnDark : BRAND.secondary;
 
           return (
             <div
-              key={decade}
+              key={tick}
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -236,7 +241,7 @@ function DecadesChart(props: ChartProps) {
                 style={{
                   width: "100%",
                   maxWidth: 110,
-                  height: Math.max(4, (count / topDecade.count) * 490),
+                  height: Math.max(4, (count / top.count) * 490),
                   borderRadius: "10px 10px 0 0",
                   background: isTop ? BRAND.accentOnDark : "#48484a",
                 }}
@@ -250,13 +255,49 @@ function DecadesChart(props: ChartProps) {
                   color,
                 }}
               >
-                {decade}
+                {tick}
               </div>
             </div>
           );
         })}
       </div>
     </div>
+  );
+}
+
+function DecadesChart(props: ChartProps) {
+  const { about, t } = props;
+
+  return (
+    <ColumnsChart
+      title={t.topDecade}
+      total={about.total}
+      items={about.decades.map(({ decade, count }) => ({
+        name: t.decade(decade),
+        tick: String(decade),
+        count,
+        top: decade === about.topDecade?.decade,
+      }))}
+      t={t}
+    />
+  );
+}
+
+function FormatsChart(props: ChartProps) {
+  const { about, t } = props;
+
+  return (
+    <ColumnsChart
+      title={t.topFormat}
+      total={about.total}
+      items={about.topFormats.map(({ name, count }, index) => ({
+        name,
+        tick: name,
+        count,
+        top: index === 0,
+      }))}
+      t={t}
+    />
   );
 }
 
@@ -336,6 +377,7 @@ const COMPONENTS: Record<Chart, (props: ChartProps) => React.ReactNode> = {
   genres: GenresChart,
   decades: DecadesChart,
   artists: ArtistsChart,
+  formats: FormatsChart,
   countries: CountriesChart,
 };
 
@@ -345,6 +387,8 @@ function getNote(chart: Chart, about: About, t: Dictionary) {
       return t.genresNote;
     case "artists":
       return t.artistsNote(about.artistCount);
+    case "formats":
+      return t.formatsNote;
     case "countries":
       return t.countriesNote(about.countries.length, about.countryRecords);
   }
@@ -425,24 +469,13 @@ function OverviewGrowth(props: {
   height: number;
 }) {
   const { points } = props;
-  const last = points.length - 1;
-  const max = points[last].total || 1;
-  const pad = 12;
-  const x = (index: number) => pad + (index / last) * (props.width - pad * 2);
-  const y = (total: number) =>
-    pad + (1 - total / max) * (props.height - pad * 2);
-  const line = points
-    .map(
-      (point, index) =>
-        `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(point.total).toFixed(1)}`,
-    )
-    .join(" ");
+  const growth = drawGrowth(points, props.width, props.height, 12);
   const chart = toDataUri(
     [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${props.width}" height="${props.height}">`,
-      `<path d="${line} L${x(last)},${props.height} L${x(0)},${props.height} Z" fill="${BRAND.accentOnDark}" fill-opacity="0.14"/>`,
-      `<path d="${line}" fill="none" stroke="${BRAND.accentOnDark}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`,
-      `<circle cx="${x(last)}" cy="${y(points[last].total)}" r="10" fill="${BRAND.accentOnDark}" stroke="${BRAND.background}" stroke-width="4"/>`,
+      `<path d="${growth.area}" fill="${BRAND.accentOnDark}" fill-opacity="0.14"/>`,
+      `<path d="${growth.line}" fill="none" stroke="${BRAND.accentOnDark}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`,
+      `<circle cx="${growth.end.x}" cy="${growth.end.y}" r="10" fill="${BRAND.accentOnDark}" stroke="${BRAND.background}" stroke-width="4"/>`,
       "</svg>",
     ].join(""),
   );

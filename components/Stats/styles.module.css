@@ -5,6 +5,47 @@
   container-type: inline-size;
 }
 
+.tabs {
+  display: flex;
+  width: fit-content;
+  margin: 24px auto 0;
+  padding: 2px;
+  border-radius: 9px;
+  background-color: var(--field-color);
+}
+
+.tab {
+  min-width: 120px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  @media (width >= 768px) {
+    min-height: 28px;
+  }
+
+  &:hover {
+    color: var(--text-color);
+  }
+
+  &[aria-selected="true"] {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+  }
+}
+
 .sections {
   @container (width >= 680px) {
     display: grid;
@@ -56,6 +97,114 @@
   color: var(--secondary-text-color);
 }
 
+.card {
+  display: grid;
+  gap: 20px;
+  padding: 20px 16px 16px;
+  border-radius: 12px;
+  background-color: var(--sidebar-color);
+
+  @media (width >= 768px) {
+    padding: 24px;
+    border-radius: 8px;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+  }
+}
+
+.growth {
+  gap: 0;
+}
+
+.growthChart {
+  width: 100%;
+  height: 140px;
+  margin-top: 12px;
+
+  @container (width >= 680px) {
+    height: 180px;
+    margin-top: -24px;
+  }
+}
+
+.growthArea {
+  fill: var(--accent-color);
+  fill-opacity: 0.14;
+}
+
+.growthLine {
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.years {
+  position: relative;
+  height: 1.5em;
+  margin-top: 6px;
+  font-size: var(--font-caption);
+  color: var(--secondary-text-color);
+  font-variant-numeric: tabular-nums;
+
+  span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tiles {
+  position: relative;
+  aspect-ratio: 1;
+  margin: -2px;
+  list-style: none;
+
+  @container (width >= 680px) {
+    aspect-ratio: 5 / 4;
+  }
+
+  li {
+    position: absolute;
+    padding: 2px;
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: var(--font-caption);
+    font-weight: 600;
+    line-height: 1.2;
+    color: #111;
+
+    &:hover {
+      filter: brightness(1.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--text-color);
+      outline-offset: -2px;
+    }
+  }
+
+  strong {
+    font-size: var(--font-headline);
+  }
+}
+
 .ranking {
   border-radius: 12px;
   background-color: var(--sidebar-color);
@@ -64,42 +213,6 @@
     border-radius: 8px;
     background-color: transparent;
     border: 1px solid var(--border-color);
-  }
-}
-
-.summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-
-  @container (width >= 560px) {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-  }
-}
-
-.row {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 16px 8px;
-  border-radius: 12px;
-  text-align: center;
-  background-color: var(--sidebar-color);
-
-  dt {
-    font-size: var(--font-caption);
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--secondary-text-color);
-  }
-
-  dd {
-    margin-top: 6px;
-    font-size: var(--font-title);
-    font-weight: 700;
-    color: var(--text-color);
   }
 }
 
@@ -207,34 +320,63 @@
   }
 }
 
-.decadeCard {
-  display: grid;
+.formats {
+  display: flex;
+  align-items: center;
   gap: 20px;
-  padding: 20px 16px 16px;
-  border-radius: 12px;
-  background-color: var(--sidebar-color);
+}
 
-  @container (width >= 560px) {
-    grid-template-columns: 200px minmax(0, 1fr);
-    align-items: end;
-    gap: 32px;
-  }
+.disc {
+  flex: 0 0 160px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      var(--background-color) 0 3%,
+      var(--accent-color) 3.5% 23%,
+      transparent 23.5%
+    ),
+    repeating-radial-gradient(
+      circle,
+      rgb(255 255 255 / 9%) 0 1px,
+      transparent 1px 4px
+    ),
+    var(--slices);
+  box-shadow: 0 0 0 1px var(--border-color);
+}
 
-  @media (width >= 768px) {
-    padding: 24px;
-    border-radius: 8px;
-    background-color: transparent;
-    border: 1px solid var(--border-color);
+.legend {
+  flex: 1;
+  min-width: 0;
+  list-style: none;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+
+    &:hover {
+      color: var(--accent-text-color);
+    }
   }
 }
 
-.decadeHighlight {
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border-color);
+}
+
+.highlight {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.decadeLabel {
+.highlightLabel {
   font-size: var(--font-caption);
   font-weight: 600;
   text-transform: uppercase;
@@ -242,7 +384,7 @@
   color: var(--secondary-text-color);
 }
 
-.decadeName {
+.highlightName {
   font-size: var(--font-large-title);
   font-weight: 700;
   line-height: 1.1;
@@ -250,12 +392,12 @@
   color: var(--accent-text-color);
 }
 
-.decadeShare {
+.highlightShare {
   font-size: var(--font-body);
   color: var(--secondary-text-color);
 }
 
-.decades {
+.columns {
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -283,7 +425,7 @@
   padding-top: 20px;
 }
 
-.decadeCount {
+.columnCount {
   position: absolute;
   bottom: 100%;
   left: 50%;
@@ -303,7 +445,7 @@
   background-color: var(--border-color);
 }
 
-.decadeTick {
+.columnTick {
   font-size: var(--font-caption);
   color: var(--secondary-text-color);
   font-variant-numeric: tabular-nums;
@@ -314,8 +456,8 @@
     background-color: var(--accent-color);
   }
 
-  .decadeCount,
-  .decadeTick {
+  .columnCount,
+  .columnTick {
     font-weight: 700;
     color: var(--accent-text-color);
   }
