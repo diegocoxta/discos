@@ -1,0 +1,20 @@
+.container {
+  flex-shrink: 0;
+  border-radius: 6px;
+  box-shadow: 0 0 24px rgb(0 0 0 / 35%);
+}
+
+.reel {
+  transform-origin: 0 0;
+  animation: spin 4s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}

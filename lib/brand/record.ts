@@ -8,6 +8,7 @@ import {
   getCountry,
   getCountryField,
   getCountryName,
+  getMedia,
   getVisibleFields,
   mergeNoteData,
 } from "@/lib/utils";
@@ -36,6 +37,7 @@ export async function getRecordImageProps(
     footer: getDictionary(locale).appDescription,
     cover: await loadImage(record.cover_image),
     color,
+    media: getMedia(item),
   };
 }
 

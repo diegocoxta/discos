@@ -9,6 +9,7 @@ import { Field, Instance, Want } from "@/lib/types";
 import {
   cleanName,
   createVinylLink,
+  getMedia,
   getStatus,
   getStatusLabel,
   isPriority,
@@ -59,6 +60,7 @@ export default function RecordCard(props: RecordCardProps) {
       >
         <span
           className={styles.cover}
+          data-media={getMedia(record)}
           style={{ "--disc-color": color } as React.CSSProperties}
         >
           {record.basic_information.cover_image && (

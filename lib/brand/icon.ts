@@ -190,13 +190,46 @@ export function iconDataUri(
   );
 }
 
-export function recordDataUri(size: number, label: string, color?: string) {
+function cd(r: number, color = "#d4d6da") {
+  const shine = [
+    "#ffffff",
+    "#ff78a0",
+    "#ffd76e",
+    "#6ee6aa",
+    "#6eaaff",
+    "#ffffff",
+  ];
+  const ring = (radius: number, width: number, stroke: string) =>
+    `<circle cx="${r}" cy="${r}" r="${r * radius}" fill="none" stroke="${stroke}" stroke-width="${r * width}"/>`;
+
+  return [
+    `<mask id="hole"><circle cx="${r}" cy="${r}" r="${r}" fill="#fff"/><circle cx="${r}" cy="${r}" r="${r * 0.135}" fill="#000"/></mask>`,
+    `<g mask="url(#hole)"><circle cx="${r}" cy="${r}" r="${r}" fill="${color}"/>`,
+    ...[20, 200].flatMap((start) =>
+      shine.map(
+        (fill, index) =>
+          `<path d="M ${r} ${r} L ${point(r, r, r, start + index * 12)} A ${r} ${r} 0 0 1 ${point(r, r, r, start + index * 12 + 12)} Z" fill="${fill}" fill-opacity="0.45"/>`,
+      ),
+    ),
+    ring(0.23, 0.2, "#f1f2f4"),
+    ring(0.335, 0.015, "#8e8e93"),
+    ring(0.985, 0.03, "#f1f2f4"),
+    "</g>",
+  ].join("");
+}
+
+export function recordDataUri(
+  size: number,
+  label: string,
+  color?: string,
+  isCd?: boolean,
+) {
   const r = size / 2;
   const disc = color?.trim().match(/^[#\w(),.%\s-]+$/)
     ? color.trim()
     : undefined;
 
   return toDataUri(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${record(r, r, r, { disc, label, hole: BRAND.background }, true)}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${isCd ? cd(r, disc) : record(r, r, r, { disc, label, hole: BRAND.background }, true)}</svg>`,
   );
 }

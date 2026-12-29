@@ -1,4 +1,23 @@
 :root {
+  --cd-shine: conic-gradient(
+    from 20deg,
+    rgb(255 255 255 / 80%),
+    rgb(255 120 160 / 45%) 6%,
+    rgb(255 215 110 / 45%) 10%,
+    rgb(110 230 170 / 45%) 14%,
+    rgb(110 170 255 / 45%) 18%,
+    rgb(0 0 0 / 12%) 26%,
+    transparent 40%,
+    rgb(255 255 255 / 80%) 50%,
+    rgb(110 170 255 / 45%) 56%,
+    rgb(110 230 170 / 45%) 60%,
+    rgb(255 215 110 / 45%) 64%,
+    rgb(255 120 160 / 45%) 68%,
+    rgb(0 0 0 / 12%) 76%,
+    transparent 90%,
+    rgb(255 255 255 / 80%)
+  );
+
   color-scheme: light;
 
   --background-color: #ffffff;

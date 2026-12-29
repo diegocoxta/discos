@@ -33,6 +33,32 @@
   }
 }
 
+.cd {
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgb(0 0 0 / 35%);
+  animation: spin 4s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.cdSurface {
+  height: 100%;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(
+      circle closest-side,
+      rgb(255 255 255 / 55%) 32%,
+      rgb(0 0 0 / 30%) 33% 34%,
+      transparent 35% 96%,
+      rgb(255 255 255 / 60%) 97%
+    ),
+    var(--cd-shine);
+  mask-image: radial-gradient(circle closest-side, transparent 13%, #000 14%);
+}
+
 @keyframes spin {
   to {
     rotate: 360deg;

@@ -1,11 +1,18 @@
 import { getImageProps } from "next/image";
 
+import Cassette from "@/components/Cassette";
 import Vinyl, { VinylProps } from "@/components/Vinyl";
+
+import type { Media } from "@/lib/utils";
 
 import styles from "./styles.module.css";
 
-export default function Sleeve(props: VinylProps) {
-  const { cover, color, size = 300 } = props;
+interface SleeveProps extends VinylProps {
+  media: Media;
+}
+
+export default function Sleeve(props: SleeveProps) {
+  const { cover, color, media, size = 300 } = props;
 
   let src = "";
 
@@ -24,7 +31,10 @@ export default function Sleeve(props: VinylProps) {
   return (
     <div
       className={styles.container}
-      style={{ width: `${size * 1.5}px`, height: `${size}px` }}
+      style={{
+        width: `${media === "cover" ? size : size * 1.5}px`,
+        height: `${size}px`,
+      }}
     >
       <div
         className={styles.sleeve}
@@ -34,12 +44,28 @@ export default function Sleeve(props: VinylProps) {
           height: `${size}px`,
         }}
       />
-      <div
-        className={styles.vinyl}
-        style={{ transform: `translateX(${size * 0.5}px) rotate(-10deg)` }}
-      >
-        <Vinyl cover={cover} size={size - 20} color={color} />
-      </div>
+      {media === "cassette" && (
+        <div className={`${styles.media} ${styles.cassette}`}>
+          <Cassette
+            height={size - 20}
+            color={color}
+            accent="var(--accent-color)"
+          />
+        </div>
+      )}
+      {(media === "vinyl" || media === "cd") && (
+        <div
+          className={styles.media}
+          style={{ transform: `translateX(${size * 0.5}px) rotate(-10deg)` }}
+        >
+          <Vinyl
+            cover={cover}
+            size={size - 20}
+            color={color}
+            isCd={media === "cd"}
+          />
+        </div>
+      )}
     </div>
   );
 }

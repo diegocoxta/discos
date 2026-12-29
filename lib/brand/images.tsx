@@ -4,7 +4,10 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
+import Cassette, { CASSETTE_RATIO } from "@/components/Cassette";
+
 import { RETRY, type Revalidate } from "@/lib/discogs";
+import type { Media } from "@/lib/utils";
 
 import {
   BRAND,
@@ -243,6 +246,7 @@ export interface RecordImageProps {
   footer: string;
   cover?: string;
   color?: string;
+  media: Media;
   date?: string;
   fields?: { label: string; value: string }[];
 }
@@ -255,6 +259,7 @@ function Sleeve(props: {
   background?: string;
 }) {
   const { cover } = props;
+  const { media } = props.record;
   const vinyl = Math.round(cover * 0.95);
   const label = Math.round(vinyl * 0.36);
   const hole = Math.round(vinyl * 0.05);
@@ -269,18 +274,41 @@ function Sleeve(props: {
         height: cover,
       }}
     >
-      <img
-        src={recordDataUri(vinyl, BRAND.accent, props.record.color)}
-        width={vinyl}
-        height={vinyl}
-        alt=""
-        style={{
-          position: "absolute",
-          left: center - vinyl / 2,
-          top: (cover - vinyl) / 2,
-        }}
-      />
-      {props.record.cover && (
+      {media === "cassette" && (
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: cover * SLEEVE_RATIO - vinyl * CASSETTE_RATIO,
+            top: (cover - vinyl) / 2,
+          }}
+        >
+          <Cassette
+            height={vinyl}
+            color={props.record.color}
+            accent={BRAND.accent}
+          />
+        </div>
+      )}
+      {(media === "vinyl" || media === "cd") && (
+        <img
+          src={recordDataUri(
+            vinyl,
+            BRAND.accent,
+            props.record.color,
+            media === "cd",
+          )}
+          width={vinyl}
+          height={vinyl}
+          alt=""
+          style={{
+            position: "absolute",
+            left: center - vinyl / 2,
+            top: (cover - vinyl) / 2,
+          }}
+        />
+      )}
+      {media === "vinyl" && props.record.cover && (
         <img
           src={props.record.cover}
           width={label}
@@ -295,7 +323,7 @@ function Sleeve(props: {
           }}
         />
       )}
-      {props.record.cover && (
+      {media === "vinyl" && props.record.cover && (
         <div
           style={{
             position: "absolute",

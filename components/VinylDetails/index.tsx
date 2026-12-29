@@ -27,6 +27,7 @@ import {
   formatDate,
   getAddedDate,
   getFormats,
+  getMedia,
   getNoteLink,
   getVisibleFields,
   isPriority,
@@ -242,7 +243,12 @@ export default function VinylDetails(props: VinylDetailsProps) {
           </div>
         )}
         <div className={styles.cover}>
-          <Sleeve size={200} cover={release.cover_image} color={color} />
+          <Sleeve
+            size={200}
+            cover={release.cover_image}
+            color={color}
+            media={getMedia(record)}
+          />
         </div>
 
         <div className={styles.details}>

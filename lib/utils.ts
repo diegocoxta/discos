@@ -447,6 +447,51 @@ export function getFormats(release: Want | Instance) {
   ];
 }
 
+export type Media = "vinyl" | "cd" | "cassette" | "cover";
+
+const MEDIA_FORMATS: [Media, string[]][] = [
+  ["cover", ["Box Set"]],
+  [
+    "vinyl",
+    [
+      "Vinyl",
+      "Acetate",
+      "Flexi-disc",
+      "Lathe Cut",
+      "Shellac",
+      "Pathé Disc",
+      "Edison Disc",
+    ],
+  ],
+  [
+    "cd",
+    [
+      "CD",
+      "CDr",
+      "CDV",
+      "SACD",
+      "DVD",
+      "DVDr",
+      "HD DVD",
+      "HD DVD-R",
+      "Blu-ray",
+      "Blu-ray-R",
+      "Ultra HD Blu-ray",
+    ],
+  ],
+  ["cassette", ["Cassette"]],
+];
+
+export function getMedia(release: Want | Instance): Media {
+  const formats = getFormats(release);
+
+  return (
+    MEDIA_FORMATS.find(([, names]) =>
+      names.some((name) => formats.includes(name)),
+    )?.[0] ?? "cover"
+  );
+}
+
 export function getArtists(records: (Want | Instance)[]) {
   return countArtists(records).toSorted(byName);
 }
