@@ -25,6 +25,35 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
   [NOT_PLAYED]: <HeadphoneOff aria-hidden />,
 };
 
+function getPredominantColor(image: HTMLImageElement) {
+  const size = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+
+  context.drawImage(image, 0, 0, size, size);
+
+  const { data } = context.getImageData(0, 0, size, size);
+  const pixels = Array.from({ length: size * size }, (_, index) =>
+    data.slice(index * 4, index * 4 + 3),
+  );
+  const [group] = [
+    ...Map.groupBy(pixels, (pixel) =>
+      pixel.map((channel) => channel >> 6).join(),
+    ).values(),
+  ].toSorted((a, b) => b.length - a.length);
+  const channels = [0, 1, 2].map((channel) =>
+    Math.round(
+      group.reduce((sum, pixel) => sum + pixel[channel], 0) / group.length,
+    ),
+  );
+
+  return `rgb(${channels.join(" ")})`;
+}
+
 interface RecordCardProps {
   record: Want | Instance;
   statusField?: Field;
@@ -47,6 +76,7 @@ export default function RecordCard(props: RecordCardProps) {
           ?.value
       : undefined;
   const artist = cleanName(record.basic_information.artists[0].name);
+  const media = getMedia(record);
 
   return (
     <li className={styles.item} data-letter={props.letter}>
@@ -60,7 +90,7 @@ export default function RecordCard(props: RecordCardProps) {
       >
         <span
           className={styles.cover}
-          data-media={getMedia(record)}
+          data-media={media}
           style={{ "--disc-color": color } as React.CSSProperties}
         >
           {record.basic_information.cover_image && (
@@ -69,6 +99,15 @@ export default function RecordCard(props: RecordCardProps) {
               alt={t.cover(record.basic_information.title)}
               width={300}
               height={300}
+              onLoad={
+                media === "box"
+                  ? ({ currentTarget }) =>
+                      currentTarget.parentElement?.style.setProperty(
+                        "--box-color",
+                        getPredominantColor(currentTarget),
+                      )
+                  : undefined
+              }
             />
           )}
         </span>

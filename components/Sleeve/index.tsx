@@ -32,7 +32,7 @@ export default function Sleeve(props: SleeveProps) {
     <div
       className={styles.container}
       style={{
-        width: `${media === "cover" ? size : size * 1.5}px`,
+        width: `${media === "box" || media === "cover" ? size : size * 1.5}px`,
         height: `${size}px`,
       }}
     >

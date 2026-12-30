@@ -107,6 +107,43 @@
     transform: translateX(calc(var(--slide) * 45.3%));
   }
 
+  &[data-media="box"] {
+    --depth: calc(var(--slide) * 3.5%);
+
+    &::before {
+      inset: 0;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      background: linear-gradient(
+        to bottom right,
+        color-mix(in srgb, var(--box-color, #8e8e93) 70%, #8e8e93) 50%,
+        color-mix(in srgb, var(--box-color, #8e8e93) 50%, #48484b) 50%
+      );
+      clip-path: polygon(
+        0 var(--depth),
+        var(--depth) 0,
+        100% 0,
+        100% calc(100% - var(--depth)),
+        calc(100% - var(--depth)) 100%,
+        0 100%
+      );
+      transform: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.15s;
+      }
+    }
+
+    img {
+      border-radius: calc(6px - var(--slide) * 4px);
+      transform: scale(calc(1 - var(--slide) * 0.035));
+      transform-origin: left bottom;
+    }
+  }
+
   &[data-media="cover"] {
     &::before {
       display: none;

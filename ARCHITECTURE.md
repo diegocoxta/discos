@@ -122,7 +122,7 @@ Its files:
 ### Record visuals
 
 - [`VinylDetails`](components/VinylDetails/index.tsx) is the record itself, in the panel and on its page. In the panel its top corner has the close button (`onClose`). On its page it has no colored background and follows the theme's colors (`plain`).
-- [`Sleeve`](components/Sleeve/index.tsx) and [`Vinyl`](components/Vinyl/index.tsx) draw the record, which keeps spinning unless the visitor prefers reduced motion. What comes out of the sleeve follows `getMedia` in `lib/utils.ts`: a record, a CD (`isCd`) or a [`Cassette`](components/Cassette/index.tsx); a box set or any other format shows only the cover. The cards' hover (`data-media`) and the story images (`Sleeve` in [`lib/brand/images.tsx`](lib/brand/images.tsx)) follow it too.
+- [`Sleeve`](components/Sleeve/index.tsx) and [`Vinyl`](components/Vinyl/index.tsx) draw the record, which keeps spinning unless the visitor prefers reduced motion. What comes out of the sleeve follows `getMedia` in `lib/utils.ts`: a record, a CD (`isCd`) or a [`Cassette`](components/Cassette/index.tsx); a box set or any other format shows only the cover. The cards' hover (`data-media`) and the story images (`Sleeve` in [`lib/brand/images.tsx`](lib/brand/images.tsx)) follow it too, and the hover turns a box set's cover into the front of a box, its sides in the cover's predominant color.
 
 ## Custom fields
 

@@ -447,10 +447,10 @@ export function getFormats(release: Want | Instance) {
   ];
 }
 
-export type Media = "vinyl" | "cd" | "cassette" | "cover";
+export type Media = "vinyl" | "cd" | "cassette" | "box" | "cover";
 
 const MEDIA_FORMATS: [Media, string[]][] = [
-  ["cover", ["Box Set"]],
+  ["box", ["Box Set"]],
   [
     "vinyl",
     [
