@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeadphoneOff, ChevronsUp, Truck } from "lucide-react";
 
+import Cassette from "@/components/Cassette";
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
 
@@ -93,6 +94,15 @@ export default function RecordCard(props: RecordCardProps) {
           data-media={media}
           style={{ "--disc-color": color } as React.CSSProperties}
         >
+          {media === "cassette" && (
+            <span className={styles.media}>
+              <Cassette
+                height={100}
+                color={color}
+                accent="var(--accent-color)"
+              />
+            </span>
+          )}
           {record.basic_information.cover_image && (
             <Image
               src={record.basic_information.cover_image}

@@ -96,15 +96,14 @@
       var(--cd-shine), var(--disc-color, #d4d6da);
   }
 
-  &[data-media="cassette"]::before {
-    left: 29.4%;
-    width: 48.6%;
-    border-radius: 4px;
-    background:
-      linear-gradient(var(--accent-color) 0 0) 34% / 8% 86% no-repeat,
-      linear-gradient(#f3eee2 0 0) 73% / 66% 86% no-repeat,
-      var(--disc-color, #2b2b2e);
-    transform: translateX(calc(var(--slide) * 45.3%));
+  &[data-media="cassette"] {
+    &::before {
+      display: none;
+    }
+
+    img {
+      transform: scale(calc(1 - var(--slide) * 0.3));
+    }
   }
 
   &[data-media="box"] {
@@ -159,6 +158,30 @@
     img {
       transition: none;
     }
+  }
+}
+
+.media {
+  position: absolute;
+  top: 18.5%;
+  right: 0;
+  height: 63%;
+  opacity: var(--slide);
+  transform: translateX(calc((var(--slide) - 1) * 70%));
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.15s;
+
+  svg {
+    display: block;
+    width: auto;
+    height: 100%;
+    box-shadow: none;
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 30%));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
@@ -284,7 +307,8 @@
     }
   }
 
-  .cover::before {
+  .cover::before,
+  .media {
     display: none;
   }
 
