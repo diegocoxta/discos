@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
 
 import AudioFile from "@/components/AudioFile";
+import BoxSet from "@/components/BoxSet";
 import Cassette from "@/components/Cassette";
 import Vinyl, { VinylProps } from "@/components/Vinyl";
 
@@ -15,6 +16,14 @@ interface SleeveProps extends VinylProps {
 
 export default function Sleeve(props: SleeveProps) {
   const { cover, color, media, size = 300 } = props;
+
+  if (media === "box" && cover) {
+    return (
+      <div style={{ width: `${size}px` }}>
+        <BoxSet cover={cover} alt="" size={size} />
+      </div>
+    );
+  }
 
   let src = "";
 

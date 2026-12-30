@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeadphoneOff, ChevronsUp, Truck } from "lucide-react";
 
 import AudioFile from "@/components/AudioFile";
+import BoxSet from "@/components/BoxSet";
 import Cassette from "@/components/Cassette";
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
@@ -27,35 +28,6 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
   [IN_TRANSIT]: <Truck aria-hidden />,
   [NOT_PLAYED]: <HeadphoneOff aria-hidden />,
 };
-
-function getPredominantColor(image: HTMLImageElement) {
-  const size = 32;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-
-  const context = canvas.getContext("2d");
-  if (!context) return null;
-
-  context.drawImage(image, 0, 0, size, size);
-
-  const { data } = context.getImageData(0, 0, size, size);
-  const pixels = Array.from({ length: size * size }, (_, index) =>
-    data.slice(index * 4, index * 4 + 3),
-  );
-  const [group] = [
-    ...Map.groupBy(pixels, (pixel) =>
-      pixel.map((channel) => channel >> 6).join(),
-    ).values(),
-  ].toSorted((a, b) => b.length - a.length);
-  const channels = [0, 1, 2].map((channel) =>
-    Math.round(
-      group.reduce((sum, pixel) => sum + pixel[channel], 0) / group.length,
-    ),
-  );
-
-  return `rgb(${channels.join(" ")})`;
-}
 
 interface RecordCardProps {
   record: Want | Instance;
@@ -110,23 +82,20 @@ export default function RecordCard(props: RecordCardProps) {
               <AudioFile height={100} type={getFileType(record)} />
             </span>
           )}
-          {record.basic_information.cover_image && (
-            <Image
-              src={record.basic_information.cover_image}
-              alt={t.cover(record.basic_information.title)}
-              width={300}
-              height={300}
-              onLoad={
-                media === "box"
-                  ? ({ currentTarget }) =>
-                      currentTarget.parentElement?.style.setProperty(
-                        "--box-color",
-                        getPredominantColor(currentTarget),
-                      )
-                  : undefined
-              }
-            />
-          )}
+          {record.basic_information.cover_image &&
+            (media === "box" ? (
+              <BoxSet
+                cover={record.basic_information.cover_image}
+                alt={t.cover(record.basic_information.title)}
+              />
+            ) : (
+              <Image
+                src={record.basic_information.cover_image}
+                alt={t.cover(record.basic_information.title)}
+                width={300}
+                height={300}
+              />
+            ))}
         </span>
         <span className={styles.heading}>
           <span className={styles.title}>{record.basic_information.title}</span>
