@@ -96,7 +96,8 @@
       var(--cd-shine), var(--disc-color, #d4d6da);
   }
 
-  &[data-media="cassette"] {
+  &[data-media="cassette"],
+  &[data-media="file"] {
     &::before {
       display: none;
     }

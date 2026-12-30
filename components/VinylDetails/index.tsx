@@ -26,6 +26,7 @@ import {
   createVinylLink,
   formatDate,
   getAddedDate,
+  getFileType,
   getFormats,
   getMedia,
   getNoteLink,
@@ -248,6 +249,7 @@ export default function VinylDetails(props: VinylDetailsProps) {
             cover={release.cover_image}
             color={color}
             media={getMedia(record)}
+            fileType={getFileType(record)}
           />
         </div>
 

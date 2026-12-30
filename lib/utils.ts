@@ -447,7 +447,7 @@ export function getFormats(release: Want | Instance) {
   ];
 }
 
-export type Media = "vinyl" | "cd" | "cassette" | "box" | "cover";
+export type Media = "vinyl" | "cd" | "cassette" | "file" | "box" | "cover";
 
 const MEDIA_FORMATS: [Media, string[]][] = [
   ["box", ["Box Set"]],
@@ -480,7 +480,30 @@ const MEDIA_FORMATS: [Media, string[]][] = [
     ],
   ],
   ["cassette", ["Cassette"]],
+  ["file", ["File"]],
 ];
+
+const FILE_TYPES = [
+  "AAC",
+  "AIFF",
+  "ALAC",
+  "APE",
+  "DSF",
+  "FLAC",
+  "MP3",
+  "ogg-vorbis",
+  "Opus",
+  "WAV",
+  "WMA",
+];
+
+export function getFileType(release: Want | Instance) {
+  return release.basic_information.formats
+    .find((format) => format.name === "File")
+    ?.descriptions?.find((description) => FILE_TYPES.includes(description))
+    ?.split("-")[0]
+    .toUpperCase();
+}
 
 export function getMedia(release: Want | Instance): Media {
   const formats = getFormats(release);

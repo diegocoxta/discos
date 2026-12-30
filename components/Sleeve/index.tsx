@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 
+import AudioFile from "@/components/AudioFile";
 import Cassette from "@/components/Cassette";
 import Vinyl, { VinylProps } from "@/components/Vinyl";
 
@@ -9,6 +10,7 @@ import styles from "./styles.module.css";
 
 interface SleeveProps extends VinylProps {
   media: Media;
+  fileType?: string;
 }
 
 export default function Sleeve(props: SleeveProps) {
@@ -45,12 +47,17 @@ export default function Sleeve(props: SleeveProps) {
         }}
       />
       {media === "cassette" && (
-        <div className={`${styles.media} ${styles.cassette}`}>
+        <div className={`${styles.media} ${styles.right}`}>
           <Cassette
             height={size - 20}
             color={color}
             accent="var(--accent-color)"
           />
+        </div>
+      )}
+      {media === "file" && (
+        <div className={`${styles.media} ${styles.right}`}>
+          <AudioFile height={size - 20} type={props.fileType} />
         </div>
       )}
       {(media === "vinyl" || media === "cd") && (

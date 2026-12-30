@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeadphoneOff, ChevronsUp, Truck } from "lucide-react";
 
+import AudioFile from "@/components/AudioFile";
 import Cassette from "@/components/Cassette";
 import { useI18n } from "@/components/I18n";
 import Skeleton from "@/components/Skeleton";
@@ -10,6 +11,7 @@ import { Field, Instance, Want } from "@/lib/types";
 import {
   cleanName,
   createVinylLink,
+  getFileType,
   getMedia,
   getStatus,
   getStatusLabel,
@@ -101,6 +103,11 @@ export default function RecordCard(props: RecordCardProps) {
                 color={color}
                 accent="var(--accent-color)"
               />
+            </span>
+          )}
+          {media === "file" && (
+            <span className={styles.media}>
+              <AudioFile height={100} type={getFileType(record)} />
             </span>
           )}
           {record.basic_information.cover_image && (
