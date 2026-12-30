@@ -65,7 +65,7 @@ const en = {
   viewAs: "View as",
   grid: "Grid",
   list: "List",
-  groupByLetter: "Group by letter",
+  groupByLetter: "Group by initial",
   sortBy: "Sort by",
   artist: "Artist",
   title: "Title",

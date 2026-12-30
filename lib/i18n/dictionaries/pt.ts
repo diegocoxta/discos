@@ -75,7 +75,7 @@ const pt: Dictionary = {
   viewAs: "Ver como",
   grid: "Grade",
   list: "Lista",
-  groupByLetter: "Agrupar por letra",
+  groupByLetter: "Agrupar por inicial",
   sortBy: "Ordenar por",
   artist: "Artista",
   title: "Título",
