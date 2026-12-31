@@ -20,6 +20,7 @@ const en = {
   all: "All",
   recent: "Recently Added",
   shelf: "Shelf",
+  shelves: "Shelves",
   artists: "Artists",
   genres: "Genres",
   formats: "Formats",

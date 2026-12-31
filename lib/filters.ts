@@ -30,6 +30,7 @@ export const FILTERS = [
   "acquired",
   "released",
   "status",
+  "shelf",
 ];
 
 function getFilterName(
@@ -44,6 +45,10 @@ function getFilterName(
 
   if (filter === "released") {
     return t.releasedIn(value);
+  }
+
+  if (filter === "shelf") {
+    return `${t.shelf} ${record.shelf?.name ?? value}`;
   }
 
   if (filter === "artist") {
@@ -126,6 +131,10 @@ export async function getFilteredList(
 
       if (filter === "status") {
         return slug(getStatus(release, statusField) ?? "") === slug(value);
+      }
+
+      if (filter === "shelf") {
+        return slug(release.shelf?.name ?? "") === slug(value);
       }
 
       return true;

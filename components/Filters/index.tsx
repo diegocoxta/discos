@@ -10,6 +10,7 @@ import {
   Earth,
   Folder as FolderIcon,
   Gift,
+  Library,
   ListChecks,
   LoaderCircle,
   Menu,
@@ -43,6 +44,7 @@ interface FiltersProps {
     released: SidebarItem[];
     years: SidebarItem[];
     status: SidebarItem[];
+    shelves: SidebarItem[];
     countries: SidebarItem[];
   };
   wishlistCount?: number;
@@ -209,6 +211,7 @@ export default function Filters(props: FiltersProps) {
       })),
       icon: ListChecks,
     },
+    { title: t.shelves, items: props.groups.shelves, icon: Library },
   ].filter((group) => group.items.length > 0);
 
   const sections = [

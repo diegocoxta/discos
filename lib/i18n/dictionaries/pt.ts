@@ -26,6 +26,7 @@ const pt: Dictionary = {
   all: "Todos",
   recent: "Adicionados recentemente",
   shelf: "Estante",
+  shelves: "Estantes",
   artists: "Artistas",
   genres: "Gêneros",
   formats: "Formatos",

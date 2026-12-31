@@ -65,7 +65,7 @@ All pages and route handlers live under [`app/[lang]/`](app/[lang]). Only the ma
   - [`collection/recent/`](app/[lang]/collection/recent/page.tsx): the collection in sections by acquisition date, like Recently Added in Apple Music.
   - [`collection/shelf/`](app/[lang]/collection/shelf/page.tsx): the whole collection, opened in the shelf view (see VinylList) whatever the saved one is. Picking another view there goes to `/collection`. It always starts with the sidebar hidden and the layout at full width; changing either there isn't saved, and leaving the page restores the saved choices.
   - [`wantlist/`](app/[lang]/wantlist/page.tsx).
-- **[`collection/[filter]/[value]/`](app/[lang]/collection/[filter]/[value]/page.tsx):** folder, country, artist, style, format, release-year, acquisition-year and status listings.
+- **[`collection/[filter]/[value]/`](app/[lang]/collection/[filter]/[value]/page.tsx):** folder, country, artist, style, format, release-year, acquisition-year, status and shelf listings.
   - They are pre-rendered from `getFilterPaths` in `lib/utils.ts`, the same paths the sidebar links to and the sitemap lists.
   - The page and its `generateMetadata` share `getFilteredList` in [`lib/filters.ts`](lib/filters.ts).
 - **[`vinyl/[...slug]/`](app/[lang]/vinyl/[...slug]/page.tsx):** record detail.
@@ -90,7 +90,7 @@ Each page wraps its content in [`Library`](components/Library/index.tsx), the ap
 
 - **Desktop.** A sidebar with:
   - the window controls;
-  - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, their countries, genres, formats, years and status as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
+  - [`Filters`](components/Filters/index.tsx): a collapsible "Collection" section with all records and with artists, their countries, genres, formats, years, status and shelves as disclosure groups, then "Lists" with the wishlist and the Discogs folders;
   - the Discogs profile pinned at the bottom, linking to `/`.
 - **Phones.** It follows the iOS app:
   - `Filters` moves into a bottom [`Sheet`](components/Sheet/index.tsx), a `popover` shown in place from 768px.
@@ -133,7 +133,7 @@ The collection reads Discogs custom fields by their exact English name:
 | `Acquisition Date` | Sorting and the "acquired on" date                                                |
 | `Artist Country`   | `/collection/country/…` listings, the sidebar's countries, the world map          |
 | `Media Color`      | Record tint                                                                       |
-| `Shelf`            | Which physical shelf; each one is numbered on its own                             |
+| `Shelf`            | Numbered physical shelf; sidebar group and `/collection/shelf/…` listings         |
 | `Status`           | Sidebar group, `/collection/status/…` listings, card icons and what shuffle skips |
 | `Streaming URL`    | Album link behind the "Listen" button, hidden when empty                          |
 

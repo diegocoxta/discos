@@ -587,7 +587,26 @@ export function getSidebarGroups(releases: Instance[], customFields: Field[]) {
     count,
   }));
 
-  return { artists, styles, formats, released, years, status, countries };
+  const shelves = countBy(
+    releases.flatMap((release) => release.shelf?.name ?? []),
+  )
+    .map(({ name, count }) => ({
+      href: `/collection/shelf/${slug(name)}`,
+      name,
+      count,
+    }))
+    .toSorted(byName);
+
+  return {
+    artists,
+    styles,
+    formats,
+    released,
+    years,
+    status,
+    shelves,
+    countries,
+  };
 }
 
 export function getFilterPaths(
